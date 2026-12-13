@@ -6,6 +6,8 @@ import android.view.View
 enum class CouiHapticFeedback(val code: Int) {
     Switch(302),
     ScrollEdge(307),
+    /** 系统标准长按反馈；各 ROM 均有实现，用于通用提交/阈值提示。 */
+    Threshold(6),
 }
 
 /** 保留 View 和系统触觉设置的门控；不支持该反馈码的 ROM 返回 false。 */

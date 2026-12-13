@@ -42,7 +42,7 @@ internal fun ToolbarSample() {
         keyboard?.hide()
         Unit
     }
-    BackHandler(expanded, onBack = closeSearch)
+    BackHandler(LocalDemoPageActive.current && expanded, onBack = closeSearch)
     LaunchedEffect(query) { scroll.scrollTo(0) }
 
     Group {
@@ -121,7 +121,7 @@ internal fun SearchSamples(dark: Boolean) {
         keyboard?.hide()
         Unit
     }
-    BackHandler(active != null, onBack = closeSearch)
+    BackHandler(LocalDemoPageActive.current && active != null, onBack = closeSearch)
     LaunchedEffect(query) { scroll.scrollTo(0) }
     Group {
         DemoSwitchPreference(title = stringResource(R.string.search_enabled),

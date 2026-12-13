@@ -132,7 +132,8 @@ internal fun SettingsDemo(dark: Boolean, preferences: DemoPreferences,
         )
     }
     Group {
-        DemoPreference(title = stringResource(R.string.settings_about), onClick = onAbout)
+        DemoDestinationRow(route = "about", first = true, last = false,
+            title = stringResource(R.string.settings_about), onOpen = onAbout)
         Divider()
         DemoPreference(title = stringResource(R.string.settings_reset), onClick = { reset = true })
     }

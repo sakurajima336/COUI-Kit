@@ -205,5 +205,20 @@
     <string name="chip_category_shared">共享</string>
     <string name="chip_category_all">全部</string>
     <string name="list_item_text_preview">这是可调节字号的文字预览。</string>
+    <string name="effect_transition_row_zoom">整行展开</string>
     <string name="effect_transition_style">界面切换动画效果</string>
+    <string name="zoom_tuning">转场调节</string>
+    <string name="zoom_expand">展开</string>
+    <string name="zoom_collapse">收起</string>
+    <string name="zoom_damping">阻尼比</string>
+    <string name="zoom_sx">X 轴刚度 · 宽度</string>
+    <string name="zoom_sy">Y 轴刚度 · 高度</string>
+    <string name="zoom_cx">X 轴曲线</string>
+    <string name="zoom_cy">Y 轴曲线</string>
+    <string name="zoom_tip">小于 1 时更早展开，大于 1 时更晚展开。</string>
+    <string name="zoom_backdrop_blur">转场时模糊目录</string>
+    <string name="zoom_backdrop_blur_summary">仅在整行转场进行时生效。</string>
+    <string name="zoom_threshold_haptic">达到返回阈值时振动</string>
+    <string name="zoom_threshold_haptic_summary">侧滑足够远、松手会关闭时轻振一次。</string>
+    <string name="zoom_reset">恢复默认转场参数</string>
 </resources>

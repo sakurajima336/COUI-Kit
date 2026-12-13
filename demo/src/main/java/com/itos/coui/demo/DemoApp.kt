@@ -76,11 +76,13 @@ internal fun DemoApp(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     ) { route ->
         NavEntry(route) { if (route == "home") home() else effectDetail(route) }
     }
-    PredictiveBackNavDisplay(
-        entries = entries,
-        preset = preferences.backPreset,
-        onBack = { effectPage = null },
-    )
+    DemoRowZoomHost(dark, preferences) {
+        PredictiveBackNavDisplay(
+            entries = entries,
+            preset = if (preferences.transition == DemoTransition.Aosp) CouiBackPreset.AOSP else CouiBackPreset.CHATGPT,
+            onBack = { effectPage = null },
+        )
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -98,8 +100,14 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects), stringResource(R.string.demo_settings))
     val navigation = listOf(CouiIcons.Filled.Grid, DemoIcons.Effects, DemoIcons.Settings)
     val selectedNavigation = listOf(CouiIcons.Filled.Grid, DemoIcons.EffectsSelected, DemoIcons.SettingsSelected)
+    val discardExitedPages = LocalDiscardExitedDemoPages.current
     val selectPage: (Int) -> Unit = { target ->
-        if (target != page) { page = target; query = ""; searching = false }
+        if (target != page) {
+            discardExitedPages()
+            page = target
+            query = ""
+            searching = false
+        }
     }
     val pageState = rememberSaveableStateHolder()
     val scrolls = List(3) { rememberScrollState() }
@@ -108,9 +116,7 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     val headers = List(3) { index -> CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scrolls[index]) }
     val colors = MaterialTheme.colorScheme
     val background = CouiPageDefaults.themeColors(dark).background
-    // 源 Activity 在窗口转场中仍可见，导航不拆掉结果行及其按压退场；返回时保留查询。
-    val open: (String) -> Unit = openPage
-    BackHandler(page == 0 && searching) { searching = false; query = "" }
+    BackHandler(LocalDemoPageActive.current && page == 0 && searching) { searching = false; query = "" }
     CompositionLocalProvider(LocalCouiContourGlowEnabled provides contour) {
         val contentScroll = if (page == 0 && query.isNotBlank()) componentSearchScroll else scrolls[page]
         val behavior = headers[page]
@@ -180,15 +186,16 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
                             Modifier.padding(32.dp), color = colors.error)
                     }
                     when (page) {
-                        0 -> DemoCatalog(DemoComponentGroups, open, query = query)
+                        0 -> DemoCatalog(DemoComponentGroups, openPage, query = query)
                         1 -> {
                             var menuExpanded by remember { mutableStateOf(false) }
-                            val options = CouiBackPreset.entries.map { preset ->
+                            val options = DemoTransition.entries.map { preset ->
                                 val label = when (preset) {
-                                    CouiBackPreset.AOSP -> R.string.effect_transition_aosp
-                                    CouiBackPreset.CHATGPT -> R.string.effect_transition_chatgpt
+                                    DemoTransition.RowZoom -> R.string.effect_transition_row_zoom
+                                    DemoTransition.Aosp -> R.string.effect_transition_aosp
+                                    DemoTransition.ChatGpt -> R.string.effect_transition_chatgpt
                                 }
-                                CouiMenuItem(preset, stringResource(label), selected = preset == preferences.backPreset)
+                                CouiMenuItem(preset, stringResource(label), selected = preset == preferences.transition)
                             }
                             Group {
                                 DemoPopupPreference(
@@ -201,6 +208,7 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
                                     menuStyle = demoMenuStyle(dark),
                                 )
                             }
+                            if (preferences.transition == DemoTransition.RowZoom) ZoomControls(preferences)
                             DemoCatalog(DemoEffectGroups, openEffect)
                         }
                         else -> SettingsDemo(dark, preferences, leftAccessory, { leftAccessory = it },

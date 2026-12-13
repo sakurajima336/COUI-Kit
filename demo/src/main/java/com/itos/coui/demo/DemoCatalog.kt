@@ -77,8 +77,9 @@ internal fun DemoCatalog(groups: List<List<DemoCatalogEntry>>, open: (String) ->
             key(entries.first().page) {
                 Group {
                     matches.forEachIndexed { index, (entry, route) -> key(entry.page) {
-                        DemoPreference(Modifier.heightIn(min = CatalogRowMinHeight),
-                            title = stringResource(entry.title), enabled = enabled, onClick = { open(route) }, icon = {
+                        DemoDestinationRow(Modifier.heightIn(min = CatalogRowMinHeight), route = route,
+                            first = index == 0, last = index == matches.lastIndex,
+                            title = stringResource(entry.title), enabled = enabled, onOpen = { open(route) }, icon = {
                                 Icon(modifier = Modifier.size(CouiPageDefaults.iconSize), imageVector = entry.icon(), contentDescription = null,
                                     tint = if (entry.page == "menu") colorResource(CouiIconsR.color.coui_icon_tint_green)
                                     else Color.Unspecified)

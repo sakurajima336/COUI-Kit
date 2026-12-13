@@ -211,7 +211,22 @@
     <string name="chip_category_shared">Shared</string>
     <string name="chip_category_all">All</string>
     <string name="list_item_text_preview">This text preview changes with the selected size.</string>
+    <string name="effect_transition_row_zoom">Expand from row</string>
     <string name="effect_transition_style">Page transition animation</string>
     <string name="effect_transition_aosp" translatable="false">AOSP</string>
     <string name="effect_transition_chatgpt" translatable="false">ChatGPT</string>
+    <string name="zoom_tuning">Transition tuning</string>
+    <string name="zoom_expand">Expand</string>
+    <string name="zoom_collapse">Collapse</string>
+    <string name="zoom_damping">Damping ratio</string>
+    <string name="zoom_sx">X stiffness · width</string>
+    <string name="zoom_sy">Y stiffness · height</string>
+    <string name="zoom_cx">X curve</string>
+    <string name="zoom_cy">Y curve</string>
+    <string name="zoom_tip">Below 1 expands earlier. Above 1 expands later.</string>
+    <string name="zoom_backdrop_blur">Blur catalog behind card</string>
+    <string name="zoom_backdrop_blur_summary">Only while the row transition is running.</string>
+    <string name="zoom_threshold_haptic">Vibrate when back threshold is reached</string>
+    <string name="zoom_threshold_haptic_summary">A single pulse when the swipe is far enough to close.</string>
+    <string name="zoom_reset">Reset transition tuning</string>
 </resources>
