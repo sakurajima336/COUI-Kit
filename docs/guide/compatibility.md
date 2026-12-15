@@ -31,7 +31,7 @@
 | --- | --- |
 | 背景源、普通控件、布局与顶栏容器 | 按库最低系统（API 31+）运行；顶栏内部保留明确的版本分支。 |
 | `RuntimeShader` 渐进模糊、轮廓光、双主体融合 | 需要 **API 33+**；双主体融合没有内置旧平台替代容器。 |
-| 常驻 `SearchBar`、折叠顶栏、纵向回弹 | 按库最低系统（API 31+）运行；常驻 `SearchBar` 在 API 31–33 使用普通填色，API 34+ 自动启用浮动材质与融合。 |
+| 常驻 `SearchBar`、折叠顶栏、纵向/横向回弹 | 按库最低系统（API 31+）运行；纵向 `couiVerticalScroll` 与横向 `couiHorizontalScroll` 共用边界物理，`CouiScrollAxis.Horizontal` 不引入新门槛；常驻 `SearchBar` 在 API 31–33 使用普通填色，API 34+ 自动启用浮动材质与融合。 |
 | 菜单 Fast Kawase 模糊 | 工厂在 API 33 以下返回 `null`，菜单内部使用既有 Gaussian 分支（该分支不等价于 Fast Kawase）。 |
 | [Sheet 面板 `BottomSheet`](../components/bottom-sheet.md) | 基础面板和顶部按钮支持 **API 31+**；面板材质需要 **API 33+** 和宿主窗口背景源，顶部按钮的浮动材质需要 **API 34+**。 |
 | 跟手光（`Spotlight`） | API 33 以下不提供 Shader 光效回调。 |
@@ -40,6 +40,7 @@
 | [顶栏按钮 `TopAppBarButton`](../components/top-app-bar.md#在顶栏外使用按钮) | 顶栏内外均需要 **API 34+**，宿主须处理 `renderer` 创建失败。独立使用时须提供可采样的背景源。 |
 | [分段选择器 `SegmentedControl`](../components/segmented-control.md) | 普通填色支持 **API 31+**；传入 `backdrop` 启用自身背景模糊材质需要 **API 34+**，低版本抛出 `IllegalStateException`。 |
 | 浮动 `NavigationBar`、`Fab`、`FloatingToolbar`、顶栏展开式搜索、`ChipTab`、普通 Mesh 阴影 | 需要 **API 34+**（标记 `@RequiresApi(34)`）；调用前须检查系统版本，并处理 `renderer` 创建失败。 |
+| [图片编辑工具栏 `EditToolbar`](../components/edit-toolbar.md) | 需要 **API 34+** 和不含工具栏自身的不透明 SDR 正文背景源；内部横向滚动和回弹使用 API 31+ 的 COUI 滚动实现；`renderer` 可使用默认独立实例，若宿主需捕获初始化失败则显式传入 `CouiFloatingRenderer.standalone()`。 |
 | [消息输入栏 `MessageInputBar`](../components/message-input-bar.md) | 需要 **API 34+** 和所属页面的不透明 SDR 正文背景源。输入栏补足底部导航栏占位，宿主页处理 IME 避让和其余安全区。 |
 | fast 胶囊 Shader 裁剪 | API 35+ 使用公开 `Canvas.clipShader`；API 34 保留 `RenderNode` / `RenderEffect` 承载。 |
 

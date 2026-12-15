@@ -13,7 +13,7 @@
 | [轮廓、跟手光与状态反馈](lighting.md) | `CouiContour` / `CouiEdge` / `rememberCouiSpotlight` / `couiNavigationFeedback` / `couiFabFeedback` / `couiToolbarFeedback` / `couiButtonFeedback` | `CouiContour`、`CouiEdge`、`rememberCouiSpotlight` **API 33+**；状态反馈 Modifier **API 31+** | 独立白光轮廓、背景感知描边、触摸跟手光与 `hover`/`focus`/`press` 蒙层 |
 | [横向双主体融合](metaball.md) | `CouiMetaballRenderer` / `CouiMetaballBody` | **API 33+** | 同色横向双主体 CONIC 融合背景及 `BlendMode.DstIn` 内容遮罩；不采样背景 |
 | [运动与跟随回弹](motion.md) | `rememberCouiScaleVisibility` / `couiScaleVisibility` / `rememberCouiMetaballFollowingTranslation` / `rememberCouiTouchMotion` / `couiTouchMotion` / `rememberCouiPressMotion` / `couiPressMotion` | **API 31+** | 缩放显隐、双主体跟随、触摸形变和按压回弹。宿主管理业务交互 |
-| [边界回弹](overscroll.md) | `couiVerticalScroll` / `rememberCouiOverscrollEffect` / `CouiOverscrollEffect` | **API 31+** | COUI 纵向惯性及长、短、空内容的边缘阻尼回弹与触觉反馈 |
+| [边界回弹](overscroll.md) | `couiVerticalScroll` / `couiHorizontalScroll` / `rememberCouiOverscrollEffect` / `CouiOverscrollEffect` | **API 31+** | COUI 纵向或横向惯性滚动及边缘阻尼回弹与触觉反馈 |
 
 ## 接入前核对
 

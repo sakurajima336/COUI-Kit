@@ -65,6 +65,7 @@ internal fun DemoSecondaryPage(page: String, dark: Boolean, preferences: DemoPre
                 "button" -> ButtonSample(dark)
                 "textfield" -> TextFieldSample(dark)
                 "floatingtoolbar" -> FloatingToolbarSample(dark)
+                "edittoolbar" -> EditToolbarSample()
                 "about" -> {
                     DemoAboutHero()
                     Group {

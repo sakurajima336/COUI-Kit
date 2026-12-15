@@ -8,6 +8,9 @@
 
 ### 新增与改进
 
+- 新增 Gallery 风格的 [`EditToolbar`](docs/components/edit-toolbar.md) 单选图片编辑工具栏（Android 14 / API 34+），包含 56dp / 28dp RoundRect、单行标签、全宽横向滚动视口、Capsule 3 描边参数的公开 COUI 材质适配、不抢占横向滚动的同源触摸形变与按压反馈，以及按剩余可滚内容触发的 50dp 两端内容渐隐；裁剪随运动变换，避免拖动时被静态边界和紧贴的卡片裁住。
+- 扩展 [`边界回弹`](docs/effects/overscroll.md) 的 `CouiOverscrollEffect` 到横向滚动并提供 `couiHorizontalScroll` / `CouiScrollAxis.Horizontal`，复用同一弹簧物理；`EditToolbar` 到两端仍能拖动并松手回弹。
+- 修正共享浮动表面的内晕强度：`CouiFloatingMaterial.innerGlowAlpha` 现在直接作用于内阴影峰值，不再被内部额外乘以 `0.5`；对 Gallery 编辑工具栏的端部灰雾和复用该材质的所有组件均生效。
 - 新增跟随主题的 [`ProgressBar`](docs/components/progress-bar.md)，支持缓冲进度、自定义轨道粗细和跟手光，可分别开关按压背景展开和播放锥光。
 - 修复点击进度条跳转到位后，进度头可能短暂闪回原位置的问题。
 

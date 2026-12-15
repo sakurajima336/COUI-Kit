@@ -197,7 +197,7 @@ internal fun floatingInnerGlow(ball: FloatArray, alpha: Float, type: Int, fadeSc
     val fadeCorner = min(max(fadeIn * 1.2f, corner), min(fadeX, fadeY))
     val outerCorner = min(max(corner, fadeOut * 1.2f), min(halfX, halfY))
     return floatArrayOf(
-        1f, 1f, 1f, (if (circle) 0.4f else 0.5f) * alpha, 0f, 0f, fadeIn, 0f, 20f,
+        1f, 1f, 1f, alpha, 0f, 0f, fadeIn, 0f, 20f,
         scaleX, scaleY, 4f, 0.9f, fadeOut, 4f, 0.7f,
         fadeX, fadeY, fadeCorner, min(halfX, halfY), outerCorner,
         min(fadeCorner, min(halfX, halfY)), if (abs(outerCorner - corner) < 0.000001f) 1f else 0f,

@@ -48,7 +48,8 @@ internal val DemoComponentGroups = listOf(
         DemoCatalogEntry("navigation", R.string.catalog_navigation) { CouiIcons.Filled.Lab },
         DemoCatalogEntry("chip", R.string.chip_tab_title) { CouiIcons.Filled.Grid },
         DemoCatalogEntry("fab", R.string.catalog_fab) { CouiIcons.Filled.Add },
-        DemoCatalogEntry("floatingtoolbar", R.string.catalog_floating_toolbar) { CouiIcons.Filled.AI }),
+        DemoCatalogEntry("floatingtoolbar", R.string.catalog_floating_toolbar) { CouiIcons.Filled.AI },
+        DemoCatalogEntry("edittoolbar", R.string.catalog_edit_toolbar) { CouiIcons.Filled.Pen }),
     listOf(DemoCatalogEntry("wheel", R.string.catalog_wheel) { DemoIcons.Tune },
         DemoCatalogEntry("calendar", R.string.picker_calendar_title) { CouiIcons.Filled.Health }),
 )
@@ -122,6 +123,7 @@ internal fun catalogDescription(page: String): Int = when (page) {
     "button" -> R.string.intro_button
     "textfield" -> R.string.intro_text_field
     "floatingtoolbar" -> R.string.intro_floating_toolbar
+    "edittoolbar" -> R.string.intro_edit_toolbar
     "wheel" -> R.string.intro_wheel
     "timepicker" -> R.string.intro_timepicker
     "countdownpicker" -> R.string.intro_countdownpicker

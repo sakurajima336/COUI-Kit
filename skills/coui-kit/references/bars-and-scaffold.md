@@ -96,6 +96,12 @@ NavigationBar(
 
 **API 34+**。编辑页底部的悬浮操作放入 COUI `Scaffold.bottomBar`，勿外叠 `navigationBarsPadding()`（组件内置 `WindowInsets.tappableElement` 横向/底部安全区及悬浮边距，收起整栏时保留占位；IME 避让由宿主页处理）。调用 `FloatingToolbar(items = actions, onItemClick = onAction, visible = showBar)`，各项使用稳定的 `CouiFloatingToolbarItem.value`，可通过顶层 `dark`、`style` 与 `themeTint`（同步作用于“更多”菜单）定制外观。详见[悬浮操作栏](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/floating-toolbar.md)。
 
+## EditToolbar
+
+**API 34+**。图片编辑页的底部工具选择放入 COUI `Scaffold.bottomBar`，可省略 `backdrop`；第三方容器须传入不含工具栏自身的不透明 SDR 正文源。宿主保存 `selectedValue`，点击后通过 `onSelected` 更新；`visible = false` 时保留组件组合以播放退场动画。默认交互分支匹配 Gallery 黑色编辑画布，标签单行尾部省略，使用 28dp RoundRect。默认底色、描边与内阴影由同一个浮动材质绘制，采用 Gallery Capsule 3 的公开参数适配。左右边缘使用原厂同源的 50dp DST_IN 内容渐隐，只淡化被裁到的图标和文字，不改变胶囊/边缘光；左侧仅在 `scroll` 非零时渐隐，右侧仅在未到末尾时渐隐。两侧 16dp 是胶囊外边距，内部滚动视口不额外缩进。工具栏内置底部 `WindowInsets.tappableElement` 和悬浮留白，勿重复 `navigationBarsPadding()`；IME 避让由宿主处理。按住滑动时复用与导航栏同源的 COUI 触摸形变/按压通道，只观察触摸，不消费横向滚动。预览区须在上下预留约一个胶囊高度，避免果冻位移被卡片底边裁住。超宽项目可横向滚动，选中项自动滚入视口。详见[图片编辑工具栏](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/edit-toolbar.md)。
+
+`EditToolbar` 为互斥编辑工具选择提供选中态；`FloatingToolbar` 用于并列执行操作。编辑栏内部使用 `couiHorizontalScroll`，滑到两端仍可继续拖动并松手回弹；横向越界的库门槛与 `couiVerticalScroll` 相同（API 31+）。
+
 ## Fab
 
 **API 34+**。放 `Scaffold.floatingActionButton`，默认强调色省略 `material` 和 `shadow`；指定颜色时用同一 `color` 配对传入（示例图标使用核心 `com.itos.coui.icon.Icon` 与可选 `CouiIcons`）：

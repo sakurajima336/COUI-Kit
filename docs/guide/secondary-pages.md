@@ -5,7 +5,7 @@ COUI 组件可以直接放入现有的 Material 3、Miuix 或自有页面布局�
 | 页面需要 | 装配方式 |
 | --- | --- |
 | 普通分组与控件 | 直接放入已有布局，见 [Group](../components/group.md) |
-| COUI 惯性与边界回弹 | 在实际滚动容器上使用 [couiVerticalScroll](../effects/overscroll.md) |
+| COUI 惯性与边界回弹 | 纵向页面用 `couiVerticalScroll`，横向滚动容器用 `couiHorizontalScroll`（API 31+，见[边界回弹](../effects/overscroll.md)） |
 | 模糊顶栏、底栏或 FAB | COUI `Scaffold` 自动提供正文源；第三方容器需显式接入 `Backdrop` |
 | 材质菜单、弹窗或 Sheet 面板 | 按需在宿主根部提供窗口背景源 |
 

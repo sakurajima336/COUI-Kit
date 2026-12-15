@@ -16,7 +16,9 @@ internal fun rememberCouiScrollFlingBehavior(overscrollEffect: CouiOverscrollEff
     return remember(refresh, overscrollEffect) {
         object : FlingBehavior {
             override suspend fun ScrollScope.performFling(initialVelocity: Float): Float {
-                val physics = CouiScrollPhysics(1, springBackTensionMultiple = 2.15f, scrollView = false)
+                val physics = CouiScrollPhysics(1,
+                    springBackTensionMultiple = overscrollEffect?.springBackTensionMultiple ?: 2.15f,
+                    scrollView = false)
                 physics.fling(0, initialVelocity.toInt(), 1f / refresh)
                 var previous = System.nanoTime()
                 val began = previous

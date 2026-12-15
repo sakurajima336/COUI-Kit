@@ -30,7 +30,7 @@ Group、Item、Divider、Footer 处理局部分组和行布局。Item.onClick �
 | 包 | 职责 |
 | --- | --- |
 | layout | 可选页面容器、分组与行布局；Scaffold 管理局部正文源，不持有业务状态 |
-| topappbar、search、navigation、navigation3、floatingactionbutton、menu、messageinput、textfield、button、slider、checkbox、radiobutton、switch、chip、dialog、sheet、segmentbutton、picker、text | 各组件布局、局部交互、语义与所属 Defaults |
+| topappbar、search、navigation、navigation3、floatingactionbutton、floatingtoolbar、edittoolbar、menu、messageinput、textfield、button、slider、checkbox、radiobutton、switch、chip、dialog、sheet、segmentbutton、picker、text | 各组件布局、局部交互、语义与所属 Defaults |
 | icon | 图标绘制、内容色与无障碍描述 |
 | backdrop | 所属窗口的内容源、绘制录制与采样坐标映射 |
 | effect | 普通投影、模糊、材质、光效与融合绘制 |
