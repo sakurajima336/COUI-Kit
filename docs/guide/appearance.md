@@ -34,7 +34,7 @@ fun NativeSwitchExample(
 Coui.initialize(defaultStyle = CouiMaterial3Style(useHctColors = false))
 ~~~
 
-关闭后，强调色、实色控件填色、菜单默认选中高亮与光标均直接取 `primary`；普通与菜单 `Checkbox` 在浅色模式取 `primary`、深色模式取 `inversePrimary`。页面背景、表面色、材质染色与字体映射不变。
+关闭后，强调色、实色控件填色、光标与显式指定 primary 的菜单选中文字均直接取 `primary`；普通与菜单 `Checkbox` 在浅色模式取 `primary`、深色模式取 `inversePrimary`。页面背景、表面色、材质染色与字体映射不变。
 
 ## 局部原生或自定义外观
 
@@ -83,7 +83,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 | COUI 用途 | Material 3 来源 |
 | --- | --- |
-| 强调色（含菜单默认选中高亮、光标） / 强调色上的内容 | `primary` 经 HCT 增强彩度并保留原色调 / `onPrimary` |
+| 强调色（光标与宿主显式指定的菜单文字色） / 强调色上的内容 | `primary` 经 HCT 增强彩度并保留原色调 / `onPrimary` |
 | `Button` / 弹窗主操作、默认 `Fab` 与底栏有色附件、开关、滑条、单选与复选填色 | `primary` 经 HCT 增强并按浅/深模式固定色调（`controlAccent`，适配白色前景） |
 | 表面、文字、次要文字、分隔线 | `surface`、`onSurface`、`onSurfaceVariant`、`outlineVariant` |
 | 页面背景 / 分组卡片 | `background` / `surfaceBright` |

@@ -105,15 +105,15 @@ Box {
 | `value` | 必填 | 提交给业务层的数据值。 |
 | `text` | 必填 | 菜单项显示文本。 |
 | `icon` / `iconTint` | `null` | 左侧图标与可选图标染色；`iconTint = null` 时跟随当前项文字色。 |
-| `selected` | `false` | 标记当前选中项。默认使用高亮底色与 `primary` 文字色。 |
-| `checked` | `null` | 独立开关勾选态，与 `selected` 相互独立。非 `null` 时在左侧显示 `Checkbox`；`null` 表示普通菜单项。 |
+| `selected` | `false` | 标记当前选中项。默认沿用普通内容色，不绘制额外选中底块，背景与相邻行一致；开启 `showSelectionCheckmark` 时显示行尾勾。 |
+| `checked` | `null` | 独立开关勾选态，与 `selected` 相互独立。`true` 时在行尾显示状态勾，`false` 时不显示勾，`null` 表示普通菜单项；带子菜单的父项优先显示展开图标。 |
 | `enabled` | `true` | 是否响应点击或滑动选择提交。 |
 | `dividerBefore` | `false` | 是否在该项上方插入一条分组分隔线。 |
 | `children` | `emptyList()` | 一级子菜单项列表。非空时点击父项只负责展开/切换子菜单，**不会触发 `onItemClick`**。 |
 
-要在当前选项右侧显示勾，给 `Menu` 传 `showSelectionCheckmark = true`。选中项的文字、默认图标和行尾勾均使用普通内容色（`onSurface`），背景与相邻行一致；禁用的选中项不绘制勾，仅保留行尾空间。该设置同时作用于主菜单和子菜单，带子菜单的父项保留展开图标，左侧复选框仍由 `checked` 独立控制。
+要在当前选项或独立勾选项右侧显示勾，给 `Menu` 传 `showSelectionCheckmark = true`，或为项设置 `checked = true`。默认选中的文字、默认图标和行尾勾均使用普通内容色（`onSurface`），背景与相邻行一致；禁用项不绘制勾，仅保留行尾空间。该设置同时作用于主菜单和子菜单，带子菜单的父项保留展开图标；`checked` 仍由宿主单独持有并通过 `onItemClick` 提交状态。
 
-下面的示例组合了单选高亮、独立勾选、分组线与一级子菜单：
+下面的示例组合了选中状态、独立勾选、分组线与一级子菜单：
 
 ~~~kotlin
 val items = listOf(
@@ -261,7 +261,7 @@ fun rememberMenuStyle(
 ## 装配注意事项
 
 - API 33+ 使用 Fast Kawase。底图恢复到面板尺寸后，在 `CouiEdge` 着色器内统一执行亮度混色、Overlay、轻微抖动、轮廓光与保亮度染色。API 31–32 使用普通 Gaussian 模糊并执行 Canvas 混色。各版本的光效见[兼容要求](../guide/compatibility.md#效果门槛)。
-- **宽度范围**：普通菜单面板宽度限制在 `160.dp` 至 `256.dp` 之间，含子菜单项时最小宽度为 `196.dp`（子面板跟随主菜单实测宽度），内容按最大固有宽度测量。
+- **宽度范围**：普通菜单面板宽度限制在 `168.dp` 至 `256.dp` 之间，含子菜单项时最小宽度为 `196.dp`（子面板跟随主菜单实测宽度），内容按最大固有宽度测量。
 - **诊断回调**：`onSpotlightDiagnostic` 仅用于调试跟手光状态，常规业务接入无需传入。
 
 ## 源码与完整示例

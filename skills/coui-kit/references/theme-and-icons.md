@@ -15,7 +15,7 @@ MaterialTheme(colorScheme = colors, typography = typography) {
 
 ### 角色映射与默认染色
 
-- 默认映射（启用 HCT）：`primary` 经 HCT 增强彩度并保留原色调 → `accent`（菜单默认选中高亮、光标等）；按浅/深模式固定色调 → `controlAccent`（弹窗主操作、默认 `Fab` / 底栏有色附件、开关、滑条、单/复选框填色）；`background` / `surfaceBright` → 页面底色 / 分组卡片底色。
+- 默认映射（启用 HCT）：`primary` 经 HCT 增强彩度并保留原色调 → `accent`（光标与宿主显式指定的菜单文字色等）；按浅/深模式固定色调 → `controlAccent`（弹窗主操作、默认 `Fab` / 底栏有色附件、开关、滑条、单/复选框填色）；`background` / `surfaceBright` → 页面底色 / 分组卡片底色。
 - M3 下 `Menu`、`NavigationBar`（胶囊与默认透明附件）、`SearchBar`（API 34+）与材质 `BottomSheet` 默认用宿主 `surface` 做保亮度染色；传 `themeTint = Color.Transparent` 关闭。`NavigationBar` 顶层 `themeTint` 仅控制中间胶囊，透明附件染色由 `style.material.themeTint`（`transparentActionStyle(material = ...)`）控制；`Fab` 与有色附件 `coloredActionStyle()` 不叠加页面 `themeTint`。
 
 ## 配色排查

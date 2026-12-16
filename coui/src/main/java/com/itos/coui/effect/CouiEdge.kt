@@ -25,6 +25,8 @@ class CouiEdge(
     private val lineAlpha: Float = if (style == CouiEdgeStyle.Light) 0.55f else 0.5f,
     themeTint: Color = Color.Transparent,
 ) {
+    private val isDark = style == CouiEdgeStyle.Dark
+    private var nativeWhiteEdge = false
     private val resolvedThemeTint = resolveCouiThemeTint(themeTint)
     private val shader = RuntimeShader(
         "const bool THEME_TINT = ${resolvedThemeTint.alpha > 0f};\n" + CouiEdgeShader,
@@ -48,6 +50,13 @@ class CouiEdge(
         }
     }
 
+    /** 原厂 ShadowEdge 的纯白白光叠加路径; 仅菜单组合显式启用, 默认保留背景感知描边。 */
+    internal fun useNativeWhiteEdge() {
+        if (nativeWhiteEdge) return
+        nativeWhiteEdge = true
+        cachedEffect = null
+    }
+
     fun renderEffect(size: Size, density: Float): RenderEffect = renderEffect(size, density, slightDither = false)
 
     internal fun renderEffect(size: Size, density: Float, slightDither: Boolean): RenderEffect {
@@ -55,7 +64,11 @@ class CouiEdge(
             if (size == lastSize && density == lastDensity && slightDither == lastSlightDither) return effect
         }
         shader.setFloatUniform("uSlightDither", if (slightDither) 1f else 0f)
-        shader.setCouiContourUniforms(size, density, radiusPx, cornerWeight, innerGlowAlpha, lineAlpha)
+        shader.setFloatUniform("uNativeWhiteEdge", if (nativeWhiteEdge) 1f else 0f)
+        shader.setCouiContourUniforms(
+            size, density, radiusPx, cornerWeight, innerGlowAlpha, lineAlpha,
+            lineWidthPx = if (isDark) 2f * density else 4f * density,
+        )
         // 与现有模糊层一致, uniform 更新后重建 effect, 不复用旧尺寸的 native 快照。
         val effect = RenderEffect.createRuntimeShaderEffect(shader, "content")
         cachedEffect = effect
@@ -74,6 +87,7 @@ internal fun RuntimeShader.setCouiContourUniforms(
     cornerWeight: Float,
     innerGlowAlpha: Float,
     lineAlpha: Float,
+    lineWidthPx: Float = 2f * density,
 ) {
     val width = max(1f, size.width)
     val height = max(1f, size.height)
@@ -85,23 +99,30 @@ internal fun RuntimeShader.setCouiContourUniforms(
             radius, cornerWeight,
         ),
     )
-    // NotificationPlatFormBlurParamsManager: 仅基准尺寸乘 density, 不缩放纵向光效参数。
-    val baseWidth = max(1f, 328f * density)
-    val baseHeight = max(1f, 60f * density)
-    val (nearSolid, nearFade) = rectLineFadeForSize(
-        0.15f, 0.4f, baseWidth, baseHeight, width, height,
-    )
-    val (farSolid, farFade) = rectLineFadeForSize(
-        0.2f, 0.4f, baseWidth, baseHeight, width, height,
-    )
+    // EDGE_STYLE_2 (600×200 reference) mapping: near [2,8], far [2,2],
+    // line alpha [0.7,0.6], fade [0.18,0.35,0.25,0.25], para 4/0.8.
+    val scale = max(1f, density) * 0.34f
+    val widthUnits = width / scale
+    val heightUnits = height / scale
+    val near = floatArrayOf(2f, 8f)
+    val far = floatArrayOf(2f, 2f)
+    val denominator = max(max(near[0] + near[1], far[0] + far[1]), 1e-4f)
+    val factor = lineWidthPx.coerceAtLeast(0.001f) / denominator
+    val near0 = max(near[0] * factor, 2f)
+    val near1 = max(near[1] * factor, 2f)
+    val far0 = max(far[0] * factor, 2f)
+    val far1 = max(far[1] * factor, 2f)
+    val (nearSolid, nearFade) = rectLineFadeForSize(0.18f, 0.35f, 600f, 200f, widthUnits, heightUnits)
+    val (farSolid, farFade) = rectLineFadeForSize(0.25f, 0.25f, 600f, 200f, widthUnits, heightUnits)
+    // GradientStrokeStyleMapper 最后把区间累加为终点。
     setFloatUniform(
         "u_edgeArray",
         floatArrayOf(
-            1f, 1f, 1f, 2f, 8f, 2f, 6f,
-            0.7f * lineAlpha, lineAlpha,
-            nearSolid, nearSolid + max(nearFade, 0.001f),
-            farSolid, farSolid + max(farFade, 0.001f),
-            0f, 4.46f, 1.1f,
+            1f, 1f, 1f, near0, near1 + near0, far0, far1 + far0,
+            0.7f * lineAlpha, 0.6f * lineAlpha,
+            nearSolid, nearSolid + nearFade,
+            farSolid, farSolid + farFade,
+            0f, 4f, 0.8f,
         ),
     )
     // COUI SHADOW_STYLE_2 的 business Mapper, 主题透明度由组件装配层提供。

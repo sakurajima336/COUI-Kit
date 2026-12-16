@@ -85,7 +85,6 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import androidx.compose.ui.window.SecureFlagPolicy
-import com.itos.coui.checkbox.Checkbox
 import com.itos.coui.effect.CouiStateProgress
 import com.itos.coui.effect.SpotlightDiagnostic
 import com.itos.coui.icon.Icon
@@ -95,21 +94,20 @@ import com.itos.coui.motion.couiTouchMotion
 import com.itos.coui.motion.rememberCouiTouchMotion
 
 internal val CouiMenuItemHeight = 40.dp
-internal val CouiMenuMinWidth = 160.dp
+private val CouiMenuPressedMaskHorizontalInset = 8.dp
+private val CouiMenuPressedMaskShape = androidx.compose.foundation.shape.RoundedCornerShape(CouiMenuItemHeight / 2)
+internal val CouiMenuMinWidth = 168.dp
 internal val CouiMenuMinWidthWithSubMenu = 196.dp
 internal val CouiMenuMaxWidth = 256.dp
-private val CouiMenuItemStateHorizontalInset = 8.dp
-private val CouiMenuItemStateVerticalInset = 1.5.dp
-private val CouiMenuItemContentHorizontalPadding = 12.dp
+private val CouiMenuItemHorizontalPadding = 20.dp
 private val CouiMenuItemContentVerticalPadding = 8.dp
 private val CouiMenuItemIconSize = 20.dp
 private val CouiMenuItemIconSpacing = 12.dp
 internal val CouiMenuContentVerticalPadding = 8.dp
 private val CouiMenuHeaderTopPadding = 4.dp
-private val CouiMenuDividerThickness = 1.dp
-private val CouiMenuDividerGap = 5.dp
-private val CouiMenuDividerHeight = (CouiMenuDividerGap - CouiMenuItemStateVerticalInset) * 2f + CouiMenuDividerThickness
-private const val CouiMenuSelectedContainerAlpha = 0.12f
+internal val CouiMenuDividerThickness = 0.5.dp
+internal val CouiMenuDividerHorizontalInset = 20.dp
+internal val CouiMenuDividerHeight = 8.dp
 private val LocalShowSelectionCheckmark = staticCompositionLocalOf { false }
 
 /**
@@ -118,9 +116,9 @@ private val LocalShowSelectionCheckmark = staticCompositionLocalOf { false }
  * @param value 菜单项提交给业务层的值。
  * @param text 菜单项显示文本。
  * @param icon 菜单项显示图标。
- * @param selected 是否展示为当前选中项。
+ * @param selected 是否展示为当前选中项；默认沿用普通内容色且不绘制额外选中底块。开启 `showSelectionCheckmark` 时显示行尾勾。
  * @param enabled 是否允许点击或滑动提交。
- * @param checked 独立开关的勾选状态; null 表示普通菜单项, 与 selected 的选中样式独立。
+ * @param checked 独立开关的勾选状态；`true` 时显示行尾勾，`false` 时无勾，`null` 表示普通菜单项。
  * @param iconTint 图标自定义颜色; null 时沿用菜单项文字颜色。
  * @param dividerBefore 手动在菜单项前添加分隔区域, 该区域不参与选中或提交。
  * @param children 二级菜单项; 非空时本项只负责展开, 不提交业务值。分隔线由子项的 dividerBefore 指定。
@@ -396,19 +394,6 @@ internal fun <T> CouiMenuList(
             )
         }
         Box {
-            key(pressedIndicatorSession) {
-                CouiMenuPressedIndicator(
-                    itemTop = pressedIndicatorIndex?.let { index ->
-                        itemTopsPx.getOrNull(index)?.let { with(density) { it.toDp() } }
-                    },
-                    visible = pressedIndex != null,
-                    progress = selection.pressedIndicatorProgress,
-                    pressHandoff = selection.pressHandoff,
-                    onFadeOutFinished = {
-                        if (pressedIndex == null) pressedIndicatorIndex = null
-                    }
-                )
-            }
             Column {
                 items.forEachIndexed { index, item ->
                     if (item.dividerBefore) CouiMenuDivider()
@@ -426,6 +411,19 @@ internal fun <T> CouiMenuList(
                     )
                 }
             }
+            key(pressedIndicatorSession) {
+                CouiMenuPressedIndicator(
+                    itemTop = pressedIndicatorIndex?.let { index ->
+                        itemTopsPx.getOrNull(index)?.let { with(density) { it.toDp() } }
+                    },
+                    visible = pressedIndex != null,
+                    progress = selection.pressedIndicatorProgress,
+                    pressHandoff = selection.pressHandoff,
+                    onFadeOutFinished = {
+                        if (pressedIndex == null) pressedIndicatorIndex = null
+                    }
+                )
+            }
         }
     }
 }
@@ -433,7 +431,7 @@ internal fun <T> CouiMenuList(
 @Composable
 private fun CouiMenuHeader(modifier: Modifier = Modifier, text: String, textAlign: TextAlign) {
     val dark = LocalCouiMenuStyle.current.isDark
-    val horizontalPadding = CouiMenuItemStateHorizontalInset + CouiMenuItemContentHorizontalPadding
+    val horizontalPadding = CouiMenuDividerHorizontalInset
     Text(
         text = text,
         modifier = modifier
@@ -633,10 +631,10 @@ private fun CouiMenuPressedIndicator(
     Box(
         modifier = Modifier
             .offset { IntOffset(0, offsetY.roundToPx()) }
-            .padding(horizontal = CouiMenuItemStateHorizontalInset)
             .fillMaxWidth()
             .height(CouiMenuItemHeight)
-            .clip(LocalCouiMenuStyle.current.itemShape)
+            .padding(horizontal = CouiMenuPressedMaskHorizontalInset)
+            .clip(CouiMenuPressedMaskShape)
             .drawBehind {
                 drawRect(Color(evaluator.evaluate(progress.value.coerceIn(0f, 1f), 0, maskColor) as Int))
             }
@@ -685,27 +683,14 @@ private fun <T> CouiMenuRow(
     onClick: (() -> Unit)?
 ) {
     val clickInteractionSource = remember { MutableInteractionSource() }
-    val selectedColor = LocalCouiMenuStyle.current.colors.primary
     val onSurfaceColor = LocalCouiMenuStyle.current.colors.onSurface
     val showSelectionCheckmark = LocalShowSelectionCheckmark.current
-    val highlightSelected = item.selected && !showSelectionCheckmark
-    val textColor = when {
-        !item.enabled -> onSurfaceColor.copy(alpha = CouiMenuDefaults.disabledContentAlpha)
-        highlightSelected -> selectedColor
-        else -> onSurfaceColor
-    }
+    val textColor = if (!item.enabled) onSurfaceColor.copy(alpha = CouiMenuDefaults.disabledContentAlpha)
+        else onSurfaceColor
     val rowModifier = Modifier
         .fillMaxWidth()
         .height(CouiMenuItemHeight)
-        .padding(horizontal = CouiMenuItemStateHorizontalInset, vertical = CouiMenuItemStateVerticalInset)
         .clip(LocalCouiMenuStyle.current.itemShape)
-        .then(
-            if (highlightSelected) {
-                Modifier.background(selectedColor.copy(alpha = CouiMenuSelectedContainerAlpha))
-            } else {
-                Modifier
-            }
-        )
         .then(couiMenuItemMask(clickInteractionSource, item.enabled && onClick != null, sharedMaskVisible,
             dark = LocalCouiMenuStyle.current.isDark))
         .then(
@@ -730,25 +715,14 @@ private fun <T> CouiMenuRow(
             }
         )
         .padding(
-            horizontal = CouiMenuItemContentHorizontalPadding,
-            // 状态层内缩计入行内边距, 保持内容可用高度。
-            vertical = CouiMenuItemContentVerticalPadding - CouiMenuItemStateVerticalInset
+            horizontal = CouiMenuItemHorizontalPadding,
+            vertical = CouiMenuItemContentVerticalPadding,
         )
 
     Row(
         modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        item.checked?.let { checked ->
-            Checkbox(
-                checked = checked,
-                enabled = item.enabled,
-                shape = LocalCouiMenuStyle.current.checkboxShape,
-                borderShape = LocalCouiMenuStyle.current.checkboxBorderShape,
-                colors = LocalCouiMenuStyle.current.checkboxColors,
-            )
-            Spacer(modifier = Modifier.width(CouiMenuItemIconSpacing))
-        }
         item.icon?.let { icon ->
             Icon(
                 modifier = Modifier.size(CouiMenuItemIconSize),
@@ -776,9 +750,9 @@ private fun <T> CouiMenuRow(
                     else -> 0.30f
                 }),
             )
-        } else if (showSelectionCheckmark && item.selected) {
+        } else if ((showSelectionCheckmark && item.selected) || item.checked == true) {
             Spacer(Modifier.width(8.dp))
-            // 原厂选择器只在启用时绘制勾，禁用的选中项仍保留行尾空间。
+            // 官方通用弹出列表用行尾状态勾表示 checked；禁用项仍保留行尾空间。
             if (item.enabled) {
                 Icon(
                     modifier = Modifier.size(24.dp),
@@ -799,7 +773,7 @@ private fun CouiMenuDivider() {
     val color = outline.copy(alpha = outline.alpha * 0.6f)
     Spacer(
         Modifier.fillMaxWidth().height(CouiMenuDividerHeight).drawBehind {
-            val inset = (CouiMenuItemStateHorizontalInset + CouiMenuItemContentHorizontalPadding).toPx()
+            val inset = CouiMenuDividerHorizontalInset.toPx()
             drawLine(
                 color = color,
                 start = Offset(inset, size.height / 2f),

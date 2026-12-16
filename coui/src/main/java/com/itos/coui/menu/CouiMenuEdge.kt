@@ -32,9 +32,9 @@ internal fun rememberCouiMenuEdge(
                 blend = blend,
                 innerGlowAlpha = 0.6f * if (dark) 0.1f else 0.9f,
                 contourGlowEnabled = contourGlowEnabled,
-                lineAlpha = if (dark) 0.60f else 0.66f,
+                lineAlpha = if (dark) 0.4f else 0.9f,
                 themeTint = themeTint,
-            ),
+            ).also { it.useNativeWhiteEdge() },
         )
     }
 }

@@ -45,7 +45,7 @@ Box {
 
 - **位置或紧贴图标**：`Box` 误包整排按钮，或 `Menu` 放进按钮内容槽。确保 `Box` 仅包单个按钮。
 - **变纯色**：检查根部 `ProvideCouiMenuBackdrop`，或是否被内层传 `null` 屏蔽。
-- `CouiMenuItem` 限两级（`children` 不可再嵌 `children`）。单选用 `selected`，默认主色高亮；传 `Menu(..., showSelectionCheckmark = true)` 改用普通内容色与行尾勾（同时作用于子菜单；带 `children` 的父项保留展开图标，禁用项不绘勾）。左侧复选框独立用 `checked`（`null` 为普通项）。
+- `CouiMenuItem` 限两级（`children` 不可再嵌 `children`）。单选用 `selected`，默认沿用普通内容色且不绘制额外选中底块；传 `Menu(..., showSelectionCheckmark = true)` 或为项设 `checked = true` 显示行尾勾（同时作用于子菜单；带 `children` 的父项保留展开图标，禁用项不绘勾）。`checked` 是独立行尾勾状态（`null` 为普通项），不触发额外选中背景。
 - 自定义非 `CouiShape` 的 `CouiMenuStyle` 须传 `radius`。行尾 `CouiIcons.Outlined.Popup` 仅作提示，不旋转、不单绑点击；可按页面主题指定次要色 `tint`。
 
 ## Dialog 系列
