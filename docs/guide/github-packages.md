@@ -18,7 +18,7 @@ GitHub 的 Maven / Gradle 仓库即使公开也需要认证，须使用具有 `r
    ~~~kotlin
    maven {
        name = "GitHubPackages"
-       url = uri("https://maven.pkg.github.com/itoseo/COUI-Kit")
+       url = uri("https://maven.pkg.github.com/sakurajima336/COUI-Kit-private")
        credentials {
            username = providers.gradleProperty("GitHubPackagesUsername").orNull
            password = providers.gradleProperty("GitHubPackagesPassword").orNull

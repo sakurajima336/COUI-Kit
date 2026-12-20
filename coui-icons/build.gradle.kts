@@ -72,7 +72,7 @@ publishing {
         }
         maven {
             name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/itoseo/COUI-Kit")
+            url = uri("https://maven.pkg.github.com/sakurajima336/COUI-Kit-private")
             credentials(PasswordCredentials::class)
         }
     }
