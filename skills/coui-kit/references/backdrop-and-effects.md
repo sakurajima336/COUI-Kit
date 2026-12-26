@@ -60,3 +60,5 @@ Modifier.couiButtonFeedback(CouiTheme.isDark, source, enabled, list = true, hove
 - **缩放显隐**：用 `rememberCouiScaleVisibility(visible)`，在 `isPresent` 期间保留内容并挂 `Modifier.couiScaleVisibility(motion)`。自绘链读取 `scale.value` 和 `alpha.value`，并将 `foregroundBlurEffect` 赋给前景图层。宿主按 `visible` 控制交互。
 - **纵向/横向回弹**：普通 `Column` 用 `.couiVerticalScroll(rememberScrollState())`，横向列表用 `.couiHorizontalScroll(rememberScrollState())`；`.padding(padding)` 放滚动**之后**。`LazyColumn` / 其他容器传独立 `overscrollEffect = rememberCouiOverscrollEffect()`，横向需设 `axis = CouiScrollAxis.Horizontal`。禁止跨列表共享、双层同轴滚动，或用于横向分页/侧滑。
 - **横向融合（API 33+）**：同坐标系准备两个 `CouiMetaballBody`，背景与 `BlendMode.DstIn` 内容遮罩各自持有独立 `CouiMetaballRenderer`。跟随位移用 `rememberCouiMetaballFollowingTranslation`（像素），业务触发在松手完成时决定。
+
+- **整行展开**：用 `RowZoomHost(activeKey, onDismissRequest)` 包裹常驻的 home 与详情，来源行挂 `Modifier.couiRowZoomSource(key, first, last)`。`activeKey` 和来源 key 由宿主持有且唯一；返回按钮与 `onDismissRequest` 更新同一状态。后台页面读 `LocalCouiRowZoomPageActive`；多级导航嵌套 Host，不复制动画实现。

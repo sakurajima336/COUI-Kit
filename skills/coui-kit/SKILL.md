@@ -25,7 +25,7 @@ description: 在 Android Jetpack Compose 应用接入或使用 COUI-Kit（组件
 | 场景 | 文档 |
 | --- | --- |
 | M3 适配、局部主题、配色排查、`Text`、`Icon`、HCT、`CouiIcons` | [theme-and-icons.md](references/theme-and-icons.md) |
-| 正文/窗口源、模糊、阴影、浮动表面、反馈、回弹、融球 | [backdrop-and-effects.md](references/backdrop-and-effects.md) |
+| 正文/窗口源、模糊、阴影、浮动表面、反馈、回弹、融球、整行展开 | [backdrop-and-effects.md](references/backdrop-and-effects.md) |
 | `Scaffold`、顶栏/折叠/自定义、`NavigationBar`、`FloatingToolbar`、`EditToolbar`、`Fab`、搜索、输入栏 | [bars-and-scaffold.md](references/bars-and-scaffold.md) |
 | `Menu`（行/按钮锚点）、`Dialog` 系列、`BottomSheet` | [overlays.md](references/overlays.md) |
 | `Group`/`Item`/`Divider`、`Button`、`TextField`/`UnderlinedTextField`、`Switch`、`Checkbox`/`RadioButton`、`Slider`、`ProgressBar`、`ChipTabRow`、`SegmentedControl`、选择器 | [list-and-controls.md](references/list-and-controls.md) |

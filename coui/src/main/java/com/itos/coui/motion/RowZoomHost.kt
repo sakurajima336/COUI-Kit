@@ -1,0 +1,575 @@
+package com.itos.coui.motion
+
+import androidx.activity.BackEventCompat
+import androidx.activity.compose.PredictiveBackHandler
+import android.os.Build
+import android.view.RoundedCorner
+import android.view.View
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TileMode
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlin.math.pow
+
+private val LocalZoom = compositionLocalOf<RowZoom?> { null }
+
+/** 当前内容是否为最近一层 RowZoomHost 的前台页；后台页应关闭自身的系统返回处理器。 */
+val LocalCouiRowZoomPageActive = compositionLocalOf { true }
+
+/** 来源目录切换 Tab 等导致退场落点失效时，调用此函数立即释放已退出的动画页。 */
+val LocalCouiRowZoomDiscardExitedPages = compositionLocalOf<() -> Unit> { {} }
+
+/**
+ * 由 [RowZoomHost] 向 home 内提供的同步展开入口。
+ *
+ * 来源行的 onClick 必须先调用 [open]，再修改宿主持有的 `activeKey`。这样 Host 在点击事件中
+ * 就建立页面并开始弹簧，下一次重组时来源 `GraphicsLayer` 已经在录制，不会因为等到
+ * `SideEffect` 才创建页面而出现“突然展开”。调用方必须随后同步更新 `activeKey`；不要把
+ * [open] 当作独立的导航栈，它不会替宿主执行页面切换。
+ */
+@Stable
+class CouiRowZoomHostState internal constructor() {
+    internal var openImpl: ((activeKey: Any, sourceKey: Any) -> Unit)? = null
+
+    /**
+     * 在点击回调内同步开始展开；调用后立即把 Host 的 `activeKey` 修改为同一个 [activeKey]。
+     * [sourceKey] 是 `couiRowZoomSource` 注册的行 key；两者不能混用，否则 Host 会按无来源
+     * 全屏页处理，或在下一次 `SideEffect` 重建页面。
+     */
+    fun open(activeKey: Any, sourceKey: Any) {
+        openImpl?.invoke(activeKey, sourceKey)
+    }
+}
+
+/** 当前最近一层 [RowZoomHost] 的同步展开入口；不在 Host 内时为 null。 */
+val LocalCouiRowZoomHostState = staticCompositionLocalOf<CouiRowZoomHostState?> { null }
+
+/** 来源坐标与录制层只属于当前 Host；首尾由来源列表的可见顺序提供。 */
+private class RowAnchor(val first: Boolean, val last: Boolean) {
+    var coordinates: LayoutCoordinates? = null
+    var layer: GraphicsLayer? = null
+}
+
+internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, restored: Boolean = false) {
+    var origin by mutableStateOf(source)
+    private val x = Animatable(if (restored) 1f else 0f)
+    private val y = Animatable(if (restored) 1f else 0f)
+    private val preview = Animatable(0f)
+    private var side by mutableFloatStateOf(1f)
+    private var motion: Job? = null
+    var tuning by mutableStateOf(CouiRowZoomDefaults.tuning)
+
+    // 圆角按方向使用不同速度：打开时尽快到目标圆角，退回时保持到贴近来源行才收。
+    var opening by mutableStateOf(!restored)
+    val progress get() = y.value.coerceIn(0f, 1f)
+    val depth get() = progress * (1f - .07f * preview.value)
+    val previewBackdrop get() = (preview.value * 4f).coerceIn(0f, 1f) * progress
+    val interactive get() = preview.value == 0f && progress > .2f
+    var generation = 0
+        private set
+    /**
+     * 该页正在收回；同 key 再次打开时由 Host 接续此实例。
+     * 必须是可观察状态：Hook 通过 hostState.open 同步续播时，宿主 activeKey 要到下一轮
+     * 重组才更新，若 closing 不可观察，ZoomWindow 不会立即重组恢复详情与录制，打断失效。
+     */
+    var closing by mutableStateOf(false)
+
+    fun discard() {
+        generation++
+        motion?.cancel()
+        motion = null
+    }
+
+    fun move(scope: CoroutineScope, open: Boolean, finished: () -> Unit = {}) {
+        // 同一条目改变方向时，旧任务不能在新一轮打开后移除页面。
+        val ticket = ++generation
+        closing = !open
+        // 保留当前速度交接给反向弹簧，与 Demo 一致；瞬间清零会让打断失去惯性。
+        val vx = x.velocity
+        val vy = y.velocity
+        motion?.cancel()
+        opening = open
+        val target = if (open) 1f else 0f
+        val settings = tuning
+        motion = scope.launch {
+            coroutineScope {
+                launch { x.animateTo(target, spring(settings.damping, settings.xStiffness, .001f), vx) }
+                launch { y.animateTo(target, spring(settings.damping, settings.yStiffness, .001f), vy) }
+                if (preview.value != 0f) launch {
+                    preview.animateTo(0f, spring(1f, 420f, .001f))
+                }
+            }
+            if (ticket == generation) finished()
+        }
+    }
+
+    /** 模糊进度：收敛得比窗口快，动画结束时目录已经清晰。 */
+    val blurProgress get() = (progress / CouiRowZoomDefaults.BackdropBlurSettle).coerceIn(0f, 1f)
+
+    suspend fun drag(event: BackEventCompat) {
+        side = if (event.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
+        val remaining = 1f - event.progress.coerceIn(0f, 1f)
+        preview.snapTo(1f - remaining * remaining * remaining)
+    }
+
+    // 侧滑阶段只做整页等比缩放和侧移。提交后，手势变换随窗口一起收回。
+    // source 让退场页跟住来源行的当前布局；缺省时使用打开或关闭瞬间的落点。
+    fun bounds(size: Size, source: Rect? = origin): Rect {
+        val p = progress
+        val rect = source?.let { rowZoomWindowBounds(it, size, x.value.coerceIn(0f, 1f), p, tuning) }
+            ?: Rect(0f, 0f, size.width, size.height)
+        val drag = preview.value * p
+        val dx = rect.width * .05f * drag
+        val dy = rect.height * .05f * drag
+        val shift = side * rect.width * .031f * drag
+        val down = rect.height * .005f * drag
+        return Rect(rect.left + dx + shift, rect.top + dy + down,
+            rect.right - dx + shift, rect.bottom - dy + down)
+    }
+
+    // 外角跟随行的真实边界：起点保持行自己的圆角，中段沿 Demo 的半径轨迹长大，
+    // 全屏时收敛到设备屏幕圆角（窗口未铺满屏幕或读不到圆角时为 0）。反复出现的问题：
+    // 终点若仍停留在 37dp 之类的固定圆角，页面四角会被宿主裁掉，露出被压暗的底色，
+    // 看起来像“圆角不会变全屏”。屏幕圆角只在末段接管，页面不会一出现就像大卡片。
+    fun radius(density: Density, size: Size, screen: Float, source: Rect? = origin): Float {
+        val p = progress
+        val rect = bounds(size, source)
+        val limit = minOf(rect.minDimension / 2f, screen)
+        val shape = with(density) {
+            rowZoomTrack(p, 24.dp.toPx(), 26.dp.toPx(), 34.dp.toPx(), 37.dp.toPx())
+        }
+        val current = maxOf(shape, limit * p * p)
+        val t = p * p * p
+        return minOf(rect.minDimension / 2f, current * (1f - t) + limit * t)
+    }
+
+    // 内容在整段行程里保持清晰，只在贴近来源行的首尾极短一段淡入淡出。
+    // 单调映射，反向不会跳变；中段不含透明度变化，打开和收回都能看清动画本身。
+    fun contentAlpha(): Float {
+        val t = ((progress - CouiRowZoomDefaults.ContentFadeStart) /
+            (CouiRowZoomDefaults.ContentFadeEnd - CouiRowZoomDefaults.ContentFadeStart)).coerceIn(0f, 1f)
+        return t * t * (3f - 2f * t)
+    }
+
+    /** 组内行的上下角：打开时随展开长大，退回时保持到最后一小段才收成直角。 */
+    fun innerRadius(radius: Float, screen: Float): Float {
+        val p = progress
+        val full = maxOf(radius, screen)
+        return if (opening) p * full else full * (p / .2f).coerceIn(0f, 1f)
+    }
+
+    /**
+     * 来源行画面接管窗口的比例：打开时先露出行，退回时卡片底色和内容一起交给该行。
+     * 退回阶段窗口里留下的必须先是行自己的画面，而不是一块只有底色的卡片。
+     */
+    fun rowHandoff(layer: GraphicsLayer?): Float {
+        if (layer == null || layer.size.width <= 0f) return 0f
+        return if (opening) (1f - progress / .245f).coerceIn(0f, 1f) else (1f - progress / .16f).coerceIn(0f, 1f)
+    }
+
+    /** 卡片底色与内容同一节奏，避免关闭时留下空白色块。 */
+    fun bodyAlpha(): Float = contentAlpha()
+}
+
+private class RowZoom(initialKey: Any?, initialSourceKey: Any?) {
+    var root: LayoutCoordinates? = null
+    var activeKey by mutableStateOf(initialKey)
+        private set
+    val rows = mutableMapOf<Any, RowAnchor>()
+    val pages = mutableStateListOf<RowZoomPage>().apply {
+        if (initialKey != null && initialSourceKey != null) {
+            add(RowZoomPage(initialKey, initialSourceKey, null, restored = true))
+        }
+    }
+    val depth get() = pages.maxOfOrNull { it.depth } ?: 0f
+    val blur get() = pages.maxOfOrNull { it.blurProgress } ?: 0f
+
+    fun update(key: Any?, sourceKey: Any?, scope: CoroutineScope, tuning: CouiRowZoomTuning,
+        clearFocus: () -> Unit) {
+        if (key == activeKey) return
+        activeKey?.let { previous ->
+            pages.firstOrNull { it.key == previous && !it.closing }?.let { old ->
+                bounds(old.sourceKey)?.let { old.origin = it }
+                old.move(scope, false) { pages.remove(old) }
+            }
+        }
+        activeKey = key
+        clearFocus()
+        if (key == null || sourceKey == null) return
+        val rect = bounds(sourceKey)
+        val page = pages.firstOrNull { it.key == key }
+            ?: RowZoomPage(key, sourceKey, rect, restored = rect == null)
+        page.sourceKey = sourceKey
+        if (rect != null) page.origin = rect
+        pages.removeAll { it.key == key && it !== page }
+        pages.remove(page)
+        pages.add(page)
+        page.tuning = tuning
+        page.move(scope, true)
+    }
+
+    fun discardExitedPages() {
+        pages.toList().filter { it.key != activeKey }.forEach { page ->
+            page.discard()
+            pages.remove(page)
+        }
+    }
+
+    fun dispose() {
+        pages.forEach { it.discard() }
+        rows.clear()
+        root = null
+    }
+
+    fun bounds(key: Any): Rect? {
+        val parent = root?.takeIf { it.isAttached } ?: return null
+        val row = rows[key]?.coordinates?.takeIf { it.isAttached } ?: return null
+        return parent.localBoundingBoxOf(row, clipBounds = false).takeUnless { it.isEmpty }
+    }
+}
+
+/**
+ * 标记 [RowZoomHost] 的来源行，不安装点击、导航或额外布局。
+ *
+ * [key] 必须在最近的 Host 内稳定且唯一；通常与 Host 的 activeKey 相同，
+ * 否则由 Host.sourceKey 映射。`activeKey` 与来源 key 不一致时必须提供映射，
+ * 否则找不到来源会直接以全屏页打开，关闭时也没有可交接的来源画面。
+ * 放在行的背景、内容和按压绘制之前才能录制完整来源画面；来源层的父卡片背景、
+ * 圆角和按压层不会自动被录制。不要把本 Modifier 只挂在文字/内容子节点上。
+ * [first] / [last] 表示筛选后同组的首尾；单独一行保留默认值。
+ * 不在 Host.home 内时原样返回。录制层随当前节点释放，禁止跨节点复用返回的 Modifier。
+ */
+@Composable
+fun Modifier.couiRowZoomSource(key: Any, first: Boolean = true, last: Boolean = true): Modifier {
+    val zoom = LocalZoom.current ?: return this
+    val anchor = remember(key, first, last) { RowAnchor(first, last) }
+    DisposableEffect(zoom, key, anchor) {
+        check(zoom.rows[key] == null || zoom.rows[key] === anchor) {
+            "RowZoomHost 内的来源 key 必须唯一：$key"
+        }
+        zoom.rows[key] = anchor
+        onDispose { zoom.rows.remove(key, anchor) }
+    }
+    val moving = zoom.pages.any { it.sourceKey == key }
+    val source = onGloballyPositioned { anchor.coordinates = it }
+    return if (moving) {
+        val layer = rememberGraphicsLayer()
+        DisposableEffect(anchor, layer) {
+            anchor.layer = layer
+            onDispose { anchor.layer = null }
+        }
+        source.drawWithContent { layer.record { this@drawWithContent.drawContent() } }
+    } else source
+}
+
+/**
+ * 同一窗口内从来源行展开到详情的受控动画容器，最低 API 31。
+ *
+ * [activeKey] 由宿主持有；null 显示 [home]，非 null 显示对应 [content]。
+ * [onDismissRequest] 仅请求返回，不直接修改宿主状态；详情内的返回按钮也应修改同一状态。
+ * Host 必须常驻且获得有限宽高。来源行放在 home 中，用 [couiRowZoomSource] 注册，
+ * [sourceKey] 默认直接使用 activeKey；允许宿主将页面身份映射到不依赖文案的来源身份。
+ * [sourceKey] 在页面打开时用于查找来源行；同 key 反向只接续当前页，不重建起点。
+ *
+ * 首次组合或没有有效来源布局时直接呈现全屏，不虚构展开起点；如果点击后页面突然
+ * 全屏出现，先检查 [sourceKey] 是否与 [couiRowZoomSource] 的 key 一致、来源行是否仍在
+ * [home] 中且已完成布局。不要把页面身份字符串直接当作来源 key，也不要先卸载来源页再切页。
+ * 更早发生的原因通常是点击回调只修改了 `activeKey`，没有在点击事件内通过
+ * [LocalCouiRowZoomHostState] 调用 [CouiRowZoomHostState.open]：页面要到下一轮
+ * `SideEffect` 才创建，来源图层晚一帧录制，画面会像突然展开。
+ * 收起时 home 立即恢复输入，退场窗口保留 Demo 的裁剪/缩放/圆角路径；同 key 反向接续
+ * 现有位置和速度。关闭期间 [home] 及其来源行必须保持组合和父级背景，不能在 [activeKey]
+ * 变为 null 的同一帧切换页面分支，否则来源层被释放，画面会只剩浅色圆角外壳（白壳）。
+ * 关闭期间来源页 `home` 及其父级背景要保留组合；详情子树必须卸载，只重放已录制的
+ * GraphicsLayer（不做 `toImageBitmap` 像素回读，避免关闭起始帧顿挫），退场窗口不设
+ * pointerInput，否则详情 clickable 或外层输入拦截都会吞掉来源行点击，使退场动画无法打断。
+ * [content] 必须在 `activeKey` 清空后仍能按 page key 渲染已退出的详情页；若宿主只查当前
+ * 返回栈并返回空内容，窗口会变成纯白。
+ * 背景色必须绘制在随目录缩放的 graphicsLayer 内部，不能留在外层根
+ * Box；否则背景下沉时会在顶部露出一条固定底色的边。
+ * 多级导航可在 content 中嵌套 Host，每层分别持有来源页，不接管返回栈、业务状态或保存策略。
+ * [LocalCouiRowZoomPageActive] 可用于关闭后台页面自己的返回处理器。
+ * 此效果来自 Kit Demo 的项目动效，不代表 COUI/Oplus 原厂默认窗口动画。
+ * 来源层是 GraphicsLayer 录制而非像素快照；不要通过重放已释放的层来掩盖组合生命周期问题。
+ */
+@Composable
+fun <T : Any> RowZoomHost(
+    modifier: Modifier = Modifier,
+    activeKey: T?,
+    onDismissRequest: () -> Unit,
+    backdropBlurEnabled: Boolean = true,
+    thresholdHapticEnabled: Boolean = true,
+    sourceKey: (T) -> Any = { it },
+    tuning: CouiRowZoomTuning = CouiRowZoomDefaults.tuning,
+    backgroundColor: Color = CouiTheme.colorScheme.background,
+    home: @Composable () -> Unit,
+    content: @Composable (T) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val focus = LocalFocusManager.current
+    val parentActive = LocalCouiRowZoomPageActive.current
+    val latestActiveKey by rememberUpdatedState(activeKey)
+    val latestDismiss by rememberUpdatedState(onDismissRequest)
+    val zoom = remember { RowZoom(activeKey, activeKey?.let(sourceKey)) }
+    val discardExitedPages = remember(zoom) { { zoom.discardExitedPages() } }
+    val hostState = remember { CouiRowZoomHostState() }
+    val sourceKeyState = rememberUpdatedState(sourceKey)
+    val tuningState = rememberUpdatedState(tuning)
+    DisposableEffect(zoom, hostState) {
+        hostState.openImpl = { active, source ->
+            // activeKey 和来源 key 必须分别传入：activeKey 由宿主持有并用于 content(page.key)，
+            // source 用于查找来源行。调用方紧接着更新 activeKey，SideEffect 不会重建页面。
+            zoom.update(active, source, scope, tuningState.value) {
+                focus.clearFocus(force = true)
+            }
+        }
+        onDispose { hostState.openImpl = null }
+    }
+    LaunchedEffect(zoom) {
+        zoom.update(activeKey, activeKey?.let(sourceKeyState.value), scope, tuningState.value) {
+            focus.clearFocus(force = true)
+        }
+    }
+    SideEffect {
+        zoom.update(activeKey, activeKey?.let(sourceKeyState.value), scope, tuningState.value) {
+            focus.clearFocus(force = true)
+        }
+    }
+    DisposableEffect(zoom) { onDispose { zoom.dispose() } }
+    Box(modifier.fillMaxSize().clipToBounds()) {
+        Box(Modifier.matchParentSize().graphicsLayer {
+            val blur = if (backdropBlurEnabled) zoom.blur else 0f
+            renderEffect = if (blur > 0f) {
+                BlurEffect(null, blur * CouiRowZoomDefaults.BackdropBlurRadiusPx,
+                    blur * CouiRowZoomDefaults.BackdropBlurRadiusPx, TileMode.Clamp)
+            } else null
+        }.background(backgroundColor).drawWithContent {
+            val factor = rowZoomTrack(zoom.depth, 1f, .968f, .907f, .88f)
+            scale(factor, factor) { this@drawWithContent.drawContent() }
+        }) {
+            Box(Modifier.fillMaxSize().onGloballyPositioned { zoom.root = it }
+                .then(if (activeKey == null && parentActive) Modifier else Modifier.clearAndSetSemantics {})) {
+                CompositionLocalProvider(
+                    LocalZoom provides zoom,
+                    LocalCouiRowZoomHostState provides hostState,
+                    LocalCouiRowZoomPageActive provides (parentActive && activeKey == null),
+                    LocalCouiRowZoomDiscardExitedPages provides discardExitedPages,
+                ) { home() }
+            }
+        }
+        if (zoom.pages.isNotEmpty()) {
+            Box(Modifier.matchParentSize().drawWithContent {
+                val cover = zoom.pages.maxOfOrNull { it.previewBackdrop } ?: 0f
+                if (cover > 0f) drawRect(backgroundColor, alpha = cover)
+                drawRect(Color.Black, alpha = rowZoomTrack(zoom.depth, 0f, .09f, .265f, .30f))
+            })
+        }
+        for (page in zoom.pages) key(page.key) {
+            val foreground = parentActive && activeKey == page.key && zoom.activeKey == page.key
+            val haptic = LocalHapticFeedback.current
+            PredictiveBackHandler(enabled = foreground) { events ->
+                val ticket = page.generation
+                fun ownsGesture() = latestActiveKey == page.key && ticket == page.generation
+                var crossed = false
+                try {
+                    events.collect { event ->
+                        if (!ownsGesture()) return@collect
+                        page.drag(event)
+                        if (!crossed && event.progress >= CouiRowZoomDefaults.ZoomCommitThreshold) {
+                            crossed = true
+                            if (thresholdHapticEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                    }
+                    if (ownsGesture()) {
+                        latestDismiss()
+                        // 宿主可以拒绝返回；未改变目标时复位预览。接受时 update 会接管同一弹簧。
+                        page.move(scope, true)
+                    }
+                } catch (cancelled: CancellationException) {
+                    if (ownsGesture()) page.move(scope, true)
+                    throw cancelled
+                }
+            }
+            ZoomWindow(page, zoom, foreground, backgroundColor) {
+                CompositionLocalProvider(LocalCouiRowZoomPageActive provides foreground) {
+                    @Suppress("UNCHECKED_CAST")
+                    content(page.key as T)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Boolean,
+    background: Color, content: @Composable () -> Unit) {
+    val path = remember { Path() }
+    // 与 Demo 相同：关闭期间卸载详情子树，只重放已录制的 GraphicsLayer，
+    // 退场窗口完全不设 pointerInput，来源行可立即点击打断。
+    val frame = rememberGraphicsLayer()
+    // 读不到窗口圆角时按 0 处理（不要回退成固定 dp），页面全屏保持直角，
+    // 四角交给系统窗口/屏幕裁剪，避免露出被压暗的底色。
+    val view = LocalView.current
+    val screenCorner = remember(view, view.rootWindowInsets) { deviceCornerRadiusPx(view) ?: 0f }
+    // 目录滚动时来源行会移动。窗口每帧读取行的当前布局，退回动画才会跟着列表走；
+    // 行已注销时沿用关闭瞬间的落点。
+    fun live() = zoom.bounds(page.sourceKey) ?: page.origin
+    // 退场页画在目录上方，但完全不接管触摸：卡片缩回期间目录必须立刻能点、能滚。
+    // 输入只由前台页持有，退场页关闭语义与焦点，避免误触发它自己的控件。
+    val input = if (foreground) Modifier.zIndex(2f).pointerInput(page) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val visible = page.bounds(size.toSize(), live())
+                event.changes.forEach { change ->
+                    // 与 Demo 相同：只有手势进行中才吞掉触摸；平时卡片外的点击交给下面的目录行。
+                    if (!page.interactive) change.consume()
+                }
+            }
+        }
+    } else Modifier.zIndex(2f).clearAndSetSemantics {}.focusProperties { canFocus = false }
+    Box(Modifier.matchParentSize().then(input)) {
+        Box(Modifier.matchParentSize().drawWithContent {
+            val p = page.progress
+            if (page.origin == null && p < 1f) {
+                drawContent()
+            } else {
+                val rect = page.bounds(size, live())
+                val anchor = zoom.rows[page.sourceKey]
+                val radius = page.radius(this, size, screenCorner, live())
+                // 组内非首尾的行起点没有外侧圆角：角度随展开一起长大，退回时保持到末段才收直。
+                val inner = page.innerRadius(radius, screenCorner)
+                val top = CornerRadius(if (anchor?.first == true) radius else inner)
+                val bottom = CornerRadius(if (anchor?.last == true) radius else inner)
+                path.reset()
+                path.addRoundRect(RoundRect(rect, top, top, bottom, bottom))
+                clipPath(path) {
+                    // 卡片底色和详情内容同步进出；退回时两者一起让位给来源行画面。
+                    val body = page.bodyAlpha()
+                    if (body > 0f) drawRect(background.copy(alpha = body))
+                    this@drawWithContent.drawContent()
+                    // 来源行画面叠在最上层：关闭过程先看到行本身，页面移除时不会再跳。
+                    val row = anchor?.layer
+                    val handoff = page.rowHandoff(row)
+                    if (handoff > 0f && row != null) {
+                        row.alpha = handoff
+                        row.translationX = rect.left
+                        row.translationY = rect.top
+                        drawLayer(row)
+                    }
+                }
+            }
+        }) {
+            Box(Modifier.matchParentSize().graphicsLayer {
+                val rect = page.bounds(size, live())
+                transformOrigin = TransformOrigin(0f, 0f)
+                // 两轴独立时，较快的高度弹簧可能先到达全屏，内容必须仍覆盖整个裁剪框。
+                // 按宽度等比绘制，另由窗口裁剪控制可见高度，中间帧不会被拉宽。
+                scaleX = if (size.width > 0f && size.height > 0f) rect.width / size.width else 1f
+                scaleY = scaleX
+                translationX = rect.center.x - size.width * scaleX / 2f
+                translationY = rect.top
+                alpha = page.contentAlpha()
+            }) {
+                Box(Modifier.matchParentSize().drawWithContent {
+                    // 按全屏尺寸记录该页画面，再交给外层缩放/裁剪，截图不带变换。
+                    // 与 Demo 相同：收回期间只重放最后一张图层，不重放失效 RenderNode，
+                    // 也不做像素回读；重开同帧继续录制，不额外等重组。
+                    if (page.closing) {
+                        if (frame.size.width > 0) drawLayer(frame)
+                    } else {
+                        frame.record { this@drawWithContent.drawContent() }
+                        drawLayer(frame)
+                    }
+                }) { if (!page.closing) content() }
+            }
+        }
+    }
+}
+
+// 进度是空间比例。X / Y 曲线以 1 为基准，按调节值调整中段速度。
+internal fun rowZoomWindowBounds(from: Rect, screen: Size, x: Float, y: Float, tuning: CouiRowZoomTuning): Rect {
+    val horizontal = rowZoomTrack(x.pow(tuning.xCurve), 0f, .093f, .814f, 1f)
+    val vertical = y.pow(tuning.yCurve)
+    val top = rowZoomTrack(vertical, 0f, .2183f, .7828f, 1f)
+    val bottom = rowZoomTrack(vertical, 0f, .1835f, .759f, 1f)
+    return Rect(from.left * (1f - horizontal), from.top * (1f - top),
+        from.right + (screen.width - from.right) * horizontal,
+        from.bottom + (screen.height - from.bottom) * bottom)
+}
+
+/**
+ * 读取当前窗口的圆角；系统未报告（方形屏幕、窗口未接触屏幕圆角的小窗/分屏等）时返回 null。
+ * 调用方按 0 处理：页面全屏时保持直角，四角交给系统窗口/屏幕本身裁剪。
+ * 反复出现的问题：这里曾回退成固定 16dp 或把固定圆角轨迹当终点，导致全屏后页面四角
+ * 比屏幕圆角更“圆”，露出被压暗的底色。
+ */
+private fun deviceCornerRadiusPx(view: View): Float? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val insets = view.rootWindowInsets ?: return null
+    val radius = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius
+        ?: insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius
+        ?: insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius
+        ?: insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius
+        ?: 0
+    return radius.takeIf { it > 0 }?.toFloat()
+}
+
+internal fun rowZoomTrack(p: Float, a: Float, b: Float, c: Float, d: Float): Float {
+    fun join(u: Float, v: Float) = if (u * v <= 0f) 0f else 2f * u * v / (u + v)
+    val m0 = (b - a) / .21f
+    val m1 = (c - b) / .565f
+    val m2 = (d - c) / .225f
+    val u = join(m0, m1)
+    val v = join(m1, m2)
+    fun segment(t: Float, len: Float, left: Float, right: Float, l: Float, r: Float): Float =
+        left + (right - left) * t * t * (3f - 2f * t) + len * t * (1f - t) * ((1f - t) * l - t * r)
+    return when {
+        p <= 0f -> a
+        p >= 1f -> d
+        p < .21f -> segment(p / .21f, .21f, a, b, m0, u)
+        p < .775f -> segment((p - .21f) / .565f, .565f, b, c, u, v)
+        else -> segment((p - .775f) / .225f, .225f, c, d, v, m2)
+    }
+}

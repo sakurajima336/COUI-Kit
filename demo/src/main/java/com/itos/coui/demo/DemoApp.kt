@@ -45,6 +45,7 @@ import com.itos.coui.navigation.CouiNavigationItem
 import com.itos.coui.search.SearchBar
 import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.motion.LocalCouiRowZoomDiscardExitedPages
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.layout.Group
 import com.itos.coui.layout.Scaffold
@@ -76,11 +77,15 @@ internal fun DemoApp(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     ) { route ->
         NavEntry(route) { if (route == "home") home() else effectDetail(route) }
     }
+    val transition = preferences.transition
     DemoRowZoomHost(dark, preferences) {
+        val effectiveTransition = rememberUpdatedState(transition)
+        val back = rememberUpdatedState { effectPage = null }
         PredictiveBackNavDisplay(
             entries = entries,
-            preset = if (preferences.transition == DemoTransition.Aosp) CouiBackPreset.AOSP else CouiBackPreset.CHATGPT,
-            onBack = { effectPage = null },
+            preset = if (effectiveTransition.value == DemoTransition.Aosp) CouiBackPreset.AOSP else CouiBackPreset.CHATGPT,
+            backHandlerEnabled = effectiveTransition.value != DemoTransition.RowZoom,
+            onBack = { back.value() },
         )
     }
 }
@@ -100,7 +105,7 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects), stringResource(R.string.demo_settings))
     val navigation = listOf(CouiIcons.Filled.Grid, DemoIcons.Effects, DemoIcons.Settings)
     val selectedNavigation = listOf(CouiIcons.Filled.Grid, DemoIcons.EffectsSelected, DemoIcons.SettingsSelected)
-    val discardExitedPages = LocalDiscardExitedDemoPages.current
+    val discardExitedPages = LocalCouiRowZoomDiscardExitedPages.current
     val selectPage: (Int) -> Unit = { target ->
         if (target != page) {
             discardExitedPages()

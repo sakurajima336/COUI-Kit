@@ -5,16 +5,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.itos.coui.motion.CouiRowZoomTuning
 
 internal enum class DemoTransition { RowZoom, Aosp, ChatGpt }
 
-internal data class ZoomTuning(
-    val damping: Float = 1f,
-    val xStiffness: Float = 200f,
-    val yStiffness: Float = 200f,
-    val xCurve: Float = 1f,
-    val yCurve: Float = 1f,
-)
+internal typealias ZoomTuning = CouiRowZoomTuning
 
 /** 应用状态由宿主持有；同任务的多个 Activity 共享，进程重建从本地偏好恢复。 */
 @Stable

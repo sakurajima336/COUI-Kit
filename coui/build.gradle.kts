@@ -104,8 +104,10 @@ dependencies {
     api(libs.androidx.compose.animation)
     api(libs.androidx.compose.foundation)
     api(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.androidx.dynamicanimation)
     implementation(libs.androidx.core.ktx)
+    testImplementation("junit:junit:4.13.2")
 }

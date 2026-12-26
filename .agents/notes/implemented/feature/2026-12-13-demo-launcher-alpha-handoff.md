@@ -8,7 +8,7 @@ Status: implemented
 
 ## Decision
 
-[DemoRowZoomHost](../../../../demo/src/main/java/com/itos/coui/demo/DemoRowZoom.kt) 为窗口几何和内容透明度分别持有弹簧状态。`ZoomPage.move` 在取消旧任务前捕获透明度当前速度，与 X/Y 几何通道一起指向开合目标；反向时从现有 alpha 值与速度续接。透明度通道沿用 Y 轴刚度和宿主阻尼，默认刚度为 200；X/Y 默认刚度均为 200。`contentAlpha()` 只读取该通道，不再根据 `opening` 和几何进度套用不同的分段阈值。
+[RowZoomHost](../../../../coui/src/main/java/com/itos/coui/motion/RowZoomHost.kt) 为窗口几何和内容透明度分别持有弹簧状态；[Demo 装配](../../../../demo/src/main/java/com/itos/coui/demo/DemoRowZoom.kt)不再复制实现。`ZoomPage.move` 在取消旧任务前捕获透明度当前速度，与 X/Y 几何通道一起指向开合目标；反向时从现有 alpha 值与速度续接。透明度通道沿用 Y 轴刚度和宿主阻尼，默认刚度为 200；X/Y 默认刚度均为 200。`contentAlpha()` 只读取该通道，不再根据 `opening` 和几何进度套用不同的分段阈值。
 
 桌面启动器本机安装版 `com.android.launcher` 17.3.12 的图标启动入口由 `IconLaunchAnimatorCreator` 转至 `startAppLaunchWindowAnim`，返回图标时由 `AppCloseAnimatorCreator` 转至 `startAppCloseWindowAnim`。反编译伪代码中的 `CustomRectFSpringAnim` 为 centerX、rectY、width、radius 和 alpha 等通道分别建弹簧，默认刚度 200、阻尼比 1.0；其反向状态复制路径保留 alpha 当前帧。Demo 只借鉴独立 alpha 通道、同值连续交接及可反向弹簧，不移植 OEM surface、半径权重、异步合成或私有接口。
 
