@@ -8,7 +8,7 @@
   - **双主体跟随回弹**：`rememberCouiMetaballFollowingTranslation`（预设来自 `CouiSwipeRevealDefaults`）。
   - **触摸形变与拉伸**：`rememberCouiTouchMotion` + `Modifier.couiTouchMotion`（底层手动类 `CouiTouchMotion`）。
   - **普通按压缩放**：`rememberCouiPressMotion` + `Modifier.couiPressMotion`（底层手动类 `CouiPressMotion`）。
-  - **整行展开**：`RowZoomHost` + `Modifier.couiRowZoomSource`（配置见 `CouiRowZoomDefaults`）。
+  - **整行展开**：`RowZoomHost` + `Modifier.couiRowZoomSource`，可选配合 `Modifier.couiRowZoomTitle` 共享标题位置（配置见 `CouiRowZoomDefaults`）。
 
 ## 缩放显隐
 
@@ -118,28 +118,46 @@ RowZoomHost(
     activeKey = selected,
     onDismissRequest = { selected = null },
     home = {
-        for ((index, item) in items.withIndex()) {
-            val key = item.id
-            Row(
-                Modifier.fillMaxWidth().couiRowZoomSource(
-                    key = key, first = index == 0, last = index == items.lastIndex,
-                ).clickable { selected = key },
-            ) { Text(item.title) }
+        val host = checkNotNull(LocalCouiRowZoomHostState.current)
+        Column {
+            items.forEachIndexed { index, item ->
+                val key = item.id
+                Row(Modifier.fillMaxWidth()
+                    .couiRowZoomSource(key, first = index == 0, last = index == items.lastIndex)
+                    .clickable {
+                        host.open(key, key)
+                        selected = key
+                    }) {
+                    Text(item.title, Modifier.couiRowZoomTitle(item.title, sourceKey = key), maxLines = 1)
+                }
+            }
         }
     },
 ) { key ->
-    DetailPage(key, onBack = { selected = null })
+    val title = items.first { it.id == key }.detailTitle
+    Text(title, Modifier.padding(24.dp).couiRowZoomTitle(title),
+        style = MaterialTheme.typography.headlineLarge, maxLines = 1)
+}
+```
+
+示例使用 Material 3 的 `Text` 和 `MaterialTheme`。`items` 使用稳定的字符串 ID，详情标题由宿主按 ID 提供。来源行内的标题传入与该行相同的 `sourceKey`，详情页标题省略它。两端各标记一个单行文字节点，内边距、图标及背景放在标记外。用实际显示的文字作为 `text`，无需传字号、颜色或屏幕坐标。
+
+Host 在窗口内录制标题，按行内和页内的实际位置衔接。同名标题沿同一路径转换大小和样式，异名标题在移动中段交叉淡化。仅标记一端时，标题跟随所属行或页面。窗口释放时一并释放图层。标题共享与导航互相独立，其他转场无需这些标记。
+
+详情页首组控件下面有独立的预览区时，可用 `RowZoomDeferredContent` 把预览的首次组合移到详情首帧录制之后。用固定高度或宽高比保留空间，避免后续内容跳动。共享标题、返回按钮和首组控件应始终留在预览外。全屏恢复、没有来源、退场中重开已录制的同一窗口或未使用整行展开时，直接组合预览。
+
+```kotlin
+RowZoomDeferredContent(Modifier.fillMaxWidth().height(360.dp)) {
+    // 在这里创建预览的绘制器、背景源和控件。
+    preview()
 }
 ```
 
 - **身份与点击**：`activeKey` 是受控值，`onDismissRequest` 只请求宿主关闭。来源 `key` 在 Host 内唯一且稳定，不能使用可能重复的标题；首尾按筛选后当前可见顺序传入。`sourceKey` 仅在页面身份不能直接代表来源行时映射，不能用它绕过唯一性。不要把标记套在所有可点击行上，弹窗与业务动作继续普通点击。
-
-  **反复出现的坑**：① `activeKey` 与来源 `key` 不一致却没有提供 `sourceKey`，Host 找不到来源时会突然全屏打开，没有从条目展开；必须把导航页面身份映射到实际注册的来源 key。② 关闭时若在 `activeKey = null` 的同一帧切换 `home` 分支、卸载来源行或释放其父卡片，退场 `GraphicsLayer` 会变成空壳，表现为白屏/白壳；`home` 和来源行必须保持组合到退场结束。③ 返回栈若已弹出目标页，`content` 仍必须在退场期间按 page key 渲染该详情；只从当前栈查找并在找不到时返回空内容会直接产生纯白窗口。④ 关闭动画中途再次点开同一页时，`closing` 会在详情子树重新进入组合之前变回 false；若绘制此时立即重新录制，会录到空内容，闪一帧只有底色的空白卡片（打断/重开）。重新录制前必须确认详情子树已回到组合，未就绪时继续画关闭前快照或旧图层。 ⑥ 关闭期不要保留详情子树组合、也不要给退场窗口挂 `pointerInput` 拦截，否则详情 clickable 或外层拦截都会吞掉来源行点击，退场动画无法打断；必须像 Demo 一样卸载详情子树、只 `drawLayer(frame)` 重放，退场窗口不设输入修饰符。不要把只包含文字/内容、缺少父卡片背景和圆角的子节点当作来源层。另外背景色要放在随目录缩放的图层内；留在外层根 Box 时，背景下沉会在顶部露出固定底色边条。目录里与 Host 背景不同色的顶栏/栏位（例如白色 surface 顶栏）在缩放时也会显出矩形边，建议 home 的顶栏底色与 `backgroundColor` 一致。
-  **圆角收敛**：全屏时窗口圆角必须收敛到设备屏幕圆角（`WindowInsets.getRoundedCorner`），读不到时按 0 处理、页面保持直角，由系统窗口裁剪四角；不要回退成固定 dp，也不要把固定圆角轨迹（如 37dp）当终点，否则全屏后四角露出被压暗的底色。
+- **转场期间的页面**：在点击回调里先调用 `host.open(activeKey, sourceKey)`，再同步更新选中项。详情按传入的 key 绘制，避免返回栈刚弹出时就清空画面。保留目录及其父级背景直到收回结束。有来源的新窗口先绘制目录行，再组合详情，导航状态应在点击时更新。返回时 Host 移除详情交互并重放最后一帧，目录可以立即响应新点击。顶栏和目录的背景色与 Host 一致时，缩放过程中不会露出异色边条。
 - **来源与窗口**：`couiRowZoomSource` 放在行的底色、内容与按压绘制之前，才会录制完整来源画面；点击由宿主负责。来源行移动或滚动时退场跟随其布局；行移除后保留关闭瞬间落点。Host 必须常驻并占据稳定尺寸，避免来源或退场窗口被其他容器缩放。
 - **页面与返回**：详情内容应把自身返回按钮接到同一个受控值；后台页面用 `LocalCouiRowZoomPageActive` 禁用自身系统返回处理。宿主 Tab 切换使退场落点失效时调用 `LocalCouiRowZoomDiscardExitedPages`。多级导航可在详情的 `RowZoomHost` 中嵌套下一层，每层持有自己的来源页；不共享全局返回栈。首次组合或无有效来源布局时直接全屏。
 - **配置与性能**：`backdropBlurEnabled`、`thresholdHapticEnabled` 和 `CouiRowZoomTuning` 控制模糊、触觉与双轴弹簧；配置在开始打开时读取，退场保留原值，全部数值须为有限正数。来源 `GraphicsLayer` 只在对应页面活动中创建；退场页复用 Demo 的录制层重放。动画与视觉验收须在真实设备检查，纯几何/状态测试不能替代 GPU 绘制。
-- **首点与命中**：来源行点击必须在同一事件内调用 `LocalCouiRowZoomHostState.open(activeKey, sourceKey)`，再同步切换 `activeKey`；否则页面要等下一轮 `SideEffect` 才创建，会出现「首次只亮按压阴影、再点一次才展开」。
 
 此动效由 Kit Demo 的整行展开模式提取，窗口轨迹并非 COUI/Oplus 原厂默认行为。Demo 装配见 [DemoRowZoom.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRowZoom.kt)，公开实现见 [RowZoomHost.kt](../../coui/src/main/java/com/itos/coui/motion/RowZoomHost.kt)。
 

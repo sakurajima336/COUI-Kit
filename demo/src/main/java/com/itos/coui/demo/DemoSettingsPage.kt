@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.icon.Icon
+import com.itos.coui.motion.couiRowZoomTitle
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
@@ -99,7 +100,8 @@ internal fun DemoSettingsPage(
             }
             val barColors = CouiTopAppBarDefaults.colors(titleColor = colors.title, dark = dark)
             LargeTopAppBar(title = {
-                androidx.compose.material3.Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                androidx.compose.material3.Text(title, Modifier.couiRowZoomTitle(title),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }, navigationIcon = navigation, actions = { actions() },
                 scrollBehavior = behavior, dark = dark, colors = barColors)
     }) { innerPadding ->

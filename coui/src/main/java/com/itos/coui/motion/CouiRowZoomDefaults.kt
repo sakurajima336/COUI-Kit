@@ -26,7 +26,14 @@ data class CouiRowZoomTuning(
 object CouiRowZoomDefaults {
     val tuning = CouiRowZoomTuning()
 
-    /** 退场目录切换、来源行不再存在时调用，立即释放没有当前目标的退场页。 */
+    internal const val StyleChangeStart = .08f
+    internal const val StyleChangeEnd = .32f
+    internal const val RowFadeEnd = .23f
+    internal const val DetailFadeStart = .08f
+    internal const val DetailFadeEnd = .23f
+    internal const val MaxOpeningFrameNanos = 24_000_000L
+    internal const val TitleChangeStart = .36f
+    internal const val TitleChangeEnd = .64f
 
     internal const val BackdropBlurRadiusPx = 24f
     internal const val BackdropBlurSettle = .55f

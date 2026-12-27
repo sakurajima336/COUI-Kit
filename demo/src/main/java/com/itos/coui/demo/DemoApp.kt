@@ -121,7 +121,8 @@ private fun DemoHome(dark: Boolean, preferences: DemoPreferences, onToggleTheme:
     val headers = List(3) { index -> CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scrolls[index]) }
     val colors = MaterialTheme.colorScheme
     val background = CouiPageDefaults.themeColors(dark).background
-    BackHandler(LocalDemoPageActive.current && page == 0 && searching) { searching = false; query = "" }
+    // 目录不在搜索时，无需为详情打开和退场重新组合整个首页。
+    BackHandler(page == 0 && searching && LocalDemoPageActive.current) { searching = false; query = "" }
     CompositionLocalProvider(LocalCouiContourGlowEnabled provides contour) {
         val contentScroll = if (page == 0 && query.isNotBlank()) componentSearchScroll else scrolls[page]
         val behavior = headers[page]

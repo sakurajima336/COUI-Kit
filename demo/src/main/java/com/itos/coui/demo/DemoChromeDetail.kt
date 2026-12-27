@@ -29,6 +29,7 @@ import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
+import com.itos.coui.motion.RowZoomDeferredContent
 import com.itos.coui.navigation.CouiNavigationBarAction
 import com.itos.coui.navigation.CouiNavigationBarDefaults
 import com.itos.coui.navigation.CouiNavigationItem
@@ -52,11 +53,6 @@ private fun NavigationSample(dark: Boolean) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
     var left by rememberSaveable { mutableStateOf(false) }
     var right by rememberSaveable { mutableStateOf(true) }
-    val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects),
-        stringResource(R.string.demo_settings))
-    val rendering = if (Build.VERSION.SDK_INT >= 34) remember { runCatching { CouiFloatingRenderer() } } else null
-    val renderer = rendering?.getOrNull()
-
     Group {
         DemoSwitchPreference(title = stringResource(R.string.nav_left_visible), checked = left,
             onCheckedChange = { left = it })
@@ -66,7 +62,17 @@ private fun NavigationSample(dark: Boolean) {
     }
     Group(title = stringResource(R.string.catalog_navigation)) {
         ChromePreview(Modifier.height(224.dp)) { backdrop ->
-            if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
+            if (Build.VERSION.SDK_INT >= 34) {
+                val titles = listOf(stringResource(R.string.controls), stringResource(R.string.effects),
+                    stringResource(R.string.demo_settings))
+                val rendering = remember { runCatching { CouiFloatingRenderer() } }
+                val renderer = rendering.getOrNull()
+                if (renderer == null) {
+                    val failure = checkNotNull(rendering.exceptionOrNull())
+                    Text(stringResource(R.string.renderer_error, failure.message ?: failure.javaClass.simpleName),
+                        Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.error)
+                    return@ChromePreview
+                }
                 NavigationBar(Modifier.align(Alignment.BottomCenter), backdrop, renderer,
                     items = listOf(
                         CouiNavigationItem(title = titles[0], icon = CouiIcons.Filled.Grid),
@@ -92,8 +98,6 @@ private fun NavigationSample(dark: Boolean) {
             }
         }
         if (Build.VERSION.SDK_INT < 34) DemoPreference(title = stringResource(R.string.requires_api_34), enabled = false)
-        rendering?.exceptionOrNull()?.let { Text(stringResource(R.string.renderer_error, it.message ?: it.javaClass.simpleName),
-            color = MaterialTheme.colorScheme.error) }
     }
 }
 
@@ -178,8 +182,8 @@ internal fun ChromePreview(
     },
     content: @Composable BoxScope.(CouiBackdrop) -> Unit,
 ) {
-    val backdrop = rememberCouiBackdrop()
-    Box(modifier.fillMaxWidth().clip(CouiPageDefaults.shape)) {
+    RowZoomDeferredContent(modifier.fillMaxWidth().clip(CouiPageDefaults.shape)) {
+        val backdrop = rememberCouiBackdrop()
         Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(MaterialTheme.colorScheme.background),
             content = background)
         content(backdrop)

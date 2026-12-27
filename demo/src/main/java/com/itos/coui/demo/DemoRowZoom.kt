@@ -1,22 +1,25 @@
 package com.itos.coui.demo
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.itos.coui.layout.CouiPageDefaults
-import androidx.compose.runtime.LaunchedEffect
+import com.itos.coui.motion.LocalCouiRowZoomHostState
 import com.itos.coui.motion.LocalCouiRowZoomPageActive
 import com.itos.coui.motion.RowZoomHost
 import com.itos.coui.motion.couiRowZoomSource
-import androidx.activity.compose.BackHandler
+import com.itos.coui.motion.couiRowZoomTitle
 
 internal val LocalDemoPageActive get() = LocalCouiRowZoomPageActive
+private val LocalDemoRowZoomOpen = staticCompositionLocalOf<((String) -> Unit)?> { null }
 
 @Composable
 internal fun DemoDestinationRow(
@@ -29,32 +32,41 @@ internal fun DemoDestinationRow(
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
 ) {
+    val open = LocalDemoRowZoomOpen.current
     DemoPreference(modifier.couiRowZoomSource(route, first, last), title = title, enabled = enabled,
-        icon = icon, onClick = onOpen)
+        titleModifier = if (open == null) null else Modifier.couiRowZoomTitle(title, sourceKey = route),
+        icon = icon,
+        onClick = { if (open != null) open(route) else onOpen() })
 }
 
 @Composable
 internal fun DemoRowZoomHost(dark: Boolean, preferences: DemoPreferences, home: @Composable () -> Unit) {
+    // 切换转场预设时沿用原目录，保留当前页签、查询和滚动位置。
+    val currentHome by rememberUpdatedState(home)
+    val catalog = remember { movableContentOf { currentHome() } }
+    if (preferences.transition != DemoTransition.RowZoom) {
+        catalog()
+        return
+    }
     var active by rememberSaveable { mutableStateOf<String?>(null) }
-    val colors = CouiPageDefaults.themeColors(dark)
-    Box(Modifier.fillMaxSize()) {
-        val enabled = preferences.transition == DemoTransition.RowZoom
-        BackHandler(enabled = active != null && !enabled) { active = null }
-        if (enabled) {
-            RowZoomHost(
-                activeKey = active,
-                onDismissRequest = { active = null },
-                backdropBlurEnabled = preferences.zoomBackdropBlur,
-                thresholdHapticEnabled = preferences.zoomThresholdHaptic,
-                tuning = preferences.zoomTuning,
-                backgroundColor = colors.background,
-                home = home,
-            ) { route ->
-                DemoSecondaryPage(route, dark, preferences, back = { active = null })
+    RowZoomHost(
+        activeKey = active,
+        onDismissRequest = { active = null },
+        backdropBlurEnabled = preferences.zoomBackdropBlur,
+        thresholdHapticEnabled = preferences.zoomThresholdHaptic,
+        tuning = preferences.zoomTuning,
+        backgroundColor = CouiPageDefaults.themeColors(dark).background,
+        home = {
+            val host = checkNotNull(LocalCouiRowZoomHostState.current)
+            val open = remember(host) {
+                { route: String ->
+                    host.open(route, route)
+                    active = route
+                }
             }
-            LaunchedEffect(enabled) { if (!enabled) active = null }
-        } else {
-            CompositionLocalProvider(LocalDemoPageActive provides true) { home() }
-        }
+            CompositionLocalProvider(LocalDemoRowZoomOpen provides open, content = catalog)
+        },
+    ) { route ->
+        DemoSecondaryPage(route, dark, preferences, back = { active = null })
     }
 }

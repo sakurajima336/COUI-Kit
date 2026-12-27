@@ -70,7 +70,7 @@ internal fun DemoCatalog(groups: List<List<DemoCatalogEntry>>, open: (String) ->
         val matches = entries.mapNotNull { entry ->
             if (catalogSearchMatches(entry, needle)) entry to entry.page
             else if (entry.page == "wheel") {
-                DemoWheelPickerEntries.firstOrNull { catalogSearchMatches(it, needle) }?.let { entry to it.page }
+                DemoWheelPickerEntries.firstOrNull { catalogSearchMatches(it, needle) }?.let { it to it.page }
             } else null
         }
         if (matches.isNotEmpty()) {

@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -48,11 +47,12 @@ import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.pow
 
 private val LocalZoom = compositionLocalOf<RowZoom?> { null }
+private val LocalZoomDetail = compositionLocalOf<RowZoomPage?> { null }
 
 /** 当前内容是否为最近一层 RowZoomHost 的前台页；后台页应关闭自身的系统返回处理器。 */
 val LocalCouiRowZoomPageActive = compositionLocalOf { true }
@@ -64,7 +64,7 @@ val LocalCouiRowZoomDiscardExitedPages = compositionLocalOf<() -> Unit> { {} }
  * 由 [RowZoomHost] 向 home 内提供的同步展开入口。
  *
  * 来源行的 onClick 必须先调用 [open]，再修改宿主持有的 `activeKey`。这样 Host 在点击事件中
- * 就建立页面并开始弹簧，下一次重组时来源 `GraphicsLayer` 已经在录制，不会因为等到
+ * 就建立窗口并开始弹簧，第一段先绘制来源行，再装配详情，避免等到
  * `SideEffect` 才创建页面而出现“突然展开”。调用方必须随后同步更新 `activeKey`；不要把
  * [open] 当作独立的导航栈，它不会替宿主执行页面切换。
  */
@@ -91,7 +91,24 @@ private class RowAnchor(val first: Boolean, val last: Boolean) {
     var layer: GraphicsLayer? = null
 }
 
+// 只调整打开窗口的局部时钟。首次装配耗时不能折算成已经展示过的动画。
+// 两轴共享同一帧时间，同一帧的第二次读取不重复推进，正常刷新率下沿用原始间隔。
+private class OpeningFrameClock(private val parent: MonotonicFrameClock) : MonotonicFrameClock {
+    private var previous = Long.MIN_VALUE
+    private var elapsed = 0L
+
+    override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R =
+        parent.withFrameNanos { now ->
+            if (previous == Long.MIN_VALUE) elapsed = now
+            else elapsed += (now - previous).coerceIn(0L, CouiRowZoomDefaults.MaxOpeningFrameNanos)
+            previous = now
+            onFrame(elapsed)
+        }
+}
+
 internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, restored: Boolean = false) {
+    val rowTitle = RowZoomTitle()
+    val pageTitle = RowZoomTitle()
     var origin by mutableStateOf(source)
     private val x = Animatable(if (restored) 1f else 0f)
     private val y = Animatable(if (restored) 1f else 0f)
@@ -103,9 +120,10 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
     // 圆角按方向使用不同速度：打开时尽快到目标圆角，退回时保持到贴近来源行才收。
     var opening by mutableStateOf(!restored)
     val progress get() = y.value.coerceIn(0f, 1f)
+    val titleProgress get() = rowZoomTopProgress(progress.pow(tuning.yCurve))
     val depth get() = progress * (1f - .07f * preview.value)
     val previewBackdrop get() = (preview.value * 4f).coerceIn(0f, 1f) * progress
-    val interactive get() = preview.value == 0f && progress > .2f
+    val interactive get() = preview.value == 0f && progress > .2f && (!hasTitles || detailAlpha() > .5f)
     var generation = 0
         private set
     /**
@@ -114,6 +132,23 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
      * 重组才更新，若 closing 不可观察，ZoomWindow 不会立即重组恢复详情与录制，打断失效。
      */
     var closing by mutableStateOf(false)
+    // 先让来源行实际动起来，再让复杂页面参与首轮测量和绘制。恢复与反向不重新等待。
+    var detailRequested by mutableStateOf(restored || source == null)
+        private set
+    // 就绪标记与退场画面同寿命。同一窗口反向时仍然就绪，完全移除后重开则是新窗口。
+    var detailFrameReady by mutableStateOf(restored || source == null)
+        private set
+    private var reattaching by mutableStateOf(false)
+    val replayTitle get() = closing || reattaching
+
+    fun onWindowDrawn() {
+        if (!detailRequested && !closing && progress > 0f) detailRequested = true
+    }
+
+    fun onDetailRecorded() {
+        detailFrameReady = true
+        if (reattaching) reattaching = false
+    }
 
     fun discard() {
         generation++
@@ -124,6 +159,7 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
     fun move(scope: CoroutineScope, open: Boolean, finished: () -> Unit = {}) {
         // 同一条目改变方向时，旧任务不能在新一轮打开后移除页面。
         val ticket = ++generation
+        if (open && closing) reattaching = detailRequested
         closing = !open
         // 保留当前速度交接给反向弹簧，与 Demo 一致；瞬间清零会让打断失去惯性。
         val vx = x.velocity
@@ -133,7 +169,9 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
         val target = if (open) 1f else 0f
         val settings = tuning
         motion = scope.launch {
-            coroutineScope {
+            val clock = coroutineContext[MonotonicFrameClock]
+            val localClock = if (open && clock != null) OpeningFrameClock(clock) else kotlin.coroutines.EmptyCoroutineContext
+            withContext(localClock) {
                 launch { x.animateTo(target, spring(settings.damping, settings.xStiffness, .001f), vx) }
                 launch { y.animateTo(target, spring(settings.damping, settings.yStiffness, .001f), vy) }
                 if (preview.value != 0f) launch {
@@ -172,9 +210,11 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
     // 全屏时收敛到设备屏幕圆角（窗口未铺满屏幕或读不到圆角时为 0）。反复出现的问题：
     // 终点若仍停留在 37dp 之类的固定圆角，页面四角会被宿主裁掉，露出被压暗的底色，
     // 看起来像“圆角不会变全屏”。屏幕圆角只在末段接管，页面不会一出现就像大卡片。
-    fun radius(density: Density, size: Size, screen: Float, source: Rect? = origin): Float {
+    fun radius(density: Density, size: Size, screen: Float, source: Rect? = origin): Float =
+        radiusForBounds(density, bounds(size, source), screen)
+
+    fun radiusForBounds(density: Density, rect: Rect, screen: Float): Float {
         val p = progress
-        val rect = bounds(size, source)
         val limit = minOf(rect.minDimension / 2f, screen)
         val shape = with(density) {
             rowZoomTrack(p, 24.dp.toPx(), 26.dp.toPx(), 34.dp.toPx(), 37.dp.toPx())
@@ -205,11 +245,32 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
      */
     fun rowHandoff(layer: GraphicsLayer?): Float {
         if (layer == null || layer.size.width <= 0f) return 0f
-        return if (opening) (1f - progress / .245f).coerceIn(0f, 1f) else (1f - progress / .16f).coerceIn(0f, 1f)
+        if (!hasTitles) {
+            return if (opening) (1f - progress / .245f).coerceIn(0f, 1f) else (1f - progress / .16f).coerceIn(0f, 1f)
+        }
+        return 1f - rowZoomEase(titleProgress, 0f, CouiRowZoomDefaults.RowFadeEnd)
     }
 
-    /** 卡片底色与内容同一节奏，避免关闭时留下空白色块。 */
-    fun bodyAlpha(): Float = contentAlpha()
+    // 退场和同一行重开之间仍使用上一帧的标题，避免突然切回无标题的透明度曲线。
+    private val hasTitles get() = (rowTitle.placed || replayTitle && rowTitle.recorded) &&
+        (pageTitle.placed || replayTitle && pageTitle.recorded)
+
+    // 正文与共享标题采用同一个纵向偏移，保留顶栏返回按钮和标题之间的相对位置。
+    fun detailOffsetY(scale: Float): Float {
+        if (!hasTitles) return 0f
+        val from = rowTitle.lastBounds ?: return 0f
+        val to = pageTitle.lastBounds ?: return 0f
+        return (from.center.y - to.center.y * scale) * (1f - titleProgress)
+    }
+
+    fun detailAlpha(): Float = if (hasTitles) {
+        rowZoomEase(titleProgress, CouiRowZoomDefaults.DetailFadeStart, CouiRowZoomDefaults.DetailFadeEnd)
+    } else contentAlpha()
+
+    /** 底色尽早接管来源行，保持标题轨迹下方干净。 */
+    fun bodyAlpha(): Float = if (hasTitles) {
+        rowZoomEase(titleProgress, 0f, CouiRowZoomDefaults.ContentFadeEnd)
+    } else contentAlpha()
 }
 
 private class RowZoom(initialKey: Any?, initialSourceKey: Any?) {
@@ -223,7 +284,8 @@ private class RowZoom(initialKey: Any?, initialSourceKey: Any?) {
         }
     }
     val depth get() = pages.maxOfOrNull { it.depth } ?: 0f
-    val blur get() = pages.maxOfOrNull { it.blurProgress } ?: 0f
+    // 模糊达到上限后不再跟着窗口的每个弹簧帧更新。
+    val blur by derivedStateOf { pages.maxOfOrNull { it.blurProgress } ?: 0f }
 
     fun update(key: Any?, sourceKey: Any?, scope: CoroutineScope, tuning: CouiRowZoomTuning,
         clearFocus: () -> Unit) {
@@ -291,7 +353,8 @@ fun Modifier.couiRowZoomSource(key: Any, first: Boolean = true, last: Boolean = 
         zoom.rows[key] = anchor
         onDispose { zoom.rows.remove(key, anchor) }
     }
-    val moving = zoom.pages.any { it.sourceKey == key }
+    // 窗口增减时只让对应行切换录制，避免首次展开同时重组整份目录。
+    val moving by remember(zoom, key) { derivedStateOf { zoom.pages.any { it.sourceKey == key } } }
     val source = onGloballyPositioned { anchor.coordinates = it }
     return if (moving) {
         val layer = rememberGraphicsLayer()
@@ -301,6 +364,40 @@ fun Modifier.couiRowZoomSource(key: Any, first: Boolean = true, last: Boolean = 
         }
         source.drawWithContent { layer.record { this@drawWithContent.drawContent() } }
     } else source
+}
+
+/**
+ * 将目录行和详情页的单行标题交给同一个 [RowZoomHost] 绘制。
+ * 目录标题的 [sourceKey] 与 [couiRowZoomSource] 相同，详情标题省略此参数。
+ * [text] 传当前显示的文字，用于区分同名和异名。两端各标记一个实际文字节点，
+ * 内边距、背景和图标应放在标记之外。未参与转场时保留原有布局、点击和语义。
+ */
+@Composable
+fun Modifier.couiRowZoomTitle(text: String, sourceKey: Any? = null): Modifier {
+    if (text.isBlank()) return this
+    val slot = if (sourceKey != null) {
+        val zoom = LocalZoom.current ?: return this
+        remember(zoom, sourceKey) {
+            derivedStateOf { zoom.pages.lastOrNull { it.sourceKey == sourceKey }?.rowTitle }
+        }.value
+    } else LocalZoomDetail.current?.pageTitle
+    return if (slot == null) this else captureRowZoomTitle(slot, text)
+}
+
+/**
+ * 在 [RowZoomHost] 的详情页首帧录制后再组合次要内容，例如首组控件下方的复杂预览。
+ * [modifier] 应预留实际尺寸，避免内容出现时引起布局跳动。标题、首屏操作和导航不放在这里。
+ * 同一窗口中途重开、全屏恢复、无来源或不在详情页时直接显示 [content]。
+ */
+@Composable
+fun RowZoomDeferredContent(
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.() -> Unit,
+) {
+    val page = LocalZoomDetail.current
+    Box(modifier) {
+        if (page == null || page.detailFrameReady) content()
+    }
 }
 
 /**
@@ -377,21 +474,32 @@ fun <T : Any> RowZoomHost(
         }
     }
     DisposableEffect(zoom) { onDispose { zoom.dispose() } }
+    val fullBlur = remember {
+        val radius = CouiRowZoomDefaults.BackdropBlurRadiusPx
+        BlurEffect(null, radius, radius, TileMode.Clamp)
+    }
     Box(modifier.fillMaxSize().clipToBounds()) {
         Box(Modifier.matchParentSize().graphicsLayer {
             val blur = if (backdropBlurEnabled) zoom.blur else 0f
-            renderEffect = if (blur > 0f) {
-                BlurEffect(null, blur * CouiRowZoomDefaults.BackdropBlurRadiusPx,
-                    blur * CouiRowZoomDefaults.BackdropBlurRadiusPx, TileMode.Clamp)
-            } else null
+            renderEffect = when {
+                blur <= 0f -> null
+                blur >= 1f -> fullBlur
+                else -> {
+                    val radius = blur * CouiRowZoomDefaults.BackdropBlurRadiusPx
+                    BlurEffect(null, radius, radius, TileMode.Clamp)
+                }
+            }
         }.background(backgroundColor).drawWithContent {
             val factor = rowZoomTrack(zoom.depth, 1f, .968f, .907f, .88f)
             scale(factor, factor) { this@drawWithContent.drawContent() }
         }) {
-            Box(Modifier.fillMaxSize().onGloballyPositioned { zoom.root = it }
+            // 目录绘制指令单独录制，外层缩放只重放图层。保留画布缩放，避免改变
+            // 来源行的布局坐标、返回时的命中范围以及模糊所需的整窗底色。
+            Box(Modifier.fillMaxSize().graphicsLayer {}.onGloballyPositioned { zoom.root = it }
                 .then(if (activeKey == null && parentActive) Modifier else Modifier.clearAndSetSemantics {})) {
                 CompositionLocalProvider(
                     LocalZoom provides zoom,
+                    LocalZoomDetail provides null,
                     LocalCouiRowZoomHostState provides hostState,
                     LocalCouiRowZoomPageActive provides (parentActive && activeKey == null),
                     LocalCouiRowZoomDiscardExitedPages provides discardExitedPages,
@@ -399,7 +507,7 @@ fun <T : Any> RowZoomHost(
             }
         }
         if (zoom.pages.isNotEmpty()) {
-            Box(Modifier.matchParentSize().drawWithContent {
+            Box(Modifier.matchParentSize().graphicsLayer {}.drawWithContent {
                 val cover = zoom.pages.maxOfOrNull { it.previewBackdrop } ?: 0f
                 if (cover > 0f) drawRect(backgroundColor, alpha = cover)
                 drawRect(Color.Black, alpha = rowZoomTrack(zoom.depth, 0f, .09f, .265f, .30f))
@@ -432,7 +540,12 @@ fun <T : Any> RowZoomHost(
                 }
             }
             ZoomWindow(page, zoom, foreground, backgroundColor) {
-                CompositionLocalProvider(LocalCouiRowZoomPageActive provides foreground) {
+                CompositionLocalProvider(
+                    LocalCouiRowZoomPageActive provides foreground,
+                    LocalZoomDetail provides page,
+                    LocalZoom provides null,
+                    LocalCouiRowZoomHostState provides null,
+                ) {
                     @Suppress("UNCHECKED_CAST")
                     content(page.key as T)
                 }
@@ -445,6 +558,17 @@ fun <T : Any> RowZoomHost(
 private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Boolean,
     background: Color, content: @Composable () -> Unit) {
     val path = remember { Path() }
+    // 图层归窗口持有。退场时详情节点先卸载，标题与最后一帧一起保留到窗口释放。
+    val rowTitleLayer = rememberGraphicsLayer()
+    val pageTitleLayer = rememberGraphicsLayer()
+    DisposableEffect(page, rowTitleLayer, pageTitleLayer) {
+        page.rowTitle.layer = rowTitleLayer
+        page.pageTitle.layer = pageTitleLayer
+        onDispose {
+            page.rowTitle.clear()
+            page.pageTitle.clear()
+        }
+    }
     // 与 Demo 相同：关闭期间卸载详情子树，只重放已录制的 GraphicsLayer，
     // 退场窗口完全不设 pointerInput，来源行可立即点击打断。
     val frame = rememberGraphicsLayer()
@@ -457,27 +581,29 @@ private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Bo
     fun live() = zoom.bounds(page.sourceKey) ?: page.origin
     // 退场页画在目录上方，但完全不接管触摸：卡片缩回期间目录必须立刻能点、能滚。
     // 输入只由前台页持有，退场页关闭语义与焦点，避免误触发它自己的控件。
+    val showDetail = page.detailRequested && !page.closing
     val input = if (foreground) Modifier.zIndex(2f).pointerInput(page) {
         awaitPointerEventScope {
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
-                val visible = page.bounds(size.toSize(), live())
                 event.changes.forEach { change ->
-                    // 与 Demo 相同：只有手势进行中才吞掉触摸；平时卡片外的点击交给下面的目录行。
+                    // 正文尚不可见或正在侧滑预览时，避免触发隐藏控件。
                     if (!page.interactive) change.consume()
                 }
             }
         }
     } else Modifier.zIndex(2f).clearAndSetSemantics {}.focusProperties { canFocus = false }
-    Box(Modifier.matchParentSize().then(input)) {
+    // 隔离裁剪与共享标题的逐帧重绘，避免向上传播到窗口的菜单采样源。
+    Box(Modifier.matchParentSize().then(input).graphicsLayer {}) {
         Box(Modifier.matchParentSize().drawWithContent {
             val p = page.progress
             if (page.origin == null && p < 1f) {
                 drawContent()
+                drawRowZoomTitles(page, page.bounds(size), null, 0f)
             } else {
                 val rect = page.bounds(size, live())
                 val anchor = zoom.rows[page.sourceKey]
-                val radius = page.radius(this, size, screenCorner, live())
+                val radius = page.radiusForBounds(this, rect, screenCorner)
                 // 组内非首尾的行起点没有外侧圆角：角度随展开一起长大，退回时保持到末段才收直。
                 val inner = page.innerRadius(radius, screenCorner)
                 val top = CornerRadius(if (anchor?.first == true) radius else inner)
@@ -485,7 +611,7 @@ private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Bo
                 path.reset()
                 path.addRoundRect(RoundRect(rect, top, top, bottom, bottom))
                 clipPath(path) {
-                    // 卡片底色和详情内容同步进出；退回时两者一起让位给来源行画面。
+                    // 先填充窗口，再画正文和标题。
                     val body = page.bodyAlpha()
                     if (body > 0f) drawRect(background.copy(alpha = body))
                     this@drawWithContent.drawContent()
@@ -498,31 +624,35 @@ private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Bo
                         row.translationY = rect.top
                         drawLayer(row)
                     }
+                    drawRowZoomTitles(page, rect, anchor?.coordinates, handoff)
                 }
+                page.onWindowDrawn()
             }
         }) {
             Box(Modifier.matchParentSize().graphicsLayer {
                 val rect = page.bounds(size, live())
                 transformOrigin = TransformOrigin(0f, 0f)
+                // 在外层更新透明度，避免为了渐显而反复录制整页。
+                // 首帧也让子树参与绘制，目标文字才能在正文出现前完成录制。
+                frame.alpha = page.detailAlpha()
                 // 两轴独立时，较快的高度弹簧可能先到达全屏，内容必须仍覆盖整个裁剪框。
                 // 按宽度等比绘制，另由窗口裁剪控制可见高度，中间帧不会被拉宽。
                 scaleX = if (size.width > 0f && size.height > 0f) rect.width / size.width else 1f
                 scaleY = scaleX
                 translationX = rect.center.x - size.width * scaleX / 2f
-                translationY = rect.top
-                alpha = page.contentAlpha()
+                translationY = rect.top + page.detailOffsetY(scaleY)
             }) {
-                Box(Modifier.matchParentSize().drawWithContent {
-                    // 按全屏尺寸记录该页画面，再交给外层缩放/裁剪，截图不带变换。
+                Box(Modifier.matchParentSize().onGloballyPositioned {
+                    page.pageTitle.root = it
+                }.drawWithContent {
                     // 与 Demo 相同：收回期间只重放最后一张图层，不重放失效 RenderNode，
                     // 也不做像素回读；重开同帧继续录制，不额外等重组。
-                    if (page.closing) {
-                        if (frame.size.width > 0) drawLayer(frame)
-                    } else {
+                    if (showDetail) {
                         frame.record { this@drawWithContent.drawContent() }
-                        drawLayer(frame)
+                        page.onDetailRecorded()
                     }
-                }) { if (!page.closing) content() }
+                    if (frame.size.width > 0) drawLayer(frame)
+                }) { if (showDetail) content() }
             }
         }
     }
@@ -532,7 +662,7 @@ private fun BoxScope.ZoomWindow(page: RowZoomPage, zoom: RowZoom, foreground: Bo
 internal fun rowZoomWindowBounds(from: Rect, screen: Size, x: Float, y: Float, tuning: CouiRowZoomTuning): Rect {
     val horizontal = rowZoomTrack(x.pow(tuning.xCurve), 0f, .093f, .814f, 1f)
     val vertical = y.pow(tuning.yCurve)
-    val top = rowZoomTrack(vertical, 0f, .2183f, .7828f, 1f)
+    val top = rowZoomTopProgress(vertical)
     val bottom = rowZoomTrack(vertical, 0f, .1835f, .759f, 1f)
     return Rect(from.left * (1f - horizontal), from.top * (1f - top),
         from.right + (screen.width - from.right) * horizontal,
@@ -555,6 +685,8 @@ private fun deviceCornerRadiusPx(view: View): Float? {
         ?: 0
     return radius.takeIf { it > 0 }?.toFloat()
 }
+
+internal fun rowZoomTopProgress(vertical: Float) = rowZoomTrack(vertical, 0f, .2183f, .7828f, 1f)
 
 internal fun rowZoomTrack(p: Float, a: Float, b: Float, c: Float, d: Float): Float {
     fun join(u: Float, v: Float) = if (u * v <= 0f) 0f else 2f * u * v / (u + v)

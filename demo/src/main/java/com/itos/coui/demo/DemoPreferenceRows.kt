@@ -41,10 +41,11 @@ internal fun DemoPreference(
     onClick: (() -> Unit)? = null,
     icon: (@Composable () -> Unit)? = null,
     showChevron: Boolean = onClick != null,
+    titleModifier: Modifier? = null,
 ) {
     val dark = CouiTheme.isDark
     val colors = CouiPageDefaults.themeColors(dark)
-    DemoPreferenceRow(modifier, title, summary, enabled, icon, onClick = onClick) {
+    DemoPreferenceRow(modifier, title, summary, enabled, icon, onClick = onClick, titleModifier = titleModifier) {
         if (!value.isNullOrEmpty()) Text(Modifier.widthIn(max = 162.dp).padding(start = 16.dp),
             text = value, kind = CouiTextKind.ItemValue,
             color = if (enabled) colors.summary else colors.disabled, textAlign = TextAlign.End,
@@ -132,12 +133,15 @@ internal fun DemoPreferenceRow(modifier: Modifier, title: String, summary: Strin
     contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(
         horizontal = CouiPageDefaults.rowPadding, vertical = CouiPageDefaults.contentPadding),
     onClick: (() -> Unit)? = null,
+    titleModifier: Modifier? = null,
     trailing: @Composable () -> Unit) {
     val colors = CouiPageDefaults.themeColors()
     Item(modifier, icon = icon, onClick = onClick, enabled = enabled,
         contentPadding = contentPadding, title = {
-        Text(text = title, kind = CouiTextKind.ItemTitle, color = if (enabled) colors.title else colors.disabled,
-            textAlign = TextAlign.Start)
+        Text(titleModifier ?: Modifier, text = title, kind = CouiTextKind.ItemTitle, color = if (enabled) colors.title else colors.disabled,
+            textAlign = TextAlign.Start,
+            maxLines = if (titleModifier == null) Int.MAX_VALUE else 1,
+            overflow = if (titleModifier == null) TextOverflow.Clip else TextOverflow.Ellipsis)
     }, summary = summary?.takeIf { it.isNotEmpty() }?.let { text -> @Composable {
         Text(text = text, kind = CouiTextKind.ItemSummary, color = if (enabled) colors.summary else colors.disabled,
             textAlign = TextAlign.Start)
