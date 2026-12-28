@@ -122,6 +122,7 @@ fun ScrollableSliderPageExample(
 | `steps` | `0` | 端点之间的等分点数，须满足 `0 <= steps < Int.MAX_VALUE`；`0` 为连续调节。 |
 | `showTickMarks` | `false` | 是否绘制刻度点并启用分段吸附手感。 |
 | `enabled` | `true` | 是否允许交互；`false` 时关闭输入并切换为禁用外观。 |
+| `hapticEnabled` | `true` | 是否启用内置滑动、边界与分段吸附触感反馈；`false` 时静默。 |
 | `onValueChangeFinished` | `{}` | 一次调节结束时的提交回调。 |
 
 ## 交互职责与装配注意事项

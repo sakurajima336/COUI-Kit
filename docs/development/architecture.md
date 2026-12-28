@@ -2,61 +2,24 @@
 
 ## 模块边界
 
-~~~text
-宿主 App / demo
-  ├─ coui-material3（可选）→ coui + Material 3 + HCT 颜色计算
-  ├─ coui-icons（可选）→ coui
-  └─ coui → Android / Compose / AndroidX
-~~~
+| 模块 | 负责 | 边界 |
+| --- | --- | --- |
+| [coui](../../coui/src/main/java/com/itos/coui/) | 通用组件、原生主题、基础效果、采样、几何、输入和动效 | 仅依赖 Android、Compose 和 AndroidX，不读取 MaterialTheme 或宿主偏好，不持有业务状态 |
+| [coui-material3](../../coui-material3/) | 可选的 Material 3 适配、HCT 颜色计算、内容样式与最小交互尺寸 | 在消费处读取 MaterialTheme，不把 M3 类型或 HCT 依赖带入核心 |
+| [coui-icons](../../coui-icons/) | 可选图标集，使用核心的主题和色板 | `Icon` 绘制与核心组件必需的图形归核心，核心不反向依赖图标集 |
+| [demo](../../demo/) | 页面、主题、示例交互和错误提示 | 只消费公开 API，不为演示暴露内部状态 |
 
-coui 持有通用 COUI 组件、原生主题与固定预设、效果、背景采样、几何、输入与动效。宿主提供受控状态、导航、错误展示和业务回调，并可覆盖配色、字体、Shape 与 Style。应用偏好与动态色创建仍归宿主；核心不读取应用设置或 MaterialTheme。
-
-可选 coui-material3 承担宿主 M3 默认值解析、HCT 强调色变换与单色增强、内容 Local 桥接和 M3 最小交互尺寸。Application 通过 Coui.initialize 固定策略；适配器在组件消费处读取 MaterialTheme，不缓存根色板、不持有 Context、不接管业务状态。核心的 CouiStyle 只使用核心和基础 Compose 类型。局部 CouiTheme 提供 native/custom 外观，同时保留已选适配器的插槽桥接。模式与覆盖顺序见[外观指南](../guide/appearance.md)。
-
-核心的 `Icon` 负责绘制与默认内容色解析，搜索组件所需的内置图形也归核心；核心不依赖 `coui-icons`。可选模块 `coui-icons` 提供 `CouiIcons` 资源集，依赖核心以读取同一主题和色板。
-
-demo 只消费公开 API，负责页面、主题和示例交互；示例不读取或删除真实记录。不能为演示公开内部状态，也不能让库引用 demo、外部业务模块、宿主日志框架或第三方 Backdrop。
-
-## 页面与独立组件
-
-宿主选择页面容器。可选 Scaffold 负责栏位测量、正文 Padding、安全区及正文背景源，并向顶栏、底栏和浮动操作槽提供默认源；其他组件不依赖它。第三方容器继续显式组合正文源与消费者。导航、返回栈、业务状态和滚动由宿主持有；核心不增加专用设置页或页面管理层。
-
-Group、Item、Divider、Footer 处理局部分组和行布局。Item.onClick 为空时只排列内容；选择、开关或独立尾部操作由宿主提供。普通布局和文字不创建背景源。默认外观读取现有 CouiTheme，显式配色只作用于声明的组件区域，不隐式改写任意内容槽。
-
-局部几何与交互可共享必要作用域，例如顶栏按钮的渐进背景和搜索转场；这种关系不扩大为全页依赖。当前取舍见[可选轻量页面容器](../../.agents/notes/implemented/architecture/2026-11-03-optional-coui-scaffold.md)和[宿主页面所有权](../../.agents/notes/implemented/architecture/2026-11-03-host-owned-page-layout.md)。
-
-## 库内职责
-
-| 包 | 职责 |
-| --- | --- |
-| layout | 可选页面容器、分组与行布局；Scaffold 管理局部正文源，不持有业务状态 |
-| topappbar、search、navigation、navigation3、floatingactionbutton、floatingtoolbar、edittoolbar、menu、messageinput、textfield、button、slider、checkbox、radiobutton、switch、chip、dialog、sheet、segmentbutton、picker、text | 各组件布局、局部交互、语义与所属 Defaults |
-| icon | 图标绘制、内容色与无障碍描述 |
-| backdrop | 所属窗口的内容源、绘制录制与采样坐标映射 |
-| effect | 普通投影、模糊、材质、光效与融合绘制 |
-| shape | 公共 Shape 与几何约定 |
-| motion、input、scroll、swipereveal | 动画、触摸、滚动物理与公开运动预设 |
-| diagnostic | 按需启停的开发诊断 |
-| theme | 可选外观上下文、原生配色、普通字体与内容局部样式 |
-
-这些是现有 `coui` 模块内的职责划分。新入口放到实际负责的组件族；共享算法按职责复用，不按导入或文件名搬迁。公开 API 契约与参数归属见[API 设计](api-design.md)。
+宿主负责应用偏好、动态取色和日志。库不依赖外部业务模块、宿主日志框架或第三方 Backdrop。通过 `Coui.initialize` 选定适配策略后，不缓存根色板或持有 Context。局部 `CouiTheme` 覆盖外观时保留适配器的内容桥接，详见[外观与预设](../guide/appearance.md)
 
 ## 状态与资源
 
-宿主持有查询、选择、展开目标与业务提交。组件持有局部交互和动画；输入观察器、点击和父级滚动分别处理自己的会话。
-
-背景源归所属页面或窗口。Scaffold 的正文源不包含栏位和浮动操作，也不自动提供给被录制的正文子树；菜单与弹窗使用各自的窗口源。多个 FAB 可在浮动操作槽中组合，共享正文源，但独立绘制节点各持有自己的可变 renderer。录制层、动画和监听随节点生命周期管理，不建立全局历史缓存。源与消费者的关系见[背景采样](../effects/backdrop.md)。
-
-双主体融合只提供算法与跟随回弹。侧滑容器、删除确认和业务提交属于宿主，Demo 的记录侧滑不是库接口。基础阴影同时保留便捷 Modifier 与底层 Canvas 入口。
+- 宿主持有导航、滚动、查询、选择、展开目标和业务提交。组件管理局部布局、交互与动画，显式配色仅作用于声明的区域。公共效果提供算法，不接管删除确认等业务流程
+- [Scaffold](../components/scaffold.md) 可选，负责栏位测量、正文留白、安全区和正文背景源。组件也可在其他容器中独立使用，不把局部协作扩大为整页依赖
+- [背景源](../effects/backdrop.md)归所属页面或窗口。Scaffold 只录制正文，向栏位和浮动操作提供源，不把源传回被录制的正文子树。跨窗口时重新确认采样来源
+- 多个消费者可共享同一背景源，每个绘制节点独立持有可变 renderer、图层和采样坐标。动画、监听与绘制资源随节点释放，不建立全局历史缓存
 
 ## Demo 契约
 
-Demo 独立维护 M3 语义、页面与卡片层级和 G2 形状；设置开关、单选与复选分别使用相应语义，整行交互时子控件不重复点击。数值滑条使用 Slider。Demo 不通过禁用页面滚动或拦截空白区域规避组件拖拽冲突，拖拽与父滚动的输入所有权须按[代码规范](coding-style.md#kotlin-与-compose)在组件内部处理。
+按改动需要决定是否新增或调整示例。Demo 使用自己的 M3 主题、页面层级和 G2 形状，不读取或删除真实业务记录。整行交互避免重复提交，组件与父滚动的冲突在[组件内部](coding-style.md#输入与滚动)解决
 
 首页使用底部导航，API 34 以下使用普通底栏。目录搜索负责筛选可导航条目，切页和搜索期间保留相应页面状态。整行展开由 Demo 在同一窗口内组合来源页与详情页。其他模式下，组件与关于页走独立 Activity，效果页走 Navigation 3。
-
-## 依据
-
-参数以[库源码](../../coui/src/main/java/com/itos/coui/)与[构建配置](../../coui/build.gradle.kts)为准。原厂行为、公开平台适配与项目主动特化分别记录；完整使用要求由对应[组件](../components/README.md)和[效果](../effects/README.md)页面持有。
-
-历史取舍见[模块边界](../../.agents/notes/implemented/architecture/2026-10-21-coui-module-boundary.md)和[独立工程](../../.agents/notes/implemented/architecture/2026-10-23-standalone-coui-demo.md)。主题与染色的当前使用契约见[外观与预设](../guide/appearance.md)。

@@ -1,43 +1,39 @@
 # 验证与评审
 
-验证要回答本次修改可能改变的具体行为。先选能暴露差异的输入，再核对中间状态、结束和再次进入；检查范围随改动确定。
+按改动选择能暴露差异的最小用例。PR 写明实际入口、输入、检查结果，以及相关但未执行的检查、原因和待验收项
 
 ## 原厂对照与设备验收
 
-[开发流程](workflow.md)规定完整实现后的双向评审。[复刻指南](replication-guide.md#6-验证原理不伪造验收)区分源码核对、原库执行、数学断言、语法检查和设备结果的证据范围。
-
-视觉与输入验收对齐目标版本、尺寸、density、深浅色、字体和操作序列，检查动画中段。受影响时覆盖反向、未拖动的 UP、CANCEL、父容器接管、隐藏恢复、RTL、键盘和无障碍。性能结论附可复现的设备条件与数据。
-
-权限由 [AGENTS.md](../../AGENTS.md)持有。未执行构建或设备检查时，在 PR 中记录未执行项、原因和需要用户验收的行为。
+- 按[开发流程](workflow.md#双向核查与交付)完成原厂与移植的双向核查。对比事件前后、动画中段、退出和再次进入，不能只看最终位置
+- 视觉和输入对照使用同一原厂版本、尺寸、density、明暗主题、字体和操作序列。按影响检查隐藏恢复、RTL、键盘和无障碍。性能结论须有可复现的设备条件与测量数据
+- 分别说明源码核对、原库执行、构建和真机结果。参数一致或 CI 通过不能证明 1:1，具体证据范围见[复刻指南](replication-guide.md#6-验证原理不伪造验收)
 
 ## 文档与静态检查
 
-文档变更检查相对路径、章节锚点、目录可达、公开 API 示例、失效入口及编码。移动页面后，检查普通文档、PR 模板、AGENTS 和活跃 Note 的入站链接。
+检查 UTF-8 编码、相对链接、章节锚点和目录可达性。示例与当前公开 API 对照，移动页面时检查其他文档、PR 模板、AGENTS 和活跃 Note 的入站链接
 
-在仓库根目录用 Node.js 24 执行现有 Note 校验，无需安装 npm 依赖：
+在仓库根目录运行 `git diff --check`。复现 Note 检查时使用 Node.js 24，无需安装 npm 依赖
 
 ~~~sh
 node --experimental-strip-types .agents/skills/write-notes-like-deepseek/scripts/verify-agent-note-tree.ts
 node --experimental-strip-types .agents/skills/write-notes-like-deepseek/scripts/verify-agent-note-format.ts
 node --experimental-strip-types .agents/skills/write-notes-like-deepseek/scripts/verify-archived-agent-notes.ts
-git diff --check
 ~~~
 
-Note 校验只检查结构、状态、相对链接和归档封印；代码与效果由评审验证。根据风险选择必要的针对性检查，不建立镜像实现的测试或无关测试框架。
+Note 检查只覆盖目录、格式、链接和归档封印。检查整个分支的归档变动时，将 `AGENT_NOTE_ARCHIVE_BASE_REF` 设为与目标分支的共同基点，PR CI 使用 base SHA
 
 ## Android 与远端检查
 
-PR 自动执行 Note、库与 Demo Lint、Demo debug/release 构建及库本地 Maven 发行构建，不执行单测或设备测试。Demo 的固定签名打包独立按需触发，具体规则、凭据和附件见 [CI 与 PR 检查](ci.md)。库发行验证、Tag 自动发布及 Packages 手动上传见[发布指南](publishing.md)。
-
-本地需要执行同一检查时，先获得当前任务授权，再运行：
+贡献者可以自行构建 Demo 并在设备上验证，无需维护者密钥。在仓库根目录可复现 [PR 工作流](../../.github/workflows/pr-checks.yml)的主要检查
 
 ~~~sh
+node .github/scripts/central-release-version.cjs --self-check
 ./gradlew :coui:lintDebug :coui-material3:lintDebug :coui-icons:lintDebug :demo:lintRelease :demo:assembleDebug :demo:assembleRelease \
   :coui:publishAllPublicationsToLocalRepository :coui-material3:publishAllPublicationsToLocalRepository :coui-icons:publishAllPublicationsToLocalRepository
 node .github/scripts/verify-maven-artifacts.cjs
 ~~~
 
-需要避免签名参数进入本地 configuration cache 时，加 `--no-configuration-cache`。失败须查看实际 Lint 或构建错误，不建立吞掉失败的路径。远端上传与发行渠道按[发布指南](publishing.md)区分，不把本地 Maven 产物当作已发布版本。
+本地 Maven 产物仅用于检查，未上传。自动检查不含单测或设备测试，详见 [CI 与 PR 检查](ci.md)。固定签名与[发布](publishing.md)由维护者负责，带凭据的 Gradle 任务使用 `--no-configuration-cache`
 
 自动化行为测试的选择与建设顺序见[测试建议](testing-plan.md)。
 

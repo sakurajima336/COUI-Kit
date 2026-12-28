@@ -15,22 +15,31 @@ import com.itos.coui.floatingactionbutton.CouiFabDefaults
 import com.itos.coui.theme.CouiTheme
 
 object CouiNavigationBarDefaults {
-    /** 原厂底栏材质，可用于中间胶囊或任一透明附件。 */
+    /** 底栏胶囊、透明附件与悬浮操作栏共用的主题材质。 */
     @Composable
     fun material(
         dark: Boolean = CouiTheme.isDark,
         lightColor: Color = Color.White,
         themeTint: Color = CouiTheme.materialTintFor(dark),
-    ): CouiFloatingMaterial = remember(dark, lightColor, themeTint) {
-        CouiFloatingMaterial(
-            firstColor = if (dark) Color(0x80666666) else Color(0xB3666666),
-            firstBlendMode = if (dark) BlendMode.OVERLAY else BlendMode.COLOR_DODGE,
-            secondColor = if (dark) Color(0xB3262626) else Color(0x99F5F5F5),
-            edgeAlpha = if (dark) 0.8f else 0.25f,
-            innerGlowAlpha = if (dark) 0.03f else 0.1f,
-            lightColor = lightColor,
-            themeTint = themeTint,
-        )
+    ): CouiFloatingMaterial {
+        val base = if (dark) CouiTheme.colorSchemeFor(dark).barMaterialBase else Color.Unspecified
+        return remember(dark, lightColor, themeTint, base) {
+            // LUMINOSITY 只取亮度，主题底色使用 SRC_OVER 保留色相。
+            CouiFloatingMaterial(
+                firstColor = if (dark) Color(0x80666666) else Color(0xB3666666),
+                firstBlendMode = if (dark) BlendMode.OVERLAY else BlendMode.COLOR_DODGE,
+                secondColor = when {
+                    base.isSpecified -> base.copy(alpha = 0xB3 / 255f)
+                    dark -> Color(0xB3262626)
+                    else -> Color(0x99F5F5F5)
+                },
+                secondBlendMode = if (base.isSpecified) BlendMode.SRC_OVER else BlendMode.LUMINOSITY,
+                edgeAlpha = if (dark) 0.8f else 0.25f,
+                innerGlowAlpha = if (dark) 0.03f else 0.1f,
+                lightColor = lightColor,
+                themeTint = themeTint,
+            )
+        }
     }
 
     /** 左右通用的透明附件样式，使用当前主题的前景色和底栏光效。 */

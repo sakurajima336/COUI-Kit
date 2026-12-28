@@ -25,6 +25,11 @@ import com.itos.coui.topappbar.*
 
 private enum class SearchSampleMode { Persistent, Toolbar }
 
+// 搜索控件自己绘制跟手形变。只在控件内接住纵向拖动，标题和周围留白仍可滚动详情页。
+@Composable
+private fun Modifier.keepSearchDragInPreview(enabled: Boolean): Modifier =
+    draggable(rememberDraggableState { }, Orientation.Vertical, enabled = enabled)
+
 /** 顶栏固定在十条可搜索的模拟内容上方，列表不执行导航或持久化。 */
 @Composable
 internal fun ToolbarSample() {
@@ -69,7 +74,8 @@ internal fun ToolbarSample() {
                 colors = CouiTopAppBarDefaults.colors(titleColor = MaterialTheme.colorScheme.onSurface),
                 title = {
                     if (Build.VERSION.SDK_INT >= 34 && state != null) {
-                        TopAppBarSearch(state = state, style = style,
+                        TopAppBarSearch(modifier = Modifier.keepSearchDragInPreview(expanded),
+                            state = state, style = style,
                             query = query, onQueryChange = { query = it },
                             onSearch = { keyboard?.hide() },
                             placeholder = stringResource(R.string.toolbar_search_hint),
@@ -83,7 +89,8 @@ internal fun ToolbarSample() {
                     if (Build.VERSION.SDK_INT >= 34 && state != null) {
                         TopAppBarButtonGroup {
                             TopAppBarActionVisibility(visible = showIcon) {
-                                TopAppBarSearchButton(state = state, style = style,
+                                TopAppBarSearchButton(modifier = Modifier.keepSearchDragInPreview(!expanded),
+                                    state = state, style = style,
                                     onClick = { expanded = true; focusPending = true },
                                     contentDescription = stringResource(R.string.search_toolbar))
                             }
@@ -134,11 +141,8 @@ internal fun SearchSamples(dark: Boolean) {
                 ToolbarPreviewList(query)
             }
         }) { backdrop ->
-            // 搜索控件自行处理跟手变形，纵向拖动留在预览区，避免带动详情页滚动。
-            val dragBoundary = rememberDraggableState { }
             TopAppBarSurface(
-                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()
-                    .draggable(dragBoundary, Orientation.Vertical),
+                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(),
                 backdrop = backdrop,
                 fadeHeight = headerHeight + CouiTopAppBarDefaults.bottomExtension,
             ) {
@@ -148,7 +152,9 @@ internal fun SearchSamples(dark: Boolean) {
                         val style = CouiTopAppBarButtonDefaults.style(search = true)
                         Row(Modifier.fillMaxWidth().height(toolbarHeight).padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            TopAppBarSearch(modifier = Modifier.weight(1f), state = state, style = style,
+                            TopAppBarSearch(
+                                modifier = Modifier.weight(1f).keepSearchDragInPreview(toolbarEnabled && toolbarExpanded),
+                                state = state, style = style,
                                 query = query, onQueryChange = { query = it },
                                 onSearch = { keyboard?.hide() },
                                 placeholder = stringResource(R.string.toolbar_search_hint),
@@ -161,7 +167,9 @@ internal fun SearchSamples(dark: Boolean) {
                                     color = MaterialTheme.colorScheme.onSurface)
                             }
                             TopAppBarButtonGroup {
-                                TopAppBarSearchButton(state = state, style = style,
+                                TopAppBarSearchButton(
+                                    modifier = Modifier.keepSearchDragInPreview(toolbarEnabled && !toolbarExpanded),
+                                    state = state, style = style,
                                     onClick = {
                                         if (active == null) {
                                             active = SearchSampleMode.Toolbar
@@ -175,7 +183,7 @@ internal fun SearchSamples(dark: Boolean) {
                     } else {
                         DemoPreference(Modifier.height(toolbarHeight), title = stringResource(R.string.requires_api_34), enabled = false)
                     }
-                    SearchBar(Modifier.padding(vertical = searchVerticalPadding),
+                    SearchBar(Modifier.padding(vertical = searchVerticalPadding).keepSearchDragInPreview(persistentEnabled),
                         state = persistent, query = query, onQueryChange = { query = it },
                         onExpandedChange = {
                             if (!it) closeSearch()

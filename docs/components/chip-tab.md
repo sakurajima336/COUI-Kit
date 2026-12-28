@@ -93,7 +93,7 @@ fun CategoryChipTabWithActionExample(
 | `itemSpacing` | `8.dp` | 分类胶囊间距，必须为有限非负 `Dp`。 |
 | `animationLevel` | `1` | 横向滚动物理动画等级，范围 `1..4`（`1` 最明显，`4` 最弱）。 |
 | `contentColor` / `disabledContentColor` | `CouiChipTabDefaults.contentColor(...)` | 正常态和禁用态前景色。传入 `Color.Unspecified` 时继承当前内容色。禁用项统一取 `disabledContentColor`。 |
-| `textStyle` | `CouiChipTabDefaults.themeTextStyle()` | 文字排版样式（可选 M3 适配仅接入 `labelLarge` 字体族，保留 `14.sp` 字号与 `Medium` 字重；显式传入则完整覆盖）。 |
+| `textStyle` | `rememberCouiTextStyle(CouiTextKind.Chip)` | 与 [Chip](chip.md) 共用 14 sp、Medium 字重的排版预设。M3 适配沿用 `labelLarge` 字体族。显式传入样式可完整覆盖。 |
 | `contourGlowEnabled` | `LocalCouiContourGlowEnabled.current` | 是否启用边缘轮廓光效。 |
 | `renderers` | 自动按 `items.key` 创建 | 各个 `ChipTab` 对应的 `CouiFloatingRenderer` 列表；显式传入时数量须与 `items` 一致且实例不可重复。 |
 | `selectedColor` | `null` | 可选选中背景色；省略或传 `null` 时使用中性玻璃材质。 |

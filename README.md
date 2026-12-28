@@ -123,6 +123,8 @@ dependencies {
 
 ## 反馈与贡献
 
+Issue、评论和 PR 评审可用中文或英文，PR 标题和正文须用简体中文。Issues, comments, and PR reviews are welcome in Chinese or English. PR titles and descriptions must be in Simplified Chinese.
+
 - 遇到接入或效果问题可先排查[常见问题](docs/guide/getting-started.md#常见问题)。
 - 反馈问题时请附上库版本、Android 版本、复现步骤和相关日志；视觉问题请同时提供截图或录屏。
 - 欢迎提交修复、组件、效果或文档改进，参与开发请先阅读[贡献指南](CONTRIBUTING.md)。

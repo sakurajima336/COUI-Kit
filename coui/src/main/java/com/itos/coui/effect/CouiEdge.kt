@@ -12,6 +12,8 @@ import kotlin.math.max
 /** 背景感知描边的色彩样式, 共用深色描边几何。 */
 enum class CouiEdgeStyle { Light, Dark }
 
+private const val DefaultBottomLineScale = 1f
+
 /** 接收原始模糊图与组件材质配色; contourGlowEnabled 同时控制描边与内光晕; themeTint 为染色基准色。 */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 class CouiEdge(
@@ -33,7 +35,9 @@ class CouiEdge(
     )
     private var lastSize = Size.Zero
     private var lastDensity = 0f
-    private var lastSlightDither = false
+    private var lastMenuSurface = false
+    private var lastInnerGlowScale = 1f
+    private var lastBottomLineScale = DefaultBottomLineScale
     private var cachedEffect: RenderEffect? = null
 
     init {
@@ -50,31 +54,42 @@ class CouiEdge(
         }
     }
 
-    /** 原厂 ShadowEdge 的纯白白光叠加路径; 仅菜单组合显式启用, 默认保留背景感知描边。 */
+    /** 菜单显式启用 ShadowEdge 白光叠加，其他调用保留背景感知描边。 */
     internal fun useNativeWhiteEdge() {
         if (nativeWhiteEdge) return
         nativeWhiteEdge = true
         cachedEffect = null
     }
 
-    fun renderEffect(size: Size, density: Float): RenderEffect = renderEffect(size, density, slightDither = false)
+    fun renderEffect(size: Size, density: Float): RenderEffect = renderEffect(size, density, menuSurface = false)
 
-    internal fun renderEffect(size: Size, density: Float, slightDither: Boolean): RenderEffect {
+    internal fun renderEffect(
+        size: Size,
+        density: Float,
+        menuSurface: Boolean,
+        innerGlowScale: Float = 1f,
+        bottomLineScale: Float = DefaultBottomLineScale,
+    ): RenderEffect {
         cachedEffect?.let { effect ->
-            if (size == lastSize && density == lastDensity && slightDither == lastSlightDither) return effect
+            if (size == lastSize && density == lastDensity && menuSurface == lastMenuSurface &&
+                innerGlowScale == lastInnerGlowScale && bottomLineScale == lastBottomLineScale) return effect
         }
-        shader.setFloatUniform("uSlightDither", if (slightDither) 1f else 0f)
+        shader.setFloatUniform("uMenuSurface", if (menuSurface) 1f else 0f)
+        shader.setFloatUniform("uInnerGlowFalloff", 1f / innerGlowScale - 1f)
         shader.setFloatUniform("uNativeWhiteEdge", if (nativeWhiteEdge) 1f else 0f)
         shader.setCouiContourUniforms(
             size, density, radiusPx, cornerWeight, innerGlowAlpha, lineAlpha,
             lineWidthPx = if (isDark) 2f * density else 4f * density,
+            bottomLineScale = bottomLineScale,
         )
         // 与现有模糊层一致, uniform 更新后重建 effect, 不复用旧尺寸的 native 快照。
         val effect = RenderEffect.createRuntimeShaderEffect(shader, "content")
         cachedEffect = effect
         lastSize = size
         lastDensity = density
-        lastSlightDither = slightDither
+        lastMenuSurface = menuSurface
+        lastInnerGlowScale = innerGlowScale
+        lastBottomLineScale = bottomLineScale
         return effect
     }
 }
@@ -88,6 +103,7 @@ internal fun RuntimeShader.setCouiContourUniforms(
     innerGlowAlpha: Float,
     lineAlpha: Float,
     lineWidthPx: Float = 2f * density,
+    bottomLineScale: Float = DefaultBottomLineScale,
 ) {
     val width = max(1f, size.width)
     val height = max(1f, size.height)
@@ -119,7 +135,7 @@ internal fun RuntimeShader.setCouiContourUniforms(
         "u_edgeArray",
         floatArrayOf(
             1f, 1f, 1f, near0, near1 + near0, far0, far1 + far0,
-            0.7f * lineAlpha, 0.6f * lineAlpha,
+            0.7f * lineAlpha * bottomLineScale, 0.6f * lineAlpha,
             nearSolid, nearSolid + nearFade,
             farSolid, farSolid + farFade,
             0f, 4f, 0.8f,
@@ -336,7 +352,8 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
             return 1.0 - smoothstep(-aa, aa, d);
         }
 
-        float4 blendMenuInnerGlow(CommonDataRect rectData, float4 color, float d, float2 fragCoord, float innerCorner) {
+        float4 blendMenuInnerGlow(CommonDataRect rectData, float4 color, float d, float2 fragCoord,
+                                  float innerCorner, float extraInset) {
             float3 uFadeColor = float3(u_shadowArray[0], u_shadowArray[1], u_shadowArray[2]);
             float3 uFadeAlpha = float3(u_shadowArray[3], u_shadowArray[4], u_shadowArray[5]);
             float uFadeIn = u_shadowArray[6];
@@ -360,7 +377,7 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
                 fadeConer.x = min(min(halfSizeFade.x, halfSizeFade.y),max(uFadeIn*1.2,innerCorner));
                 if(rectData.weight<2.0 || any(greaterThan(abs(pos_new), halfSizeFade - float2(fadeConer.x)))) {
                     fadeSdf = smoothSDF_D(pos_new, halfSizeFade, fadeConer.x, rectData.weight);
-                    float alpha = smoothstep(fadeLine,0.0,fadeSdf);
+                    float alpha = smoothstep(fadeLine,0.0,fadeSdf - extraInset);
                     if(uFadeInPara2>EFFECT_PARAM_THRESHOLD) {
                         alpha = pow(alpha, uFadeInPara1)*uFadeInPara2+(1.0-uFadeInPara2)*alpha;
                     }
@@ -400,8 +417,12 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
             return reColor;
         }
 
+        float4 blendMenuInnerGlow(CommonDataRect rectData, float4 color, float d, float2 fragCoord, float innerCorner) {
+            return blendMenuInnerGlow(rectData, color, d, fragCoord, innerCorner, 0.0);
+        }
+
         float4 blendMenuInnerGlow(CommonDataRect rectData, float4 color, float d, float2 fragCoord) {
-            return blendMenuInnerGlow(rectData, color, d, fragCoord, rectData.coner);
+            return blendMenuInnerGlow(rectData, color, d, fragCoord, rectData.coner, 0.0);
         }
 
         float getDis(float2 pos,float2 halfsize) {
@@ -409,7 +430,7 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
             return rect.x+rect.y;
         }
 
-        half4 blendEdge(CommonDataRect rectData, half4 color, half4 rawColor, float d, float mix_c) {
+        half4 blendEdge(CommonDataRect rectData, half4 color, half4 rawColor, float d, float sideFadeWidth) {
             float3 uRectLineColor = float3(u_edgeArray[0], u_edgeArray[1], u_edgeArray[2]);
             float2 uRectLineNear = float2(u_edgeArray[3], u_edgeArray[4]);
             float2 uRectLineFar = float2(u_edgeArray[5], u_edgeArray[6]);
@@ -451,6 +472,10 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
             lineFarAlpha*=lineFarSdf;
 
             float lineAlpha = clamp(lineNearAlpha+lineFarAlpha,0.,1.);
+            if (sideFadeWidth > 0.0) {
+                float fadeStart = max(halfSize.x - sideFadeWidth, halfSize.x * 0.5);
+                lineAlpha *= smoothstep(halfSize.x, fadeStart, abs(rectData.pos.x));
+            }
 
             if (uNativeWhiteEdge > 0.5) {
                 // ShadowEdge Drawable 输出预乘白光；这里没有后景感知提亮。
@@ -458,7 +483,7 @@ internal const val CouiContourShaderFunctions = CouiEdgeColorFunctions + """
                 return color * (1.0 - lineAlpha) + edge;
             }
 
-            return mix(color, couiEdgeColor(rawColor, uRectLineColor, uUseLightEdgeColor > 0.5), lineAlpha*mix_c);
+            return mix(color, couiEdgeColor(rawColor, uRectLineColor, uUseLightEdgeColor > 0.5), lineAlpha);
         }
 
 """
@@ -468,19 +493,22 @@ private const val CouiEdgeShader = CouiMaterialShaderFunctions + CouiContourShad
         uniform shader content;
         uniform float4 uMixColor;
         uniform float4 uBlendColor;
-        uniform float uSlightDither;
+        uniform float uMenuSurface;
+        uniform float uInnerGlowFalloff;
         layout(color) uniform half4 uThemeTint;
 
         half4 main(float2 fragCoord) {
             half4 sourceColor = content.eval(fragCoord);
             half4 displayColor = couiMaterial(sourceColor, uMixColor, uBlendColor);
             half4 materialColor = displayColor;
-            if (uSlightDither > 0.5) materialColor.rgb += slightDither(fragCoord) * materialColor.a;
+            if (uMenuSurface > 0.5) materialColor.rgb += slightDither(fragCoord) * materialColor.a;
             half4 color = materialColor;
             if (uContourGlowEnabled >= 0.5) {
                 half4 edgeReferenceColor = displayColor;
-                if (uUseLightEdgeColor > 0.5) {
-                    edgeReferenceColor = lightEdgeReferenceColor(sourceColor);
+                if (uUseLightEdgeColor > 0.5 && uNativeWhiteEdge < 0.5) {
+                    // 浅色菜单在亮底上保留少量材质色，避免模糊底图的色块直接透进描边。
+                    half4 lightSource = uMenuSurface > 0.5 ? mix(displayColor.aaaa, displayColor, 0.35) : sourceColor;
+                    edgeReferenceColor = lightEdgeReferenceColor(lightSource);
                 }
                 float2 coords = float2(fragCoord.x, u_commonArray[1]*2.0-fragCoord.y);
                 CommonDataRect rectData;
@@ -490,8 +518,12 @@ private const val CouiEdgeShader = CouiMaterialShaderFunctions + CouiContourShad
                 rectData.coner = u_commonArray[6];
                 rectData.weight = u_commonArray[7];
                 float d = smoothSDF_D(rectData.pos, rectData.halfSize, rectData.coner, rectData.weight);
-                color = blendMenuInnerGlow(rectData, materialColor, d, fragCoord);
-                color = blendEdge(rectData, color, edgeReferenceColor, d, 1.0);
+                // 从面板实际边界向内加快衰减，保留直边和圆角处的起始亮度。
+                float extraInset = max(-d, 0.0) * uInnerGlowFalloff;
+                color = blendMenuInnerGlow(rectData, materialColor, d, fragCoord, rectData.coner, extraInset);
+                // 从圆角开始向侧边渐隐。小圆角至少留出两倍描边宽度，避免竖边残留亮线。
+                float sideFadeWidth = uMenuSurface > 0.5 ? max(rectData.coner, 2.0 * u_edgeArray[4]) : 0.0;
+                color = blendEdge(rectData, color, edgeReferenceColor, d, sideFadeWidth);
             }
             if (THEME_TINT) {
                 if (color.a > 0.0) {

@@ -50,11 +50,14 @@ Box {
 
 ## Dialog 系列
 
+推荐由 App 自行判断是否为大屏设备。大屏设备上的 `Dialog`（两个重载）、`SingleChoiceDialog` 和 `InputDialog` 应传入 `placement = CouiDialogPlacement.Center` 居中显示，其他设备沿用默认的底部位置。COUI-Kit 不会自动判断设备类型。`LoadingDialog` 固定居中，不接收 `placement`。
+
 ```kotlin
 var visible by rememberSaveable { mutableStateOf(false) }
 val backdrop = rememberCouiWindowBackdrop()
 val material = if (CouiDialogDefaults.isMaterialSupported() && backdrop != null) CouiDialogDefaults.material(CouiTheme.isDark) else null
 Dialog(visible = visible, onDismissRequest = { visible = false }, title = title, message = message,
+    placement = if (isLargeScreen) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
     confirmAction = CouiDialogAction(confirmText, { onConfirm(); visible = false }),
     dismissAction = CouiDialogAction(cancelText, { visible = false }), material = material, backdrop = backdrop)
 ```
@@ -88,6 +91,8 @@ InputDialog(state = draft, visible = editing, title = title, clearContentDescrip
 
 ## BottomSheet
 
+面板和弹窗共用 `CouiDialogPlacement`。大屏窗口建议由宿主传入 `Center`，省略 `placement` 时仍贴底。居中模式保留下拉关闭，正文无需补底部导航栏间距。
+
 传 `MutableState<Boolean>` 本身并保持常驻。关闭前二次确认时，让 `onDismissRequest` 与取消按钮共用确认流程，确认后再改 `visible.value = false`。顶部按钮弹菜单放 `CouiSheetButton.popupContent`；`CouiSheetButton.icon` 槽中的核心 `Icon`（及启用 M3 适配后的 M3 `Icon`）省略 `tint` 自动继承按钮内容色与禁用态，需保留原色时传 `tint = Color.Unspecified`：
 
 ```kotlin
@@ -95,6 +100,7 @@ val visible = rememberSaveable { mutableStateOf(false) }
 val draft = rememberSaveable { mutableIntStateOf(0) }
 Item(title = timeTitle, onClick = { draft.intValue = savedValue; visible.value = true })
 BottomSheet(visible = visible, titleContent = { Text(text = title, kind = CouiTextKind.SheetTitle) },
+    placement = if (isLargeScreen) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
     leadingButton = CouiSheetButton(onClick = { visible.value = false }, label = cancelText, enabled = visible.value),
     trailingButton = CouiSheetButton(onClick = { onSave(draft.intValue); visible.value = false }, label = saveText, enabled = visible.value)) {
     /* 正文；含 LazyColumn 必传 scrollableContent = false */

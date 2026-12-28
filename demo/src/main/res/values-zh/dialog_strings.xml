@@ -1,7 +1,7 @@
 <resources>
     <string name="dialog_title">弹窗</string>
-    <string name="dialog_bottom">底部确认弹窗</string>
-    <string name="dialog_center">居中确认弹窗</string>
+    <string name="dialog_confirmation">确认弹窗</string>
+    <string name="dialog_centered">居中显示</string>
     <string name="dialog_long">长内容滚动</string>
     <string name="dialog_three">三个操作</string>
     <string name="dialog_action_rows">上方通栏，下方两个按钮</string>

@@ -51,6 +51,7 @@ import kotlin.math.abs
 
 /**
  * steps 是内部等分点数, showTickMarks 独立决定是否使用 SectionSeekBar 的点位与吸附。
+ * [hapticEnabled] 默认为 true；设为 false 时关闭内置滑动、边界与分段吸附触感反馈。
  * 不采样背景, 不依赖 Oplus SDK; 宿主提供配色、深浅色和轨道 Shape。
  */
 @Composable
@@ -65,6 +66,7 @@ fun Slider(
     steps: Int = 0,
     showTickMarks: Boolean = false,
     enabled: Boolean = true,
+    hapticEnabled: Boolean = true,
     onValueChangeFinished: () -> Unit = {},
 ) {
     val resolvedColors = colors ?: CouiSliderDefaults.colors(CouiTheme.colorSchemeFor(dark).controlAccent, dark, enabled)
@@ -79,9 +81,10 @@ fun Slider(
     val scope = rememberCoroutineScope()
     val onChange by rememberUpdatedState(onValueChange)
     val onFinished by rememberUpdatedState(onValueChangeFinished)
+    val hapticOn by rememberUpdatedState(hapticEnabled)
     val motion = remember(valueRange, steps, showTickMarks, density, view) {
         CouiSliderMotion(valueRange, steps, showTickMarks, density, value, { onChange(it) }, { onFinished() }) { code, section ->
-            performSliderHaptic(view, code, section)
+            if (hapticOn) performSliderHaptic(view, code, section)
         }
     }
     val touch = remember(scope, density) { CouiTouchMotion(scope, density, deformationEnabled = false) }

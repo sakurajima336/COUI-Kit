@@ -39,7 +39,7 @@
 | [按钮 `Button`](../components/button.md) | 普通填色支持 **API 31+**（API 33+ 叠加轮廓光与跟手光）；传入 `backdrop` 启用自身背景模糊材质需要 **API 34+**。 |
 | [顶栏按钮 `TopAppBarButton`](../components/top-app-bar.md#在顶栏外使用按钮) | 顶栏内外均需要 **API 34+**，宿主须处理 `renderer` 创建失败。独立使用时须提供可采样的背景源。 |
 | [分段选择器 `SegmentedControl`](../components/segmented-control.md) | 普通填色支持 **API 31+**；传入 `backdrop` 启用自身背景模糊材质需要 **API 34+**，低版本抛出 `IllegalStateException`。 |
-| 浮动 `NavigationBar`、`Fab`、`FloatingToolbar`、顶栏展开式搜索、`ChipTab`、普通 Mesh 阴影 | 需要 **API 34+**（标记 `@RequiresApi(34)`）；调用前须检查系统版本，并处理 `renderer` 创建失败。 |
+| 浮动 `NavigationBar`、`Fab`、`FloatingToolbar`、顶栏展开式搜索、`ChipTab`、浮动表面与玻璃面板（`couiGlassPanel`）、普通 Mesh 阴影 | 需要 **API 34+**（标记 `@RequiresApi(34)`）；调用前须检查系统版本，并处理 `renderer` 创建失败。 |
 | [图片编辑工具栏 `EditToolbar`](../components/edit-toolbar.md) | 需要 **API 34+** 和不含工具栏自身的不透明 SDR 正文背景源；内部横向滚动和回弹使用 API 31+ 的 COUI 滚动实现；`renderer` 可使用默认独立实例，若宿主需捕获初始化失败则显式传入 `CouiFloatingRenderer.standalone()`。 |
 | [消息输入栏 `MessageInputBar`](../components/message-input-bar.md) | 需要 **API 34+** 和所属页面的不透明 SDR 正文背景源。输入栏补足底部导航栏占位，宿主页处理 IME 避让和其余安全区。 |
 | fast 胶囊 Shader 裁剪 | API 35+ 使用公开 `Canvas.clipShader`；API 34 保留 `RenderNode` / `RenderEffect` 承载。 |

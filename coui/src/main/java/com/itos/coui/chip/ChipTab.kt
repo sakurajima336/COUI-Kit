@@ -60,6 +60,8 @@ import com.itos.coui.effect.rememberCouiSpotlight
 import com.itos.coui.motion.couiPressMotion
 import com.itos.coui.motion.rememberCouiPressMotion
 import com.itos.coui.shape.CouiCapsuleShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.rememberCouiTextStyle
 import kotlin.math.PI
 
 /**
@@ -81,7 +83,7 @@ fun ChipTab(
     enabled: Boolean = true,
     icon: (@Composable () -> Unit)? = null,
     contentColor: Color = CouiChipTabDefaults.contentColor(dark, enabled),
-    textStyle: TextStyle = CouiChipTabDefaults.themeTextStyle(),
+    textStyle: TextStyle = rememberCouiTextStyle(CouiTextKind.Chip),
     contourGlowEnabled: Boolean = LocalCouiContourGlowEnabled.current,
     renderer: CouiFloatingRenderer = remember { CouiFloatingRenderer.standalone() },
     selectedColor: Color? = null,

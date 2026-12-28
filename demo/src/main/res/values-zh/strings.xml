@@ -69,6 +69,13 @@
     <string name="search_enabled">启用搜索</string>
     <string name="backdrop_title">背景采样与模糊</string>
     <string name="material_title">材质混色</string>
+    <string name="floating_panel_title">浮动面板</string>
+    <string name="glass_mode_solid">纯色</string>
+    <string name="glass_mode_blur">模糊</string>
+    <string name="glass_mode_glass">玻璃</string>
+    <string name="floating_panel_preview">浮动面板预览</string>
+    <string name="glass_blur_coefficient">模糊系数</string>
+    <string name="glass_solid_opacity">透明度</string>
     <string name="blur_radius">模糊半径</string>
     <string name="blur_radius_value">模糊半径：%1$d dp</string>
     <string name="backdrop_position">移动背景</string>

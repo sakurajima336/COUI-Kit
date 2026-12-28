@@ -46,6 +46,7 @@ internal fun DemoSecondaryPage(page: String, dark: Boolean, preferences: DemoPre
                 "sheets" -> SheetSamples(dark)
                 "sliders", "switch", "checkbox", "dialogs", "menu" -> ComponentDetail(page, dark, toggleTheme)
                 "progress_bar" -> ProgressBarSample()
+                "single_chip" -> ChipSample()
                 "chip" -> ChipTabSample(dark)
                 "segment" -> SegmentedControlSample(dark)
                 "effect_backdrop" -> BlurTutorial(dark)
@@ -57,6 +58,10 @@ internal fun DemoSecondaryPage(page: String, dark: Boolean, preferences: DemoPre
                 "effect_material" -> Group(title = stringResource(R.string.material_title)) {
                     if (Build.VERSION.SDK_INT >= 33) MaterialSample(dark)
                     else EffectText(stringResource(R.string.requires_api_33))
+                }
+                "effect_floating_panel" -> Group(title = stringResource(R.string.floating_panel_title)) {
+                    if (Build.VERSION.SDK_INT >= 34) FloatingPanelSample(dark)
+                    else EffectText(stringResource(R.string.requires_api_34))
                 }
                 "wheel", "timepicker", "countdownpicker", "datepicker", "calendar" -> PickerSamples(page, dark)
                 "appbar", "search", "navigation" -> ChromeDetail(page, dark)

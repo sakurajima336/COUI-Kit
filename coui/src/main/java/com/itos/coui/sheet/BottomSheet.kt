@@ -47,9 +47,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -64,6 +67,7 @@ import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.dialog.CouiDialogColors
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.CouiDialogMaterial
+import com.itos.coui.dialog.CouiDialogPlacement
 import com.itos.coui.effect.CouiMaterialBlendMode
 import com.itos.coui.effect.CouiFloatingMaterial
 import com.itos.coui.menu.LocalCouiMenuBackdrop
@@ -71,6 +75,7 @@ import com.itos.coui.menu.LocalCouiMenuVisibleBounds
 import com.itos.coui.menu.CouiMenuVisibleBounds
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
 import com.itos.coui.input.isCouiTouchCancelled
+import com.itos.coui.layout.CouiLayoutGrid
 import com.itos.coui.motion.CouiVelocityTracker
 import com.itos.coui.scroll.LocalCouiClipUpwardOverscroll
 import com.itos.coui.scroll.couiVerticalScroll
@@ -86,13 +91,16 @@ import kotlin.math.roundToInt
 import kotlin.math.abs
 
 object CouiSheetDefaults {
-    // Clock 普通手机的 NEW_G2 分支，Oplus API > 37。
+    // Clock 的 NEW_G2 分支，Oplus API > 37。
     val cornerRadius = 45.dp
     val maxWidth = 540.dp
     val topSpacing = 40.dp
     val handleHeight = 16.dp
     val bottomPadding = 60.dp
+    internal fun bottomExtension(centered: Boolean) = if (centered) 0.dp else bottomPadding
     internal val maxHeight = 2000.dp
+    internal val centerMaxHeight = 800.dp
+    internal val centerVerticalMargin = 64.dp
     internal const val edgeWeight = 3f
     internal fun innerGlowAlpha(dark: Boolean) = if (dark) .1f else .4f
     internal fun lineAlpha(dark: Boolean) = if (dark) .15f else .8f
@@ -127,13 +135,27 @@ object CouiSheetDefaults {
     )
 }
 
+private fun Density.centerSheetWidth(window: DpSize): Dp {
+    val grid = CouiLayoutGrid.forWindow(window)
+    val innerWidth = (window.width.roundToPx() - 2 * grid.margin.roundToPx()).coerceAtLeast(0)
+    if (grid.columns <= 6) return minOf(innerWidth.toDp(), CouiSheetDefaults.maxWidth)
+    // 原厂取中间六列。按累计列宽取整后相减，避免逐列取整带来的像素误差。
+    val gutter = grid.gutter.roundToPx()
+    val column = (innerWidth - (grid.columns - 1) * gutter).toDouble() / grid.columns
+    val start = (grid.columns - 6) / 2
+    val width = ((start + 6) * column).roundToInt() - (start * column).roundToInt() + 5 * gutter
+    return minOf(width.toDp(), CouiSheetDefaults.maxWidth)
+}
+
 /**
- * COUI 底部面板。修改 visible.value 控制显隐，持续调用本组件以完成退场。
- * sheetHeight 为包含 handle、内容及底部安全区的可见目标高度；null 按内容测量。
- * 普通手机窗口顶部使用状态栏高度，无状态栏时保留 40dp；屏外绘制余量不占内容高度。
+ * COUI 面板。修改 visible.value 控制显隐，持续调用本组件以完成退场。
+ * placement 默认贴底。大屏可传 CouiDialogPlacement.Center，在窗口中央缩放淡入淡出。
+ * sheetHeight 为包含拖动条、内容及贴底时底部安全区的可见目标高度；null 按内容测量。
+ * 贴底时普通手机窗口顶部使用状态栏高度，无状态栏时保留 40dp。屏外绘制余量不占内容高度。
  * leadingButton、titleContent、trailingButton 位于正文上方。正文默认由面板负责滚动、回弹和上沿裁剪；
  * 正文自带纵向滚动容器时传 scrollableContent = false。
  * draggable 允许从留白处下拉关闭，nestedScrollEnabled 也允许正文到顶后的下拉关闭。
+ * 松手时面板下移不足自身高度的 20% 则回弹。
  * fullPageOverscroll 开启时，顶部与正文共享回弹，留白也可发起回弹。内置拖动条保持在回弹区域之外。
  * 关闭请求默认将 visible.value 设为 false，可通过 onDismissRequest 接管。
  * 确认、草稿、页面导航和二级面板属于宿主。
@@ -165,6 +187,7 @@ fun BottomSheet(
     titleContent: @Composable (() -> Unit)? = null,
     trailingButton: CouiSheetButton? = null,
     themeTint: Color = CouiTheme.materialTintFor(dark),
+    placement: CouiDialogPlacement = CouiDialogPlacement.Bottom,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val isVisible = visible.value
@@ -182,7 +205,8 @@ fun BottomSheet(
             true
         }
     }
-    val motion = remember { CouiSheetMotion() }
+    val centered = placement == CouiDialogPlacement.Center
+    val motion = remember(centered) { CouiSheetMotion(centered) }
     SideEffect {
         if (isVisible) mounted = true
         motion.onHidden = { if (!visible.value) mounted = false }
@@ -225,7 +249,7 @@ fun BottomSheet(
         var viewportCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
         var geometryReady by remember(view) { mutableStateOf(false) }
         DisposableEffect(view) {
-            // 普通面板在窗口首次布局结束后启动入场。
+            // 在窗口首次布局结束后启动入场。
             val listener = view.doOnPreDraw { geometryReady = true }
             onDispose { listener.removeListener() }
         }
@@ -249,13 +273,18 @@ fun BottomSheet(
                     IntRect(left, bottom, left, bottom)
                 } else {
                     // 完整 frame 先随面板位移，再裁到真实父视口；不能先裁静态 H 再平移。
-                    val width = panel.size.width.toFloat()
-                    val top = sheetTranslation()
-                    val bottom = top + panel.size.height + with(density) { CouiSheetDefaults.bottomPadding.roundToPx() }
-                    val topLeft = panel.localToWindow(Offset(0f, top))
-                    val topRight = panel.localToWindow(Offset(width, top))
-                    val bottomLeft = panel.localToWindow(Offset(0f, bottom))
-                    val bottomRight = panel.localToWindow(Offset(width, bottom))
+                    val insetFraction = (1f - motion.scale) / 2f
+                    val x = panel.size.width * insetFraction
+                    val y = panel.size.height * insetFraction
+                    val offset = sheetTranslation()
+                    val top = offset + y
+                    val bottom = offset + panel.size.height - y + with(density) {
+                        CouiSheetDefaults.bottomExtension(centered).roundToPx()
+                    }
+                    val topLeft = panel.localToWindow(Offset(x, top))
+                    val topRight = panel.localToWindow(Offset(panel.size.width - x, top))
+                    val bottomLeft = panel.localToWindow(Offset(x, bottom))
+                    val bottomRight = panel.localToWindow(Offset(panel.size.width - x, bottom))
                     val left = minOf(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x)
                         .coerceIn(viewport.left, viewport.right)
                     val right = maxOf(topLeft.x, topRight.x, bottomLeft.x, bottomRight.x)
@@ -272,39 +301,51 @@ fun BottomSheet(
             }
         }
         val statusInset = WindowInsets.statusBars.getTop(density)
-        val topSpacing = if (LocalConfiguration.current.smallestScreenWidthDp < 600 && statusInset > 0) {
-            with(density) { statusInset.toDp() }
-        } else CouiSheetDefaults.topSpacing
+        val topSpacing = when {
+            centered -> CouiSheetDefaults.centerVerticalMargin
+            LocalConfiguration.current.smallestScreenWidthDp < 600 && statusInset > 0 -> with(density) { statusInset.toDp() }
+            else -> CouiSheetDefaults.topSpacing
+        }
+        val maxWidth = if (centered) density.centerSheetWidth(LocalWindowInfo.current.containerDpSize)
+            else CouiSheetDefaults.maxWidth
         val gestureNavigation = WindowInsets.tappableElement.getBottom(density) == 0
         val peek = with(density) { (if (gestureNavigation) 82.dp else 110.dp).toPx() }
         val ime = WindowInsets.ime
-        val parentInsets = if (gestureNavigation) ime.only(WindowInsetsSides.Bottom)
+        val parentInsets = if (gestureNavigation && !centered) ime.only(WindowInsetsSides.Bottom)
             else ime.union(WindowInsets.navigationBars).only(WindowInsetsSides.Bottom)
+        val bottomMargin = if (centered) {
+            Modifier.windowInsetsPadding(WindowInsets(bottom = CouiSheetDefaults.centerVerticalMargin))
+        } else Modifier
         val topSpacingPx = with(density) { topSpacing.toPx() }
-        LaunchedEffect(isVisible, density, ime, topSpacingPx, peek) {
+        LaunchedEffect(motion, isVisible, density, ime, topSpacingPx, peek) {
             snapshotFlow {
                 if (!geometryReady || windowHeight < 0 || parentHeight < 0 || panelHeight < 0) return@snapshotFlow null
-                val imeHeight = if (ime.getBottom(density) > 0) {
+                val imeHeight = if (!centered && ime.getBottom(density) > 0) {
                     (windowHeight - topSpacingPx - parentHeight).coerceAtLeast(0f)
                 } else 0f
                 SheetMeasurement(windowHeight, parentHeight, panelHeight, imeHeight)
             }.filterNotNull().collect { measured ->
+                val freeHeight = measured.parentHeight - measured.panelHeight
                 motion.update(
                     visible = isVisible,
                     height = measured.panelHeight.toFloat(),
-                    parentHeight = measured.parentHeight.toFloat(),
+                    // 居中面板的下拉范围一直延伸至窗口底边，包含面板下方的留白。
+                    parentHeight = if (centered) (measured.windowHeight - topSpacingPx.roundToInt()).toFloat()
+                        else measured.parentHeight.toFloat(),
+                    expandedTop = (if (centered) (freeHeight + 1) / 2 else freeHeight).toFloat(),
                     windowHeight = measured.windowHeight.toFloat(),
                     imeHeight = measured.imeHeight,
                     peek = peek,
                 )
             }
         }
-        val heightModifier = remember(view, sheetHeight) {
+        val heightModifier = remember(view, sheetHeight, centered) {
             val visibleFrame = Rect()
+            val frameHeight = if (centered) CouiSheetDefaults.centerMaxHeight else CouiSheetDefaults.maxHeight
             Modifier.layout { measurable, constraints ->
                 // 只有父容器可能超过面板上限时才查询窗口。上限仍包含屏外余量。
-                val frameLimit = CouiSheetDefaults.maxHeight.toPx().toInt()
-                val panelLimit = frameLimit - CouiSheetDefaults.bottomPadding.roundToPx()
+                val frameLimit = frameHeight.toPx().toInt()
+                val panelLimit = frameLimit - CouiSheetDefaults.bottomExtension(centered).roundToPx()
                 val maxHeight = if (constraints.maxHeight > panelLimit) {
                     view.getWindowVisibleDisplayFrame(visibleFrame)
                     if (visibleFrame.height() > frameLimit) panelLimit.coerceAtLeast(constraints.minHeight)
@@ -364,18 +405,22 @@ fun BottomSheet(
                         dismissDescription = dismissDescription,
                         onDismiss = { requestDismiss() },
                     )
-                    // 三键导航在父容器避让，手势导航在内容留白；IME 与导航取并集并由 Insets 统一消费。
+                    // 居中时底部留白与导航栏、IME 取最大值，留白不裁掉下拉中的面板。
                     Box(Modifier.fillMaxSize().windowInsetsPadding(parentInsets)
                         // 原厂 Coordinator 不裁顶部留白，上甩回弹只在实际窗口可用区裁切。
                         .clipToBounds().onPlaced { viewportCoordinates = it }
                         .padding(top = topSpacing).consumeWindowInsets(PaddingValues(top = topSpacing))
+                        .then(bottomMargin)
                         .onSizeChanged { parentHeight = it.height }) {
-                        // motion 与菜单使用可见高度；Surface 单独保留原厂屏外绘制余量。
-                        Box(modifier.align(Alignment.BottomCenter).widthIn(max = CouiSheetDefaults.maxWidth).fillMaxWidth()
+                        Box(modifier.align(if (centered) Alignment.Center else Alignment.BottomCenter)
+                            .widthIn(max = maxWidth).fillMaxWidth()
                             .then(heightModifier).onSizeChanged { panelHeight = it.height }
                             .onGloballyPositioned { panelCoordinates = it }) {
                             Box(Modifier.fillMaxWidth().graphicsLayer {
                                     translationY = sheetTranslation()
+                                    scaleX = motion.scale
+                                    scaleY = motion.scale
+                                    alpha = motion.opacity
                                 }
                                 .nestedScroll(nested).sheetDrag(motion, touch, canDragNow) { requestDismiss() }.pointerInput(motion, touch) {
                                     awaitEachGesture {
@@ -400,6 +445,7 @@ fun BottomSheet(
                                     if (isVisible) dismiss { requestDismiss() }
                                 }) {
                                 CouiSheetSurface(Modifier.fillMaxWidth(), material, windowBackdrop, colors, dark,
+                                    motion = motion,
                                     themeTint = themeTint,
                                     surfaceBackdrop = surfaceBackdrop,
                                     windowCoordinates = { windowCoordinates },

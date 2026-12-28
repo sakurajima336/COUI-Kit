@@ -19,7 +19,43 @@ NavigationBar(
 
 - `CouiNavigationItem` 的 `icon` 与 `selectedIcon` 推荐配对同名 `Outlined` 和 `Filled` 图标（见[图标](icons.md)）；省略 `selectedIcon` 时两种状态共用 `icon`。
 - 组件内部按选中状态绘制 `24.dp` 图标与透明度和文字颜色，图标资源勿预乘透明度；`selectedColor` / `unselectedColor` 可按需显式覆盖。
+- 传入 `showLabels = false` 可隐藏导航项文字标题并进入纯图标模式：图标以 `26.dp` 垂直居中显示，且仍将 `CouiNavigationItem.title` 传给图标的 `contentDescription` 以保留无障碍语义（默认 `true`，保持带标题形态）。
 - 传入 `visible` 可让胶囊和两侧附件一起原地缩放显隐。收起时立即停用交互，底栏始终保留布局高度。搜索时需要把底栏固定在窗口底部，可让正文处理 `imePadding()`，由宿主按键盘的目标状态驱动 `visible`。
+
+## 拖动触感与选中胶囊
+
+拖动底栏只改变预选，松手时才通过 `onSelection` 请求切页。取消手势会恢复宿主的选中项。
+
+- **拖动触感默认开启**。手指滑到其他标签后，每次预选变化触发一次系统触感，滑回起始标签也会触发。轻点、在起始标签内轻移和正文翻页不触发。触感遵循系统设置，实际强度因设备而异。传入 `hapticFeedbackEnabled = false` 可关闭。
+- **选中胶囊默认关闭**。传入 `showSelectionIndicator = true` 后，半透明胶囊在标签背后随预选或选中项滑动，按压时轻微缩放。
+
+### 跟随 HorizontalPager
+
+将正文和底栏接到同一个 `PagerState`，页面与标签按相同顺序排列。在 COUI `Scaffold` 内可以这样装配：
+
+~~~kotlin
+val pager = rememberPagerState { destinations.size }
+val scope = rememberCoroutineScope()
+Scaffold(
+    bottomBar = {
+        NavigationBar(
+            items = destinations,
+            selectedIndex = pager.targetPage,
+            showSelectionIndicator = true,
+            pagerState = pager,
+            onSelection = { index -> scope.launch { pager.animateScrollToPage(index) } },
+        )
+    },
+) { padding ->
+    HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding)) { page ->
+        Text(text = destinations[page].title, kind = CouiTextKind.ItemTitle)
+    }
+}
+~~~
+
+`pagerState` 只影响选中胶囊。手指滑动正文时，胶囊跟随页面移动，松手后继续跟随惯性和回弹。底栏不会反向调用 `onSelection`。拖动底栏后用 `animateScrollToPage` 切页时，胶囊保持在目标标签。
+
+图标、文字和无障碍选中状态由 `selectedIndex` 和底栏预选决定。示例使用 `pager.targetPage`，让跨页动画期间的高亮保持在目标标签。省略 `pagerState` 也可以单独使用胶囊。
 
 ## 左右附件
 

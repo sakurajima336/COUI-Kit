@@ -1,7 +1,7 @@
 <resources>
     <string name="dialog_title">Dialogs</string>
-    <string name="dialog_bottom">Bottom confirmation</string>
-    <string name="dialog_center">Centered confirmation</string>
+    <string name="dialog_confirmation">Confirmation dialog</string>
+    <string name="dialog_centered">Center dialogs</string>
     <string name="dialog_long">Scrollable message</string>
     <string name="dialog_three">Three actions</string>
     <string name="dialog_action_rows">Full-width action above two buttons</string>

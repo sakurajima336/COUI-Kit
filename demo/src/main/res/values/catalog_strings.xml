@@ -8,7 +8,7 @@
     <string name="intro_menu">Open list menus to test checks, submenus and scrolling.</string>
     <string name="intro_appbar">Test icon and text actions, disabled controls and entry animations. The home catalog shows a collapsing title.</string>
     <string name="intro_search">Try persistent search and expandable toolbar search.</string>
-    <string name="intro_navigation">Change the selected item and show or hide side actions.</string>
+    <string name="intro_navigation">Swipe the preview or drag across the bar and release to switch pages.</string>
     <string name="intro_fab">Choose a color preset for the floating button.</string>
     <string name="intro_settings">Compose section headers, summaries, icons, trailing content and row actions.</string>
     <string name="intro_timepicker">Combine integer wheels into 12-hour and 24-hour time pickers.</string>
@@ -19,6 +19,7 @@
     <string name="intro_effect_material">This is a material effect! Move the background to see its colors through the surface.</string>
     <string name="intro_effect_shadow">This is a shadow! Adjust the height and watch the surface float.</string>
     <string name="intro_effect_fusion">Swipe a sample record to reveal Delete. Tap twice to confirm, or keep swiping and release to delete.</string>
+    <string name="intro_effect_floating_panel">Put a floating panel over the picture and switch between solid, blur and glass surfaces.</string>
     <string name="loading_switch">Loading switch</string>
     <string name="loading_switch_description">Loading</string>
     <string name="loading_switch_summary">The sample finishes after a short delay</string>
@@ -43,6 +44,12 @@
     <string name="stepper_increase">Increase</string>
     <string name="progress_pause">Pause</string>
     <string name="progress_resume">Resume</string>
+    <string name="chip_title">Chip</string>
+    <string name="intro_single_chip">Tap a search history label to see press feedback.</string>
+    <string name="chip_enabled">Enable Chip</string>
+    <string name="chip_rounded_rectangle">Use rounded rectangles</string>
+    <string name="chip_history">Search history</string>
+    <string name="chip_long_label">Allow notifications on the lock screen when the display is off</string>
     <string name="intro_chip">Scroll and select categories, with an optional icon button.</string>
     <string name="menu_actions">Menu items</string>
     <string name="settings_title">Settings page</string>
@@ -207,6 +214,9 @@
     <string name="search_toolbar">Expandable toolbar search</string>
     <string name="nav_left_visible">Show settings action</string>
     <string name="nav_right_visible">Show new-item action</string>
+    <string name="nav_drag_haptics">Vibrate when dragging across tabs</string>
+    <string name="nav_selection_indicator">Show selection indicator</string>
+    <string name="nav_show_labels">Show labels</string>
     <string name="nav_left_description">Settings icon</string>
     <string name="nav_right_description">Add icon</string>
     <string name="checkbox_standalone">Standalone checkbox</string>

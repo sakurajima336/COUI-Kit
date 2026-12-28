@@ -1,6 +1,6 @@
 # COUI 实现分析与复刻指南
 
-复刻新组件或排查效果差异时，先确认原厂页面实际使用的组件，再追踪参数、算法、状态和最终绘制。本指南整理菜单、底栏、FAB、顶栏、搜索、滑条和 ChipTab 的分析方法与排错经验，代码入口和专题导航均指向本仓库。开发与评审流程见 [Developer 指南](workflow.md)。
+复刻新组件或排查效果差异时，先确认原厂页面实际使用的组件，再追踪参数、算法、状态和最终绘制。本指南整理菜单、底栏、FAB、顶栏、搜索、滑条和 ChipTab 的分析方法与排错经验，代码入口和专题导航均指向本仓库。开发与评审流程见 [开发指南](workflow.md)。
 
 ## 1. 先找对入口
 
@@ -9,12 +9,12 @@
 | 要做的事              | 起点                                                                                                       |
 |-------------------|----------------------------------------------------------------------------------------------------------|
 | 在宿主中使用现有组件        | [接入指南](../guide/getting-started.md)、[架构](architecture.md)及 Demo 的同族示例                                    |
-| 确认模块职责、开发要求和已批准差异 | [Developer 指南](README.md)、[组件装配](../components/README.md)及对应 Note                                        |
+| 确认模块职责、开发要求和已批准差异 | [开发指南](README.md)、[组件装配](../components/README.md)及对应 Note                                        |
 | 研究菜单背景、材质或厂商 SDK  | 本文第 2、3 节及[菜单输入与合成记录](../../.agents/notes/implemented/bug-fix/2026-10-15-coui-submenu-input-dispatch.md) |
 | 查某次选型、修复原因和验证范围   | 本文末尾的专题导航，继续进入对应决策记录                                                                                     |
 | 恢复原厂分析            | 对应记录中的 APK、资源、源码导出和二进制证据                                                                                 |
 
-当前代码和构建配置说明本库实际实现；选定版本的原厂材料说明复刻目标；主动视觉与交互定制见[与原厂的定制差异](../guide/customizations.md)，具体取舍由对应 Note 记录。三者有差异时先定位原因，不能用当前实现证明自身符合原厂，也不能用旧记录覆盖已批准适配。历史数值、地址和旧文件名仅作定位线索。本文不复制参数表或 Shader 全文；参数调整在实现处维护，原始证据在专题中保留。
+当前代码和构建配置说明本库实际实现；选定版本的原厂材料说明复刻目标；主动视觉与交互定制见[与原厂的定制差异](../guide/customizations.md)，需要长期保留的取舍见[决定记录](workflow.md#决定记录)。三者有差异时先定位原因，不能用当前实现证明自身符合原厂，也不能用旧记录覆盖已批准适配。历史数值、地址和旧文件名仅作定位线索。本文不复制参数表或 Shader 全文；参数调整在实现处维护，原始证据在专题中保留。
 
 ## 2. 从系统页面到实际消费者
 
@@ -32,7 +32,7 @@
 
 **先确认应用实际装配，再分析库默认值。** 同一 APK 内可以同时包含独立 FAB、附件 FAB、旧版控件和未使用实现。某个类或资源存在，不表示目标页面使用它。不同 APK 带有同名类，也不表示版本及默认分支相同。
 
-有设备授权时，可用 `adb shell pm path <包名>` 确认输入，再只读提取。不要猜系统 APK 路径；本项目的设备操作权限仍按 [AGENTS.md](../../AGENTS.md) 执行。
+在可用的测试设备上，用 `adb shell pm path <包名>` 确认输入，再只读提取。不要猜系统 APK 路径。
 
 ### 2.2 定点分析 Java、资源与状态
 
@@ -52,7 +52,7 @@
 
 对于动画，除弹簧或曲线外，还要检查起终点、初速度、结束阈值、可见性、输入启用时机，以及中断、反向和 CANCEL。只搬曲线无法复刻整条交互链。
 
-对含交互的组件，沿原厂基类、父容器事件分发与回调补齐行为。每条受影响的路径应能回答：由哪个事件、在什么前置状态下进入，改了哪些状态，如何退出，下一次操作从哪里继续。将原厂入口与移植入口对照记录在所属 Note，不另建重复报告。输入被父容器接管后，按压、点触光、点击和滚动各自如何结束，必须分别确认。
+对含交互的组件，沿原厂基类、父容器事件分发与回调补齐行为。每条受影响的路径应能回答：由哪个事件、在什么前置状态下进入，改了哪些状态，如何退出，下一次操作从哪里继续。在 PR 中列出原厂入口与移植入口的对照。输入被父容器接管后，按压、点触光、点击和滚动各自如何结束，必须分别确认。
 
 ### 2.3 算法进入系统扩展时，再追 native
 
@@ -81,7 +81,7 @@
 
 ONextBox 可用于定位反射调用链，但它不是官方算法证据。复制参数类或打包系统 so，也不会自动取得内部 Skia、HWUI、RenderEngine 对象与私有 ABI。
 
-当前路线是：保留已确认的原厂算法、资源和状态语义，用公开 Android/Compose API 承载；不要按截图另造近似公式，也不要为保持厂商类结构而搬入未使用的框架。**改变承载方式仍有代价，必须登记，不能称为整条 native 管线等价。** 实现边界见 [Developer 指南](README.md)与[模块分层记录](../../.agents/notes/implemented/architecture/2026-10-21-coui-module-boundary.md)。
+当前路线是：保留已确认的原厂算法、资源和状态语义，用公开 Android/Compose API 承载；不要按截图另造近似公式，也不要为保持厂商类结构而搬入未使用的框架。**改变承载方式仍有代价，必须登记，不能称为整条 native 管线等价。** 实现边界见 [开发指南](README.md)与[模块分层记录](../../.agents/notes/implemented/architecture/2026-10-21-coui-module-boundary.md)。
 
 ## 3. 典型研究链与当前移植入口
 
@@ -105,11 +105,11 @@ COUIPopupListWindow / COUIPopupWindow
 
 - [CouiMenuBlur](../../coui/src/main/java/com/itos/coui/menu/CouiMenuBlur.kt)：Fast Kawase 的采样核、各轮网格及边界。
 - [CouiMenuMaterial](../../coui/src/main/java/com/itos/coui/menu/CouiMenuMaterial.kt)：采样、材质与前景装配。
-- [CouiEdge](../../coui/src/main/java/com/itos/coui/effect/CouiEdge.kt)：当前菜单组合使用的通知描边与菜单内晕。
+- [CouiEdge](../../coui/src/main/java/com/itos/coui/effect/CouiEdge.kt)：当前菜单组合使用的纯白高光描边与菜单内晕。
 - [CouiSpotlight](../../coui/src/main/java/com/itos/coui/effect/CouiSpotlight.kt)：点触光、跟手及预设。
 - [CouiMenuSubMenu](../../coui/src/main/java/com/itos/coui/menu/CouiMenuSubMenu.kt)：主子面板及连续输入。
 
-菜单使用通知描边、菜单内晕与主题染色的项目组合；对照原厂时，将这些特化与算法差异分开。范围见[菜单记录](../../.agents/notes/implemented/bug-fix/2026-10-15-coui-submenu-input-dispatch.md)。
+菜单使用纯白高光描边、菜单内晕与主题染色的项目组合；对照原厂时，将这些特化与算法差异分开。范围见[菜单记录](../../.agents/notes/implemented/bug-fix/2026-10-15-coui-submenu-input-dispatch.md)。
 
 ### 3.2 底栏与 FAB：先分主体，再分效果
 
@@ -185,15 +185,7 @@ COUIPopupListWindow / COUIPopupWindow
 
 ### 4.2 复用按职责，不按文件名
 
-当前归属为：
-
-```text
-宿主 App / demo：页面、主题、Shape、导航、查询、选择与业务回调
-  → 宿主组件适配层（按需）：样式选择、错误报告及外观装配
-  → coui：COUI 控件、固定预设、效果、采样、几何、动效和输入
-```
-
-公共 Defaults 由各组件族持有，原生默认主题由库持有；动态取色、HCT、应用偏好和日志归宿主，Material 映射归可选适配模块。完整边界见[架构](architecture.md)及[分层决策](../../.agents/notes/implemented/architecture/2026-10-21-coui-module-boundary.md)。
+宿主持有业务状态和应用偏好，核心提供公共组件和基础效果。Material 3 映射与 HCT 颜色计算归可选适配模块。复用前先核对[模块边界](architecture.md#模块边界)和[基础效果复用规则](workflow.md#基础效果复用)。
 
 ### 4.3 为一条绘制链核对这些输入
 
@@ -248,7 +240,7 @@ COUIPopupListWindow / COUIPopupWindow
 
 ## 6. 验证原理，不伪造验收
 
-先用已有最小入口验证单条链。核对算法与参数后，再由用户完成设备视觉、输入和性能测试。构建、设备操作等执行范围遵循 [AGENTS.md](../../AGENTS.md)，不因本文新增默认动作。
+先用已有最小入口验证单条链，再按[验证指南](validation.md)对照设备上的视觉、输入和性能。下表区分不同方法能支持的结论。
 
 | 方法                      | 能说明什么                    | 不能说明什么                 |
 |-------------------------|--------------------------|------------------------|
@@ -298,4 +290,4 @@ COUIPopupListWindow / COUIPopupWindow
 | 滑条            | [接入与物理边界](../../.agents/notes/implemented/feature/2026-10-21-coui-slider.md)、[公开组件](../../coui/src/main/java/com/itos/coui/slider/Slider.kt)                                                                                                        |
 | ChipTab 与横向输入 | [组件装配](../../.agents/notes/implemented/feature/2026-10-24-chip-tab.md)、[选中项露出](../../.agents/notes/implemented/bug-fix/2026-10-24-chip-selection-visibility.md)、[命中与中断](../../.agents/notes/implemented/bug-fix/2026-10-24-chip-scroll-interruption.md) |
 | 横向双主体融合       | [算法接入](../effects/metaball.md)、[生产算法](../../coui/src/main/java/com/itos/coui/effect/CouiMetaballRenderer.kt)、[Demo](../../demo/src/main/java/com/itos/coui/demo/DemoRecordSamples.kt)                                                                   |
-| 开发与验证流程       | [Developer 指南](README.md)、[消费者兼容要求](../guide/compatibility.md)、[执行约束](../../AGENTS.md)                                                                                                                                                                  |
+| 开发与验证流程       | [开发指南](README.md)、[消费者兼容要求](../guide/compatibility.md)、[AI 代理执行约束](../../AGENTS.md)                                                                                                                                                                  |

@@ -6,6 +6,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.takeOrElse
 import com.itos.coui.effect.CouiFloatingMaterial
 import com.itos.coui.effect.CouiFloatingShadow
@@ -32,13 +33,21 @@ object CouiTopAppBarButtonDefaults {
         val colors = CouiTheme.colorSchemeFor(dark)
         return CouiToolbarStyle(dark, circleShape, CouiCapsuleShape,
             material = { capsule ->
-                val material = systemMaterial(dark, capsule).copy(themeTint = themeTint)
+                val material = themedMaterial(dark, capsule, colors.barMaterialBase, themeTint)
                 if (search) material else material.copy(innerGlowAlpha = material.innerGlowAlpha * .85f)
             },
             shadow = { capsule -> shadow(dark, capsule, density, contour, search) },
             contentColor = LocalCouiToolbarContentColor.current.takeOrElse { colors.onSurface },
             textStyle = CouiTheme.typography.body,
             cursorColor = colors.accent, contourGlowEnabled = contour)
+    }
+
+    internal fun themedMaterial(dark: Boolean, capsule: Boolean, base: Color, themeTint: Color): CouiFloatingMaterial {
+        val material = systemMaterial(dark, capsule)
+        return material.copy(
+            firstColor = if (base.isSpecified) base.copy(alpha = material.firstColor.alpha) else material.firstColor,
+            themeTint = themeTint,
+        )
     }
 
     /** ToolbarMaterialEffectResolver 的 TOP_BAR 与 CAPSULE_1/CIRCLE_1；不含项目原有加深特化。 */

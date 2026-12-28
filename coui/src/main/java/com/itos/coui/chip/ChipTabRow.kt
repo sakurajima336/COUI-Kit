@@ -1,6 +1,8 @@
 package com.itos.coui.chip
 
 import com.itos.coui.scroll.CouiScrollPhysics
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.rememberCouiTextStyle
 import com.itos.coui.theme.CouiTheme
 
 import android.graphics.LinearGradient
@@ -135,7 +137,7 @@ fun ChipTabRow(
     animationLevel: Int = 1,
     contentColor: Color = CouiChipTabDefaults.contentColor(dark, enabled),
     disabledContentColor: Color = CouiChipTabDefaults.contentColor(dark, false),
-    textStyle: TextStyle = CouiChipTabDefaults.themeTextStyle(),
+    textStyle: TextStyle = rememberCouiTextStyle(CouiTextKind.Chip),
     contourGlowEnabled: Boolean = LocalCouiContourGlowEnabled.current,
     renderers: List<CouiFloatingRenderer> = items.map { item ->
         key(item.key) { remember { CouiFloatingRenderer.standalone() } }

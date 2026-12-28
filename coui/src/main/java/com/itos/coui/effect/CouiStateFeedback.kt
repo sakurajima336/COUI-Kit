@@ -28,18 +28,22 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import android.view.ViewTreeObserver
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -64,13 +68,24 @@ fun Modifier.couiNavigationFeedback(
     val focused by interactionSource.collectIsFocusedAsState()
     val hover = rememberMaskProgress(hovered)
     val focus = rememberMaskProgress(focused)
-    val inset = with(LocalDensity.current) { 8.dp.toPx() }
     return hoverable(interactionSource).drawBehind {
-        val radius = size.height * 0.5f
-        val maskSize = Size(size.width + inset * 2f, size.height)
-        drawRoundRect(maskColor(hover.value, if (dark) 0x26FFFFFF else 0x14000000), Offset(-inset, 0f), maskSize, CornerRadius(radius))
-        drawRoundRect(maskColor(focus.value, if (dark) 0x331A8CFF else 0x1F0080FF), Offset(-inset, 0f), maskSize, CornerRadius(radius))
+        drawNavigationMask(size.toRect(), dark, hover.value, focus.value)
     }
+}
+
+internal fun DrawScope.drawNavigationMask(
+    bounds: Rect,
+    dark: Boolean,
+    highlight: Float = 1f,
+    focus: Float = 0f,
+    scale: Float = 1f,
+) {
+    if (highlight <= 0f && focus <= 0f) return
+    val maskSize = Size(bounds.width + 16.dp.toPx(), bounds.height) * scale
+    val topLeft = bounds.center - maskSize.center
+    val radius = CornerRadius(maskSize.height / 2f)
+    if (highlight > 0f) drawRoundRect(maskColor(highlight, if (dark) 0x26FFFFFF else 0x14000000), topLeft, maskSize, radius)
+    if (focus > 0f) drawRoundRect(maskColor(focus, if (dark) 0x331A8CFF else 0x1F0080FF), topLeft, maskSize, radius)
 }
 
 /** COUIFloatingButton 启用材质模糊时关闭 press mask, 保留 hover; 按压形变独立处理。 */
@@ -292,10 +307,21 @@ internal fun Modifier.couiSwitchFeedback(
     enabled: Boolean,
     touchPressed: Boolean,
 ): Modifier {
-    val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val hover = rememberMaskProgress(enabled && hovered)
     val press = rememberMaskProgress(enabled && (pressed || touchPressed))
+    return couiControlFeedback(dark, interactionSource, enabled, press)
+}
+
+/** 自带背景的控件只叠加悬停和按压蒙层，焦点由外描边表示。 */
+@Composable
+internal fun Modifier.couiControlFeedback(
+    dark: Boolean,
+    interactionSource: MutableInteractionSource,
+    enabled: Boolean,
+    press: State<Float>,
+): Modifier {
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val hover = rememberMaskProgress(enabled && hovered)
     return hoverable(interactionSource, enabled).drawBehind {
         if (enabled) {
             drawRect(maskColor(hover.value, if (dark) 0x26FFFFFF else 0x14000000))
@@ -304,9 +330,9 @@ internal fun Modifier.couiSwitchFeedback(
     }
 }
 
-/** COUIStrokeDrawable 的 TYPE_OUTER：沿项目形状画双倍笔宽，再裁掉轨道内部。 */
+/** COUIStrokeDrawable 的 TYPE_OUTER 沿控件形状画双倍笔宽，再裁掉内部。 */
 @Composable
-internal fun Modifier.couiSwitchFocusOutline(
+internal fun Modifier.couiFocusOutline(
     interactionSource: MutableInteractionSource,
     enabled: Boolean,
     color: Color,
@@ -315,7 +341,8 @@ internal fun Modifier.couiSwitchFocusOutline(
     val focused by interactionSource.collectIsFocusedAsState()
     val focus = rememberMaskProgress(enabled && focused)
     return drawWithCache {
-        val path = (shape.createOutline(size, layoutDirection, this) as Outline.Generic).path
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val path = if (outline is Outline.Generic) outline.path else Path().apply { addOutline(outline) }
         // getDimensionPixelOffset(default_focus_stroke_radius) 先取整；外半笔宽为 3dp。
         val stroke = Stroke(3.dp.toPx().toInt() * 2f)
         onDrawBehind {

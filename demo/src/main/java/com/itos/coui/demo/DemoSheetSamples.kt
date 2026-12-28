@@ -12,12 +12,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.CouiDialogMaterial
+import com.itos.coui.dialog.CouiDialogPlacement
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.icon.Icon
 import com.itos.coui.icons.CouiIcons
@@ -40,6 +42,9 @@ import java.util.Locale
 @Composable
 internal fun SheetSamples(dark: Boolean) {
     var blurEnabled by rememberSaveable { mutableStateOf(true) }
+    var centerOverride by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val centered = centerOverride ?: (LocalWindowInfo.current.containerDpSize.width >= 600.dp)
+    val placement = if (centered) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom
     val windowBackdrop = rememberCouiWindowBackdrop()
     val supportsBlur = CouiDialogDefaults.isMaterialSupported()
     val blurAvailable = supportsBlur && windowBackdrop != null
@@ -59,11 +64,17 @@ internal fun SheetSamples(dark: Boolean) {
     }
     val material = if (blurAvailable && blurEnabled) CouiSheetDefaults.material(dark) else null
 
-    Group { blurControl() }
-    AlarmSheetSample(dark, material)
+    Group {
+        blurControl()
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.sheet_centered), checked = centered,
+            onCheckedChange = { centerOverride = it })
+    }
+    AlarmSheetSample(dark, material, placement)
     HalfSheetSample(
         dark = dark,
         material = material,
+        placement = placement,
         blurAvailable = blurAvailable,
         blurEnabled = blurAvailable && blurEnabled,
         onToggleBlur = { blurEnabled = !blurEnabled },
@@ -81,7 +92,7 @@ internal fun SheetSamples(dark: Boolean) {
 }
 
 @Composable
-private fun AlarmSheetSample(dark: Boolean, material: CouiDialogMaterial?) {
+private fun AlarmSheetSample(dark: Boolean, material: CouiDialogMaterial?, placement: CouiDialogPlacement) {
     val visible = rememberSaveable { mutableStateOf(false) }
     var draftTime by rememberSaveable { mutableIntStateOf(0) }
     var alarmOptions by rememberSaveable(stateSaver = DemoAlarmOptions.Saver) { mutableStateOf(DemoAlarmOptions()) }
@@ -109,6 +120,7 @@ private fun AlarmSheetSample(dark: Boolean, material: CouiDialogMaterial?) {
 
     BottomSheet(
         visible = visible,
+        placement = placement,
         sheetHeight = LocalConfiguration.current.screenHeightDp.dp,
         colors = CouiDialogDefaults.themeColors(dark).copy(surface = if (dark) Color(0xFF1E1E1E) else Color(0xFFF0F1F2)),
         material = material,
@@ -137,6 +149,7 @@ private fun AlarmSheetSample(dark: Boolean, material: CouiDialogMaterial?) {
 private fun HalfSheetSample(
     dark: Boolean,
     material: CouiDialogMaterial?,
+    placement: CouiDialogPlacement,
     blurAvailable: Boolean,
     blurEnabled: Boolean,
     onToggleBlur: () -> Unit,
@@ -161,6 +174,7 @@ private fun HalfSheetSample(
 
     BottomSheet(
         visible = visible,
+        placement = placement,
         sheetHeight = LocalConfiguration.current.screenHeightDp.dp / 2,
         showDragHandle = true,
         material = material,

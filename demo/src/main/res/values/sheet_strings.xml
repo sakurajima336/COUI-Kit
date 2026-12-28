@@ -22,6 +22,7 @@
     <string name="sheet_close">Close</string>
     <string name="sheet_more_actions">More options</string>
     <string name="sheet_blur_title">Sheet background blur</string>
+    <string name="sheet_centered">Center sheets</string>
     <string name="sheet_blur_summary">Samples the colors and content behind the sheet.</string>
     <string name="sheet_blur_no_source">Background sampling is unavailable on this page.</string>
     <string name="sheet_vibrate">Vibrate</string>

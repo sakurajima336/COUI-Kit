@@ -45,7 +45,8 @@ Box(Modifier.size(160.dp, 56.dp)
     .background(surfaceColor, CouiCapsuleShape))
 ```
 
-- **浮动表面（API 34+）**：优先用 `Fab`、`NavigationBar`、`SearchBar`。改色须同步更新 `material`、`shadow` 与 `LocalCouiContourGlowEnabled.current`。自绘单主体用 `CouiFloatingRenderer.standalone()` + `couiFloatingSurface`，双/三主体用 `CouiFloatingRenderer()` + `couiFloatingPair`/`couiFloatingSurfaces`；两类不可混用，逐节点独立创建。
+- **浮动表面（API 34+）**：优先用 `Fab`、`NavigationBar`、`SearchBar`。改色须同步更新 `material`、`shadow` 与 `LocalCouiContourGlowEnabled.current`。自绘单、双、三主体依次用 `CouiFloatingRenderer.standalone()`、`CouiFloatingRenderer.pair()`、`CouiFloatingRenderer()`，分别配合 `couiFloatingSurface`、`couiFloatingPair`、`couiFloatingSurfaces`，三类不可混用，逐节点独立创建。
+- **玻璃面板（API 34+）**：用 `Modifier.couiGlassPanel(backdrop = backdrop)`（COUI `Scaffold` 独立栏位或 `ProvideCouiBackdrop` 内可省略 `backdrop`，缺源抛 `IllegalStateException`），`shape` 只接收 `CouiShape`。改材质从 `CouiGlassPanelDefaults.material(...)` 开始（关染色传 `themeTint = Color.Transparent`，调参数可接 `.copy(...)`）。背景源须覆盖采样区域且排除面板，关闭 `foregroundComposition` 会回填矩形，不能补齐缺失的背景。需渲染器失败降级时先 `runCatching { CouiFloatingRenderer.standalone() }` 创建后传入 `renderer`；每个节点单独调用，外层留出投影空间。
 
 ## 点击反馈、回弹与融合
 

@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -42,11 +43,16 @@ class CouiMaterial3Style(
             dark -> colors.inversePrimary
             else -> primary
         }
+        // 在深色卡片原色上提亮，保留动态色的色相和卡片边界处的明暗差。
+        val barMaterialBase = if (dark) {
+            Color.White.copy(alpha = .04f).compositeOver(colors.surfaceBright)
+        } else Color.Unspecified
         return CouiThemeDefaults(
             CouiColorScheme(accent, colors.onPrimary, colors.surface, colors.surfaceBright,
                 colors.onSurface, colors.onSurfaceVariant, colors.outlineVariant,
                 menuSurface = colors.surface, checkboxAccent = checkboxAccent, menuCheckboxAccent = checkboxAccent,
-                background = colors.background, controlAccentOverride = controlAccentOverride),
+                background = colors.background, controlAccentOverride = controlAccentOverride,
+                barMaterialBase = barMaterialBase),
             CouiTypography(typography.bodyLarge, typography.bodySmall, typography.labelLarge,
                 chipLabelFontFamily = typography.labelLarge.fontFamily ?: FontFamily.Default,
                 dialogTitleFontFamily = typography.titleLarge.fontFamily ?: FontFamily.Default,

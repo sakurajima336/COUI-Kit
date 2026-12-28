@@ -12,9 +12,13 @@ Status: implemented
 
 普通底部窗口只执行位移与遮罩，不套用居中或锚点分支的缩放。程序开关的位移响应取可见面板高度、实际父容器高度与导航 peek，遮罩使用同一响应。手势回弹使用 Behavior 的响应，每帧先按移动前的位置和父容器高度计算遮罩，再放置面板；手势隐藏的位移按剩余可见高度取响应，Dialog 的独立遮罩动画承接当前透明度。不能把程序开关、手势回弹与手势隐藏合成一个动画分支。
 
+宿主用 `CouiDialogPlacement` 同时表达弹窗和面板的位置策略。居中面板按当前窗口取中间六列，程序开关绕面板中心缩放，表面和遮罩同步淡入淡出。手势下拉时表面保持不透明，关闭距离从展开位置量到父容器底边。菜单边界使用面板的正向变换，背景采样使用同帧逆变换。居中面板没有贴底时的屏外余量，材质、内容和轮廓都按完整四角绘制。
+
 窗口根高度、Coordinator 高度、面板完整测量高度与可见高度各有消费者。父容器遵守顶部边距及导航区域，不能直接用限制面板内容的工具值替代它。原厂测量先扩展底部 padding，计算可见高度时再减去；这部分属于屏外外形，不是内容安全留白。Compose 对父级报告可见高度，纯背景的裁剪和轮廓使用完整高度。正常反向保留速度，手势接管清除旧目标和速度；取消及未达到隐藏条件的释放回到展开位置，只有宿主接受退出才隐藏。
 
-直接拖动沿 `onViewReleased` 检查双轴速度和越过中线的条件，速度样本复用公共平台跟踪器。ViewDragHelper 的直接 MOVE 逐次截断像素增量，再执行快速拖动调整，不能累积小数后才截断终点。嵌套滚动沿 `onStopNestedScroll` 检查剩余位移和面板最后消费的方向，子滚动容器剩余的甩动速度不用于决定方向。到达边界后的零消费 MOVE 仍刷新位置遮罩，不重新接管弹簧；嵌套回到展开位后也保留这一补帧路径。只有实际指针会话能启动嵌套拖动；Compose 的 UserInput 也用于键盘、鼠标滚轮和无障碍滚动，不能据此等待一个并不存在的释放回调。面板在子滚动的释放回调前处理系统取消，UP 后保留已有嵌套会话的收尾。Clock 两个 Fragment 的退出拦截属于编辑页业务，业务要阻止或延迟关闭时，接管关闭请求即可。
+直接拖动沿 `onViewReleased` 检查双轴速度和越过中线的条件，速度样本复用公共平台跟踪器。ViewDragHelper 的直接 MOVE 逐次截断像素增量，再执行快速拖动调整，不能累积小数后才截断终点。嵌套滚动沿 `onStopNestedScroll` 检查剩余位移和面板最后消费的方向，子滚动容器剩余的甩动速度不用于决定方向。到达边界后的零消费 MOVE 仍刷新位置遮罩，不重新接管弹簧；嵌套回到展开位后也保留这一补帧路径。只有实际指针会话能启动嵌套拖动；Compose 的 UserInput 也用于键盘、鼠标滚轮和无障碍滚动，不能据此等待一个并不存在的释放回调。面板在子滚动的释放回调前处理系统取消，UP 后保留已有嵌套会话的收尾。
+
+OPD2515 的 Clock 17.6.100 在两条释放路径上都检查 `COUIPanelDragListener.onDragWhileEditing`。添加闹钟页经 `AddAlarmPanelFragment.R` 调用 `j.g0()`，当 `add_alarm_root_view` 的可见矩形顶部不超过 850px 时拦截关闭。短面板展开时正文可能已经越过这条线，因此[项目定制](../../../../docs/guide/customizations.md#其他组件)在 `endDrag` 按松手时的位移和面板实测高度统一拦截。业务确认仍由宿主接管关闭请求。
 
 面板在 Initial 阶段记录首指，工具栏操作槽只标记自己的首指命中，不消费事件。面板的直接拖动和嵌套接管在本次触摸中尊重该归属，第二指加入也不改写它。按钮可继续处理点触光、按压、位移和点击。直接拖动由面板统一处理，拖动条只负责绘制，默认由正文视口优先消费触摸，未被正文覆盖的留白仍归面板。`nestedScrollEnabled` 门控嵌套滚动接管，对应原厂 `COUIBottomSheetBehavior.setIsNestedScrollingCheckEnabled`。`fullPageOverscroll` 开启时，由顶部与正文共用外层的回弹绘制，普通滚动仍留在正文，并暂停嵌套下拉关闭。容器自带纵向滚动时可由宿主接管测量和滚动，避免把还需要有限高度的列表放入纵向无界的正文。动态关闭 `nestedScrollEnabled` 时只取消进行中的嵌套拖动，不打断直接拖动。已经拖回展开点时，释放直接复位位移、遮罩及旧弹簧状态。离开展开点时，上甩仍按 `panelHeightVerticalMoving` 衰减越位。留白属于展开布局，裁剪应放在顶部留白之外的实际视口，避免截掉回弹时的圆角。
 
@@ -28,13 +32,17 @@ Status: implemented
 
 菜单可见边界携带所属窗口与稳定读取函数。主菜单在测量时取可见区域的宽高，在放置时取定位边界。完整面板四角先随动画转换到窗口，再与实际父视口求交；不能先裁静态可见高度再平移，也不能由面板底边反推父视口，以免上回弹或宿主 padding/offset/scale 破坏边界。无交集时保留视口内的零尺寸区域。同窗口的主菜单、子菜单和主菜单缩移使用这一可见区域；换算到 Popup 局部坐标后再定位。独立 Dialog 虽可继承 CompositionLocal，也不能使用外层窗口的矩形；未提供该 Local 的普通菜单行为保持。内容消费面板已处理的顶部和底部 inset，IME 只在窗口外层处理，避免重复安全留白。
 
-外形复用 CouiShape 的同源超椭圆采样直接构造上圆角与下直角单条闭合路径，省去两次 `PathOperation.Union` 布尔运算。内容路径保留浮点半径，模糊区域与轮廓光采用 PixelOffset 取整，三个绘制阶段使用完整测量边界和两个直角下角。清晰内容绘制完成后，由公共 Contour 绘制 SHADOW_STYLE_2 并处理边缘覆盖率，线宽采用 PixelSize 取整。
+贴底面板复用 CouiShape 的同源超椭圆采样直接构造上圆角与下直角单条闭合路径，省去两次 `PathOperation.Union` 布尔运算。内容路径保留浮点半径，模糊区域与轮廓光采用 PixelOffset 取整。清晰内容绘制完成后，由公共 Contour 绘制 SHADOW_STYLE_2 并处理边缘覆盖率，线宽采用 PixelSize 取整。
 
 Panel 工具栏沿用窗口内 Drawable 分支的 CAPSULE_8 / CIRCLE_4 轮廓。顶部按钮的模糊见[定制行为](../../../../docs/guide/customizations.md#其他组件)。TopAppBarButton 在公共浮动表面的材质之后、清晰内容之前装配公共 Contour，保留按压、跟手光与阴影；普通顶栏未选择该配置时保持自己的浮动轮廓。标题与菜单文字持有各自原厂角色和字体留白，不能借用警告弹窗按钮字号。主题只提供默认颜色与字体族，显式 Style 和标题配置优先。两侧操作先测量，居中标题对称避让较宽一侧并采用单行省略。顶部拖动条是拖动提示和手势入口，默认隐藏，显示时保持固定外观。
 
 WheelPicker 的 visualWidth / visualAlignment 只控制数字绘制，不缩小输入列；TimeLimitPicker 与 MiniTimePicker 的选择线保留选择器自身的水平内缩，独立于外部卡片留白。闹钟类型组合 ChipTabRow，宿主分别提供 selectedColor 与 selectedContentColor，不由背景参数强制白色前景；默认中性材质不变，不将该组合声称为新增的原厂 Choice 控件。
 
 ## 原厂依据与适配
+
+居中分支取自 OPD2515，构建 `OPD2515_17.0.1.201(CN01)`，Clock 17.6.100，设备路径 `/my_stock/del-app/Clock/Clock.apk`，SHA-256 `ce25bb4a0fd726f0ee30025007ded9c626874ee67d70145950403b9d37ed4144`。添加闹钟的 `com.oplus.alarmclock.alarmclock.b` 在大屏指定 800dp 高度，开启边到边和模糊，`b$b.onShowAnimationEnd` 恢复下拉和外点关闭。窗口宽度达到 600dp 时，普通面板的 `COUIPanelPercentFrameLayout.getRatio()` 为 2。上下边距由 `initCoordinateInsets` 与 `getPanelMarginBottom` 提供，`COUIBottomSheetBehavior.onLayoutChild` 平分剩余高度。居中时 `updatePaddingBottom` 清零，`updatePath`、`refreshShadowEdgeDrawableCorner` 和模糊区域均保留下角。
+
+`design_bottom_sheet_dialog` 指定六列和重新测量模式。`COUIResponsiveUtils.measureLayout` 经 `LayoutGridSystem.width` 取中间列，`AccumulationCalculator` 按累计宽度取整，最后才限制为 540dp。竖屏 1680 × 2520、420dpi 时，按八列网格推算面板宽 1160px。直接填满 540dp 会丢失两侧网格留白。`isFadeInCenter` 选中缩放和透明度分支，`doTranslationAndScaleSpringAnimaion` 与 `doAlphaSpringAnimaion` 分别更新缩放和透明度，后者在退出时更快。
 
 基准为 Clock 17.6.94，APK SHA-256 为 231b22b01cee3783259bdf896399308c0b9cd7e279b0ba226d6735f0075a778d。实际消费者是 AddAlarmPanelFragment 与 TimerPanelFragment，经 COUIPanelFragment / COUIBottomSheetDialog 装配；普通手机使用最大可用高度、隐藏拖动条，并设置 Panel 工具栏。Demo 只展示本地闹钟草稿，不访问系统提醒或复制铃声、振动等完整子页。
 
@@ -48,7 +56,7 @@ doParentViewTranslationShowingAnim / isFadeInCenter 区分普通位移与居中�
 
 TimeLimitPicker.onMeasure 与 NumberPicker.onDraw 说明宽点击列内部的数字位置。TimeLimitPicker.dispatchDraw 和 MiniTimePickerView.onDraw 说明选择线内缩。倒计时由 TimerSetFragment 实际加载 oplus_timer_settings，三列滚轮由 MiniTimePickerView 装配。普通手机两张卡片使用 20dp 圆角。第二张卡片在铃声与常用开关之间绘制分隔线，名称输入的起始位置由独立的顶部、侧边和底部留白决定。Demo 用主题色承载这些控件和本地草稿。同设备（PLK110，构建 `PLK110_17.0.1.201(CN01)`）核对 Clock 17.6.100（SHA-256 `8988224525c329a3de5ed6171e72cef2e08e871a8f02ff2a1bc64e9eab36af2f`）与 `com.oplus.linker` 17.20.11（SHA-256 `a39e574c00d8131d298c4d13abeb384b548de3c1a19c10e3c25662c0be38d954`）：Clock 的 `TimerSetFragment` 与 `AddAlarmFragment` 在面板内使用自定义 `ReboundScrollView`（`ScrollView` 子类，短内容不触发嵌套滚动，`dispatchTouchEvent` 按 `0.15f` 偏移并 200ms 线性回弹，外层 `COUIBottomSheetDialog` 在 `onShowAnimationEnd` 启用 `setDraggable(true)`）；设备互联的“我的远程设备”面板（`UnifyPanelActivity` → `OPPOPanelImpl` → `OPPOExpansionFragment`）调用 `setDraggable(false)` 与 `setCanPullUp(false)`，并以 `ScrollOnlyNestedScrollView`（继承 `COUINestedScrollView`，屏蔽纵向 `startNestedScroll`）提供标准 `SpringOverScroller` 回弹（`springBackTensionMultiple = 2.15f`，`overscrollDistance = heightPixels`）。Sheet 正文因此复用现有 COUI 回弹，让触摸从正文开始时可双向回弹，从实际留白或拖动条开始时可关闭。设备原厂控件树曾与相同 APK 的资源核对，当前移植的视觉和帧时仍需实机核验。
 
-公开 Android/Compose 窗口与应用内背景源承担移植，设备仍需对照 OEM 窗口采样与裁剪的覆盖率。顶边回弹、全高度和半屏的浅深色中间帧都需要设备核验。当前支持普通底部的展开与隐藏位置，其余窗口和 Fragment 分支见使用页。
+公开 Android/Compose 窗口与应用内背景源承担移植，设备仍需对照 OEM 窗口采样与裁剪的覆盖率。顶边回弹、全高度和半屏的浅深色中间帧都需要设备核验。当前支持贴底与居中面板的展开和隐藏，其余窗口和 Fragment 分支见使用页。
 
 ## Existing-note audit
 

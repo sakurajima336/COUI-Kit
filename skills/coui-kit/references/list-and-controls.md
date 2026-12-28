@@ -141,6 +141,8 @@ Item(Modifier.couiButtonFeedback(CouiTheme.isDark, source, enabled, list = true)
 
 拖动更新状态用 `onValueChange`，松手/键盘调节后持久化用 `onValueChangeFinished`：`Slider(Modifier.semantics { contentDescription = title }, value = level, onValueChange = { level = it }, valueRange = 0f..4f, steps = 3, showTickMarks = true, onValueChangeFinished = { onSave(level) })`。
 
+传入 `hapticEnabled = false` 可关闭滑条的内置触感反馈。
+
 - **避坑**：`steps` 只计端点**之间**点数（`0f..4f` 要 5 档传 `steps = 3`）；隐藏刻度设 `showTickMarks = false` 并保留 `steps`，删 `steps` 会失量化步进。
 
 ## ProgressBar
@@ -173,6 +175,16 @@ if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 - **进度与缓冲** `progress` 和非空的 `bufferedProgress` 须有限。拖动时缓冲位置由宿主持有，缓冲色默认从底轨色推导，使用不透明底轨时显式传入 `bufferedColor`。
 - **触摸反馈** 按下时锥光沿用暂停动画收起，跟手光在背景内渐入。松手后跟手光淡出，锥光按播放状态恢复。跟手光独立于播放状态和 `showConicLight`。
 - **锥光编译失败** 省略 `renderer` 时首次启用锥光才编译。需要提前处理失败时，使用 `remember { runCatching { CouiConicProgressRenderer() } }`，每个节点独立持有。[进度条](https://github.com/ItosEO/COUI-Kit/blob/main/docs/components/progress-bar.md)
+
+## Chip
+
+`com.itos.coui.chip.Chip`（API 31+）无需 `backdrop`。用 `shape` 修改默认胶囊轮廓，`icon` 放前置图标，`label` 放 COUI `Text`。单选分类用 `ChipTabRow`。
+
+```kotlin
+Chip(onClick = { onSearch(query) }) {
+    Text(text = query, kind = CouiTextKind.Chip)
+}
+```
 
 ## ChipTabRow
 

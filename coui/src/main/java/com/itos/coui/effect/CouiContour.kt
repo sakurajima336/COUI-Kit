@@ -155,18 +155,14 @@ private const val CouiContourShader = CouiMaterialShaderFunctions + CouiContourS
             float innerCorner = rectData.pos.y - u_shadowArray[8] < 0.0 ? uBottomRadius : u_commonArray[6];
             half4 color = half4(blendMenuInnerGlow(rectData, surface, d, fragCoord, innerCorner));
             if (dot(rectData.pos, rectData.pos) >= EPS) {
-                color = blendEdge(rectData, color, half4(1.0), d, 1.0);
+                color = blendEdge(rectData, color, half4(1.0), d, 0.0);
             }
             return mix(surface, color, uEffectAlpha) * coverage;
         }
         half4 color = half4(blendMenuInnerGlow(rectData, surface, d, fragCoord));
         // 小尺寸窗口中心可能进入描边带, 此处没有周长方向, 避免原公式 normalize(0)。
         if (dot(rectData.pos, rectData.pos) >= EPS) {
-            // 直边保留菜单原有描边分布, 仅在最外侧圆角段淡出, 不从中心重复衰减。
-            // 零圆角也保留一个像素的淡出带, 避免 smoothstep 的两端重合。
-            float fadeStart = max(rectData.halfSize.x - max(rectData.coner, 1.0), rectData.halfSize.x * 0.5);
-            float lineFade = smoothstep(rectData.halfSize.x, fadeStart, abs(rectData.pos.x));
-            color = blendEdge(rectData, color, surface, d, lineFade);
+            color = blendEdge(rectData, color, surface, d, max(rectData.coner, 1.0));
         }
         // 将提亮量装入白光 SrcOver 覆盖率, 避免亮后景暗边或白色半透明表面的描边被限幅吃掉。
         float3 light = max(color.rgb - surface.rgb, float3(0.0)) / max(float3(1.0) - surface.rgb, float3(EPS));

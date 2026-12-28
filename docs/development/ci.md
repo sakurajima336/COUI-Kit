@@ -1,6 +1,6 @@
 # Demo CI 与 PR 检查
 
-需要下载当前 Demo 时，在 main 的提交标题前加 `[ci]`，或在 Actions 手动运行“Demo 打包”。普通 push 跳过打包；提交 PR 后，Android 与 Note 检查自动运行。
+指向 main 的 PR 自动运行 Android 与 Note 检查，无需维护者密钥。需要固定签名的 Demo 时，由维护者在 main 的提交标题前加 `[ci]`，或在 Actions 手动运行“Demo 打包”。
 
 ## 触发与产物
 
@@ -11,7 +11,7 @@
 | Actions 手动运行 Demo 打包   | 构建所选受信任分支，日常使用 main                                                              |
 | 指向 main 的 PR           | 自动执行 Note、库与 Demo Lint、Demo debug/release 与库发行构建，Android 检查通过后上传 Demo Release APK   |
 | Actions 手动运行发布库预览版     | 构建并检查库产物，上传 GitHub Packages；见[发布指南](publishing.md)                               |
-| 推送发行 Tag               | 正式版同号发布到 JitPack 和 Maven Central，Alpha 发布到 JitPack，见[发布指南](publishing.md#发行与变更记录) |
+| 推送发行 Tag               | 正式版和 Alpha 的发布渠道见[发布指南](publishing.md#渠道与版本来源) |
 
 前缀判断使用本次 push 最后一个提交的标题，不扫描之前的提交。GitHub 的 startsWith 比较不区分大小写。条件在 job 层执行，因此普通 push 仍可能显示 skipped 工作流记录。PR 检查不受此前缀限制，也不按文档路径整体跳过，避免必需检查一直 Pending。
 
@@ -50,4 +50,4 @@ Demo 与 PR 检查的新任务取消同一分支的旧任务；库发布保留�
 
 配置主分支必需检查时，使用“Android Lint 与 Demo 构建”和“校验 Note 目录、格式与归档”这两个 job 名称，并先确认它们能在 PR 上完成。维护者审核和 bypass 单独配置。
 
-本地检查命令与权限见[验证与评审](validation.md)。CI 编译成功不代表 GPU、触摸、无障碍或原厂 1:1 效果已经验收。
+本地检查命令见[验证与评审](validation.md)。CI 编译成功不代表 GPU、触摸、无障碍或原厂 1:1 效果已经验收。

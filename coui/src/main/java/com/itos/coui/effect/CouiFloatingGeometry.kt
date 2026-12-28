@@ -156,6 +156,9 @@ internal fun floatingPair(a: FloatArray, b: FloatArray, extension: Float): Float
     return result
 }
 
+internal const val LightGlassPanelStroke = 3
+internal const val DarkGlassPanelStroke = 4
+
 internal fun floatingEdge(ball: FloatArray, width: Float, alpha: Float, type: Int): FloatArray {
     val halfX = ball[2]
     val halfY = ball[3]
@@ -171,10 +174,23 @@ internal fun floatingEdge(ball: FloatArray, width: Float, alpha: Float, type: In
         if (circle) 0.4f else 0.35f, referenceWidth, referenceHeight)
     val far = mapEdgeFade(mappedWidth, mappedHeight, if (circle) 0.01f else 0.15f,
         if (circle) 0.28f else 0.35f, referenceWidth, referenceHeight)
-    val start = width * if (circle) 0.25f else 0.2f
+    val darkGlass = type == DarkGlassPanelStroke
+    // 浅色两侧均从外沿渐隐。深色只柔化上沿的远光，近光沿用胶囊描边。
+    val start = when {
+        type == LightGlassPanelStroke -> 0f
+        circle -> width * 0.25f
+        else -> width * 0.2f
+    }
+    val farStart = if (darkGlass) -0.15f * width else start
+    val rimWidth = if (darkGlass) max(1f, width * 0.2f) else 0f
+    val farWidth = when {
+        darkGlass || type == LightGlassPanelStroke -> width
+        circle -> width * 0.75f
+        else -> width * 0.5f
+    }
     return floatArrayOf(
-        1f, 1f, 1f, start, width, start, width * if (circle) 0.75f else 0.5f,
-        0.7f * alpha, alpha, 0f, 0f, 0f, 0f, 0f, if (circle) 3f else 4f, 0.8f,
+        1f, 1f, 1f, start, width, farStart, farWidth,
+        0.7f * alpha, alpha, rimWidth, 0f, 0f, 0f, 0f, if (circle) 3f else 4f, 0.8f,
         perimeterHalf, phase, perimeterHalf * min(phase, 1f - phase) * 2f,
         if (phase > 0.5f) -1f else 1f,
         near.second * perimeterHalf, near.first * perimeterHalf,

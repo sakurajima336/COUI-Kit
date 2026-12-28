@@ -1,8 +1,10 @@
 package com.itos.coui.navigation
 
+import android.view.HapticFeedbackConstants
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,13 +24,15 @@ import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectableGroup
 import com.itos.coui.theme.CouiText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -41,6 +45,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -59,6 +64,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.onClick
@@ -81,10 +87,12 @@ import com.itos.coui.effect.SpotlightPreset
 import com.itos.coui.effect.couiFabFeedback
 import com.itos.coui.effect.couiFloatingSurfaces
 import com.itos.coui.effect.couiNavigationFeedback
+import com.itos.coui.effect.drawNavigationMask
 import com.itos.coui.effect.rememberCouiSpotlight
 import com.itos.coui.icon.Icon
 import com.itos.coui.input.isCouiTouchCancelled
 import com.itos.coui.motion.CouiPressMotion
+import com.itos.coui.motion.CouiSpring
 import com.itos.coui.motion.CouiTouchMotion
 import com.itos.coui.motion.couiPressMotion
 import com.itos.coui.motion.couiTouchMotion
@@ -105,6 +113,10 @@ data class CouiNavigationItem(val title: String, val icon: ImageVector, val sele
  * 中间胶囊使用 [CouiCapsuleShape]，[material] 只作用于该胶囊。左右附件分别由 [leftAction] 和 [rightAction] 配置。
  * [lightColor] 和 [themeTint] 默认沿用材质中的值，显式传入时优先。透明 [themeTint] 关闭额外染色。
  * 附件配置为空时直接移除该附件。保留配置并将其 visible 设为 false 时播放收起动画。
+ * [showLabels] 默认为 true；设为 false 时隐藏导航项标题文字、垂直居中显示 26.dp 图标，并将 [CouiNavigationItem.title] 用作图标的无障碍描述。
+ * 拖动跨项时默认提供系统触感，可通过 [hapticFeedbackEnabled] 关闭。[showSelectionIndicator] 在选中项背后绘制半透明胶囊。
+ * [pagerState] 的页序须与 [items] 一致。胶囊跟随正文拖动和惯性，程序切页时直接以目标页为准。
+ * 拖动底栏时仅预选，松手时调用 [onSelection]。
  */
 @RequiresApi(34)
 @Composable
@@ -124,12 +136,17 @@ fun NavigationBar(
     themeTint: Color = material.themeTint,
     selectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 230f / 255f),
     unselectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 184f / 255f),
+    hapticFeedbackEnabled: Boolean = true,
+    showSelectionIndicator: Boolean = false,
+    pagerState: PagerState? = null,
+    showLabels: Boolean = true,
     onSelection: (Int) -> Unit,
 ) = NavigationBar(
     modifier = modifier, backdrop = backdrop, renderer = renderer, items = items, selectedIndex = selectedIndex,
     visible = true, leftAction = leftAction, rightAction = rightAction, dark = dark, material = material,
     lightColor = lightColor, themeTint = themeTint, selectedColor = selectedColor, unselectedColor = unselectedColor,
-    onSelection = onSelection,
+    hapticFeedbackEnabled = hapticFeedbackEnabled, showSelectionIndicator = showSelectionIndicator, pagerState = pagerState,
+    showLabels = showLabels, onSelection = onSelection,
 )
 
 /** [visible] 控制整栏在槽位内缩放显隐。收起时立即停用交互，槽位继续提供原有布局高度。 */
@@ -152,6 +169,10 @@ fun NavigationBar(
     themeTint: Color = material.themeTint,
     selectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 230f / 255f),
     unselectedColor: Color = (if (dark) Color.White else Color.Black).copy(alpha = 184f / 255f),
+    hapticFeedbackEnabled: Boolean = true,
+    showSelectionIndicator: Boolean = false,
+    pagerState: PagerState? = null,
+    showLabels: Boolean = true,
     onSelection: (Int) -> Unit,
 ) {
     require(items.isNotEmpty() && selectedIndex in items.indices)
@@ -236,10 +257,10 @@ fun NavigationBar(
         snapshotFlow { couiFabOverlapRatio(rightSurface().couiDrawingBounds(), menuSurface().couiDrawingBounds()) }
             .collect { rightExpansion.finishCollapseIfOverlapped(it) }
     }
-    var previewSelection by remember { mutableIntStateOf(selectedIndex) }
+    val view = LocalView.current
+    val haptics by rememberUpdatedState(hapticFeedbackEnabled)
     val currentSelection by rememberUpdatedState(selectedIndex)
     val onSelect by rememberUpdatedState(onSelection)
-    LaunchedEffect(selectedIndex) { previewSelection = selectedIndex }
     val maximumMenuWidth = 24.dp + 70.dp * items.size + 8.dp * (items.size - 1)
     val bottomMargin = if (WindowInsets.tappableElement.getBottom(density) > 0) 0.dp else 8.dp
     Box(
@@ -314,35 +335,39 @@ fun NavigationBar(
                     present = visibility.isPresent,
                     onBounds = { node -> rowCoordinates?.let { menuBounds = it.localBoundingBoxOf(node, false) } },
                 ) {
-                    val itemBounds = remember(items.size) { mutableMapOf<Int, Rect>() }
+                    val itemBounds = remember(items.size) { mutableStateMapOf<Int, Rect>() }
+                    var pending by remember(items.size) { mutableStateOf<Int?>(null) }
+                    val previewSelection = pending ?: selectedIndex
                     var menuCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
                     Row(
                         Modifier.fillMaxSize()
                             .then(if (visible) Modifier.selectableGroup() else Modifier)
                             .onGloballyPositioned { menuCoordinates = it }
-                            .then(if (visible) Modifier.pointerInput(items.size) {
+                            .then(if (showSelectionIndicator) Modifier.selectionIndicator(
+                                itemBounds, items.lastIndex, previewSelection, menuPress, dark,
+                                pagerState = if (pending == null) pagerState else null,
+                            ) else Modifier)
+                            .then(if (visible) Modifier.pointerInput(items.size, view) {
                                 var active: PointerId? = null
-                                var pending: Int? = null
                                 var downItem: Int? = null
+                                var hasLeftDownItem = false
                                 fun hit(position: Offset): Int? = itemBounds.entries.firstOrNull { it.value.contains(position) }?.key
-                                fun finish(cancelled: Boolean, position: Offset?) {
-                                    val target = couiNavigationReleaseTarget(
-                                        previewSelection, pending, downItem, position?.let(::hit), cancelled,
-                                    )
-                                    if (target != null) {
-                                        previewSelection = target
-                                        onSelect(target)
+                                fun finish(position: Offset?) {
+                                    val target = position?.let {
+                                        couiNavigationReleaseTarget(currentSelection, pending, downItem, hit(it))
                                     }
                                     active = null
                                     pending = null
                                     downItem = null
+                                    hasLeftDownItem = false
+                                    if (target != null) onSelect(target)
                                 }
                                 try {
                                     awaitPointerEventScope {
                                         while (true) {
                                             val event = awaitPointerEvent(PointerEventPass.Main)
                                             if (event.isCouiTouchCancelled()) {
-                                                finish(true, null)
+                                                finish(null)
                                                 continue
                                             }
                                             val tracked = event.changes.firstOrNull { it.id == active }
@@ -353,20 +378,24 @@ fun NavigationBar(
                                                 downItem = hit(pointer.position)
                                             } else if (pointer.pressed && pointer.position != pointer.previousPosition) {
                                                 hit(pointer.position)?.let { index ->
-                                                    if (previewSelection != index) {
-                                                        previewSelection = index
+                                                    // 首次跨项后滑回按下项也触发。
+                                                    if (index != downItem) hasLeftDownItem = true
+                                                    if (index != (pending ?: currentSelection)) {
                                                         pending = index
+                                                        if (hasLeftDownItem && haptics) {
+                                                            // 参考设备上 CLOCK_TICK 与原厂底栏的触感共用同一波形。
+                                                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                                        }
                                                     }
                                                 }
                                             }
                                             active = pointer.id
-                                            if (!pointer.pressed) finish(false, pointer.position)
+                                            if (!pointer.pressed) finish(pointer.position)
                                             event.changes.forEach { it.consume() }
                                         }
                                     }
                                 } finally {
-                                    // 节点移除不等于原厂 ACTION_CANCEL, 不能在离开页面时触发导航。
-                                    previewSelection = currentSelection
+                                    pending = null
                                 }
                             } else Modifier).padding(horizontal = 12.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -401,16 +430,23 @@ fun NavigationBar(
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(
-                                    Modifier.fillMaxSize().couiNavigationFeedback(dark, interactionSource).padding(top = 4.dp),
+                                    Modifier.fillMaxSize().couiNavigationFeedback(dark, interactionSource)
+                                        .then(if (showLabels) Modifier.padding(top = 4.dp) else Modifier),
                                     horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Top,
+                                    verticalArrangement = if (showLabels) Arrangement.Top else Arrangement.Center,
                                 ) {
-                                    Icon(modifier = Modifier.size(24.dp), imageVector = if (isSelected) item.selectedIcon else item.icon,
-                                        contentDescription = null, tint = itemContentColor)
-                                    Spacer(Modifier.height(2.dp))
-                                    ProvideCouiContent {
-                                        Text(text = item.title, color = itemContentColor, fontSize = 10.sp,
-                                            lineHeight = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Icon(
+                                        modifier = Modifier.size(if (showLabels) 24.dp else 26.dp),
+                                        imageVector = if (isSelected) item.selectedIcon else item.icon,
+                                        contentDescription = if (showLabels) null else item.title,
+                                        tint = itemContentColor,
+                                    )
+                                    if (showLabels) {
+                                        Spacer(Modifier.height(2.dp))
+                                        ProvideCouiContent {
+                                            Text(text = item.title, color = itemContentColor, fontSize = 10.sp,
+                                                lineHeight = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                        }
                                     }
                                 }
                             }
@@ -431,6 +467,49 @@ fun NavigationBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun Modifier.selectionIndicator(
+    itemBounds: Map<Int, Rect>,
+    lastIndex: Int,
+    index: Int,
+    press: CouiPressMotion,
+    dark: Boolean,
+    pagerState: PagerState?,
+): Modifier {
+    val scrollingPager = pagerState?.takeIf { it.isScrollInProgress }
+    var followDrag by remember(pagerState) { mutableStateOf(false) }
+    if (pagerState != null) {
+        LaunchedEffect(pagerState) {
+            pagerState.interactionSource.interactions.collect { interaction ->
+                // 手指抬起后仍有惯性和回弹，等正文停稳再结束跟随。
+                if (interaction is DragInteraction.Start) followDrag = true
+            }
+        }
+        if (followDrag && scrollingPager == null) SideEffect { followDrag = false }
+    }
+    val position: () -> Float = if (scrollingPager != null && followDrag) {
+        { scrollingPager.currentPage + scrollingPager.currentPageOffsetFraction }
+    } else {
+        // animateScrollToPage 从旧页起步，胶囊沿用底栏预选的目标，避免退回旧页再滑一次。
+        val target = (scrollingPager?.targetPage ?: index).toFloat()
+        val spring = remember(lastIndex) { CouiSpring(target, 0.001f) }
+        DisposableEffect(spring) { onDispose { spring.cancel() } }
+        LaunchedEffect(spring, target) {
+            if (spring.isRunning || spring.value != target) {
+                spring.animateTo(target, response = 0.4f, bounce = 0.1f)
+            }
+        }
+        spring::value
+    }
+    return drawBehind {
+        val page = position().coerceIn(0f, lastIndex.toFloat())
+        val start = page.toInt()
+        val from = itemBounds[start] ?: return@drawBehind
+        val to = itemBounds[(start + 1).coerceAtMost(lastIndex)] ?: return@drawBehind
+        drawNavigationMask(lerp(from, to, page - start), dark, scale = press.scale.value)
     }
 }
 

@@ -26,7 +26,7 @@ MaterialTheme(colorScheme = colors, typography = typography) {
 | --- | --- |
 | 动态色页卡片/强调色仍为原生色 | `CouiPageDefaults.colors(accent, dark)` 只读原生预设。改用 `CouiPageDefaults.themeColors()`。 |
 | 某组件突变为原生配色 | 显式传入的 `dark` 与外层 `CouiTheme.isDark` 不一致，回退原生预设并清空 `materialTint`。去掉或对齐 `dark`。 |
-| 按钮/插槽背景对，子文字或图标色错 | `Button`、`TopAppBar`（`navigationIcon`/`actions`）、`TopAppBarButton`、搜索槽、`ChipTab`/`ChipTabButton`、`Fab`、`SingleChoiceDialog`（`icon`）与 `BottomSheet`（`CouiSheetButton.icon`）均自动提供内容色：核心 COUI `Icon`/`Text` 原生即可直接继承，启用 `CouiMaterial3Style` 后同步桥接 M3 内容 Local。去掉子 `Text.color`、子 `Icon.tint` 及内层主题。 |
+| 按钮/插槽背景对，子文字或图标色错 | `Button`、`TopAppBar`（`navigationIcon`/`actions`）、`TopAppBarButton`、搜索槽、`Chip`、`ChipTab`/`ChipTabButton`、`Fab`、`SingleChoiceDialog`（`icon`）与 `BottomSheet`（`CouiSheetButton.icon`）均自动提供内容色。核心 COUI `Icon`/`Text` 原生即可直接继承，启用 `CouiMaterial3Style` 后同步桥接 M3 内容 Local。去掉子 `Text.color`、子 `Icon.tint` 及内层主题。 |
 | 流光轮廓开关无效 | 根部提供 `LocalCouiContourGlowEnabled provides enabled`；自建 `Style`/阴影时传入同一值。 |
 
 ## 文本、HCT 取色与图标

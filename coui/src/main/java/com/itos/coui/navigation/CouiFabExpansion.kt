@@ -133,10 +133,8 @@ internal fun couiFabOverlapAlpha(ratio: Float): Float =
 
 // 对应 Base 的 UP 子项 click, 再接 NavigationBarMenuView 的 pending dispatch。
 internal fun couiNavigationReleaseTarget(
-    preview: Int, pending: Int?, down: Int?, up: Int?, cancelled: Boolean,
+    selected: Int, pending: Int?, down: Int?, up: Int?,
 ): Int? {
-    if (!cancelled && up != null && up != down && up != preview) return up
-    if (pending != null && pending == preview) return pending
-    if (!cancelled && up != null && up == down && up != preview) return up
-    return null
+    if (pending == null) return up?.takeIf { it != selected }
+    return if (up != null && up != down) up else pending
 }

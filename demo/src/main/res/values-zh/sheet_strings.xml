@@ -22,6 +22,7 @@
     <string name="sheet_close">关闭</string>
     <string name="sheet_more_actions">更多选项</string>
     <string name="sheet_blur_title">面板背景模糊</string>
+    <string name="sheet_centered">居中显示</string>
     <string name="sheet_blur_summary">实时采样面板后方的色块与页面内容。</string>
     <string name="sheet_blur_no_source">当前页面没有可用的背景采样源。</string>
     <string name="sheet_vibrate">振动</string>

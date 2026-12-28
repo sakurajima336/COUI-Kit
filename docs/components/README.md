@@ -16,7 +16,7 @@
 | [折叠顶栏](collapsing-app-bar.md) | `LargeTopAppBar` 大标题弧线收起、`CollapsingTopAppBar` 联动常驻搜索折叠 | 容器 API 31+；需滚动连接与 `backdrop` |
 | [顶栏搜索](search.md) | `TopAppBarSearch` 顶栏搜索按钮到胶囊输入框的融合展开转场 | API 34+；需位于顶栏作用域内 |
 | [常驻搜索](search-bar.md) | `SearchBar` 常驻搜索胶囊与分裂取消按钮，支持联动页面与结果层 | API 31+（API 34+ 启用浮动模糊材质）；需 `backdrop` |
-| [底栏](navigation-bar.md) | `NavigationBar` 底部胶囊导航项与左右可折叠融合附件 | API 34+；需 `backdrop`（可选独立三主体 `renderer`） |
+| [底栏](navigation-bar.md) | `NavigationBar` 支持拖动触感、跟随翻页的选中胶囊与左右可折叠融合附件 | API 34+；需 `backdrop`（可选独立三主体 `renderer`） |
 | [FAB](fab.md) | `Fab` 独立浮动操作按钮，支持主题强调色、内置配色预设与自定义形状 | API 34+；需 `backdrop`（可选独立 `standalone` `renderer`） |
 | [悬浮操作栏](floating-toolbar.md) | `FloatingToolbar` 胶囊浮动操作栏，同级操作并列、按列数收放并支持反馈蒙版 | API 34+；需 `backdrop`（可选独立 `standalone` `renderer`） |
 | [图片编辑工具栏](edit-toolbar.md) | `EditToolbar` 单选编辑工具栏，固定胶囊与选中项联动 | API 34+；需 `backdrop`（可选独立 `standalone` `renderer`） |
@@ -38,6 +38,7 @@
 | [单/复选框](checkbox.md) | 单选、复选状态与切换动画 |
 | [滑动选择条](slider.md) | 连续、分段与隐藏点位的步进选择 |
 | [进度条](progress-bar.md) | 显示播放和缓冲进度，支持自定义轨道粗细、按压背景、播放锥光、触摸跟手光和播放位置跳转 |
+| [Chip](chip.md) | 支持前置图标的操作标签，适用于搜索历史等场景 |
 | [ChipTab](chip-tab.md) | 单选分类标签栏、横向滚动与独立图标动作 |
 | [分段选择器](segmented-control.md) | 胶囊内单选滑块、不等宽标签与拖动回弹 |
 | [按钮](button.md) | `Button` 胶囊操作按钮，支持文字、图标与自定义内容槽，提供主/次/透明三档、按压形变、跟手光与 API 34+ 自身背景模糊材质 |

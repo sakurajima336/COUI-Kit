@@ -151,7 +151,7 @@ fun DatePickerDialogExample(
 }
 ~~~
 
-若弹窗需要主操作强调色、居中显示或 API 33+ 背景模糊材质，直接按[弹窗文档](dialog.md#使用背景材质)配置 `Dialog` 的 `visible`、`placement`、`material` 与 `backdrop`。
+要让选择器弹窗[居中显示](dialog.md#显示位置)，给外层 `Dialog` 传入 `placement = CouiDialogPlacement.Center`。主操作强调色和背景模糊材质分别见[操作配色](dialog.md#多操作主操作配色与自定义正文)和[使用背景材质](dialog.md#使用背景材质)。
 
 ## 颜色与主题覆盖
 

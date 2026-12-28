@@ -32,6 +32,8 @@ data class CouiColorScheme(
     /** 列表卡片使用 couiColorCardBackground；与菜单等顶层容器分开。 */
     val card: Color = container,
     private val controlAccentOverride: Color = Color.Unspecified,
+    /** 顶栏按钮、搜索框、底栏胶囊、透明附件与悬浮操作栏的混色基准，透明度由材质预设决定。 */
+    val barMaterialBase: Color = Color.Unspecified,
 ) {
     /** 与白色文字、图标或标记搭配的强调填色，未提供专用填色时沿用 [accent]。 */
     val controlAccent: Color get() = controlAccentOverride.takeOrElse { accent }

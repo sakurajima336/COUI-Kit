@@ -202,9 +202,9 @@ fun SearchBar(
     val baseShadow = CouiTopAppBarButtonDefaults.shadow(dark, true, density.density, contour, search = true, alphaScale = drop)
     val shadow = baseShadow.copy(causticColor = baseShadow.causticColor.copy(alpha = baseShadow.causticColor.alpha * drop))
     val surfaceModifier = if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
-        val material = CouiTopAppBarButtonDefaults.systemMaterial(dark, true).copy(
-            extension = with(density) { 4.dp.roundToPx() }, themeTint = themeTint,
-        )
+        val material = CouiTopAppBarButtonDefaults.themedMaterial(
+            dark, true, CouiTheme.colorSchemeFor(dark).barMaterialBase, themeTint,
+        ).copy(extension = with(density) { 4.dp.roundToPx() })
         Modifier.couiFloatingPair(
             backdrop, renderer, listOf(material.copy(index = 1), material),
             listOf(shadow, shadow), listOf(shape, shape), listOf(bodyLayer, cancelLayer), contour,

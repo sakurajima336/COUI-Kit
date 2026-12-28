@@ -407,6 +407,11 @@ if(uRectLinePara2 > EPS){
 lineNearSdf = pow(lineNearSdf, uRectLinePara1)*uRectLinePara2+(1.0-uRectLinePara2)*lineNearSdf;
 lineFarSdf = pow(lineFarSdf, uRectLinePara1)*uRectLinePara2+(1.0-uRectLinePara2)*lineFarSdf;
 }
+float rimWidth = u_edgeArray[9];
+if (rimWidth > 0.0) {
+    // 深色玻璃只在上沿最外圈补足高光，往内接回原有的柔和衰减。
+    lineFarSdf = mix(1.0, 0.6 * lineFarSdf, smoothstep(0.0, rimWidth, -d));
+}
 lineNearAlpha*=lineNearSdf;
 lineFarAlpha*=lineFarSdf;
 float lineAlpha = clamp(lineNearAlpha+lineFarAlpha,0.,1.);
@@ -532,7 +537,14 @@ float2 coords = float2(position.x, u_commonArray[10]-position.y);
 CommonDataRect rectData = getCommonDataRect(coords);
 float aaFactor = 1.0;
 float sdf = smoothSdfD(rectData.pos, shapeCtxFromArray(u_baseShapeCtxArray), aaFactor);
-float aa = max(EPS, mix(EPS, fwidth(sdf), aaFactor));
+float pixelWidth = fwidth(sdf);
+float aa = max(EPS, mix(EPS, pixelWidth, aaFactor));
+if (u_edgeArray[9] > 0.0) {
+    // 深色玻璃只在上沿平滑直边与圆角的接缝，到侧边时恢复原覆盖率。
+    float fromTop = rectData.halfSize.y - rectData.pos.y;
+    float top = 1.0 - smoothstep(0.0, max(1.0, rectData.coner), fromTop);
+    aa = mix(aa, 0.65 * pixelWidth, top);
+}
 float shape = smoothstep(aa, -aa, sdf);
 """ + FloatingColor
 

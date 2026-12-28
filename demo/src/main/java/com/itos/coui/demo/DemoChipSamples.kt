@@ -3,14 +3,19 @@ package com.itos.coui.demo
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.chip.Chip
 import com.itos.coui.layout.Group
 import com.itos.coui.layout.Divider
 import com.itos.coui.chip.ChipTabButton
@@ -29,11 +35,54 @@ import com.itos.coui.chip.CouiChipTabItem
 import com.itos.coui.chip.ChipTabRow
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.icon.Icon
+import com.itos.coui.icons.CouiIcons
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
 import com.itos.coui.motion.RowZoomDeferredContent
+import com.itos.coui.shape.CouiCapsuleShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
+
+@Composable
+internal fun ChipSample() {
+    var enabled by rememberSaveable { mutableStateOf(true) }
+    var rounded by rememberSaveable { mutableStateOf(false) }
+    var clicks by rememberSaveable { mutableIntStateOf(0) }
+    val shape = if (rounded) RoundedCornerShape(8.dp) else CouiCapsuleShape
+    Group {
+        DemoSwitchPreference(title = stringResource(R.string.chip_enabled), checked = enabled,
+            onCheckedChange = { enabled = it })
+        Divider()
+        DemoSwitchPreference(title = stringResource(R.string.chip_rounded_rectangle), checked = rounded,
+            onCheckedChange = { rounded = it })
+    }
+    Group(title = stringResource(R.string.chip_history), footer = stringResource(R.string.sample_press_count, clicks)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Chip(
+                onClick = { clicks++ },
+                enabled = enabled,
+                shape = shape,
+                icon = { Icon(imageVector = CouiIcons.Filled.Wifi, contentDescription = null) },
+            ) {
+                CouiText(text = stringResource(R.string.menu_row_option_one), kind = CouiTextKind.Chip)
+            }
+            listOf(R.string.settings_privacy, R.string.settings_font,
+                R.string.settings_sound, R.string.chip_long_label).forEach { id ->
+                key(id) {
+                    Chip(onClick = { clicks++ }, enabled = enabled, shape = shape) {
+                        CouiText(text = stringResource(id), kind = CouiTextKind.Chip)
+                    }
+                }
+            }
+        }
+    }
+}
 
 @Composable
 internal fun ChipTabSample(dark: Boolean) {

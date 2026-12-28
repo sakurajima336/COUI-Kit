@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.asComposeRenderEffect
+import androidx.compose.ui.graphics.drawscope.DrawTransform
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.withTransform
@@ -45,6 +48,7 @@ internal fun CouiSheetSurface(
     backdrop: CouiBackdrop?,
     colors: CouiDialogColors,
     dark: Boolean,
+    motion: CouiSheetMotion,
     themeTint: Color,
     surfaceBackdrop: CouiBackdrop,
     windowCoordinates: () -> LayoutCoordinates?,
@@ -52,6 +56,7 @@ internal fun CouiSheetSurface(
     translationY: () -> Float,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val bottomExtension = CouiSheetDefaults.bottomExtension(motion.centered)
     // 表面在组合期间保留外层窗口源，退场结束后与面板一并释放。
     val materialEffect = if (Build.VERSION.SDK_INT >= 33 && material != null) {
         rememberCouiMaterialEffect(
@@ -80,13 +85,14 @@ internal fun CouiSheetSurface(
         if (material != null && contour && Build.VERSION.SDK_INT >= 33) CouiDrawableContour(CouiContourStyle.Panel) else null
     }
     Layout(modifier = modifier.drawWithCache {
-        val fullSize = size.copy(height = size.height + CouiSheetDefaults.bottomPadding.roundToPx())
+        val fullSize = size.copy(height = size.height + bottomExtension.roundToPx())
         if (Build.VERSION.SDK_INT >= 33 && edge != null) {
             // Clock 的轮廓 Drawable 用 PixelOffset 取半径，线宽用 PixelSize。
             val edgeRadiusPx = CouiSheetDefaults.cornerRadius.toPx().toInt().toFloat()
             edge.update(fullSize, density, edgeRadiusPx, CouiSheetDefaults.edgeWeight,
                 CouiSheetDefaults.innerGlowAlpha(dark), CouiSheetDefaults.lineAlpha(dark),
-                CouiSheetDefaults.lineWidth(dark).roundToPx().toFloat(), bottomRadiusPx = 0f)
+                CouiSheetDefaults.lineWidth(dark).roundToPx().toFloat(),
+                bottomRadiusPx = if (motion.centered) edgeRadiusPx else 0f)
         }
         onDrawWithContent {
             drawContent()
@@ -99,7 +105,7 @@ internal fun CouiSheetSurface(
         // 材质区域用 PixelOffset 半径；背景采样层保留完整、未裁剪的纯表面。
         Box(Modifier.graphicsLayer().drawWithCache {
             val radius = CouiSheetDefaults.cornerRadius.toPx()
-            val path = sheetPath(size, if (blur != null) radius.toInt().toFloat() else radius)
+            val path = sheetPath(size, if (blur != null) radius.toInt().toFloat() else radius, motion.centered)
             onDrawWithContent { clipPath(path) { this@onDrawWithContent.drawContent() } }
         }.couiBackdrop(surfaceBackdrop).drawWithCache {
             val window = if (blur != null) windowCoordinates() else null
@@ -107,20 +113,24 @@ internal fun CouiSheetSurface(
             if (Build.VERSION.SDK_INT >= 33 && blur != null && materialLayer != null &&
                 window?.isAttached == true && panel?.isAttached == true &&
                 window.size.width > 0 && window.size.height > 0) {
-                // RenderEngine 以窗口与显示区的交集生成模糊图，面板区域再按位移裁出对应位置。
+                // 静态锚点只换算一次。每帧逆变换抵消面板的居中缩放与下拉位移。
                 val windowToPanel = Matrix().also { panel.transformFrom(window, it) }
+                fun DrawTransform.sampleWindow() {
+                    val panelScale = motion.scale
+                    if (panelScale != 1f) scale(1f / panelScale, 1f / panelScale)
+                    translate(top = -translationY())
+                    transform(windowToPanel)
+                }
                 val prepared = blur.prepare(this, layoutDirection, window.size.toSize(), window)
                 val recordingDensity = Density(density, fontScale)
                 if (prepared != null) {
                     val panelSize = IntSize(size.width.toInt(), size.height.toInt())
                     val panelLayoutDirection = layoutDirection
                     onDrawBehind {
-                        val offset = translationY()
                         // 先放大模糊图，再在面板像素上执行混色和抖动，避免低分辨率材质量化形成色块。
                         materialLayer.record(recordingDensity, panelLayoutDirection, panelSize) {
                             withTransform({
-                                translate(top = -offset)
-                                transform(windowToPanel)
+                                sampleWindow()
                                 scale(prepared.scaleX, prepared.scaleY, Offset.Zero)
                             }) {
                                 drawLayer(prepared.layer)
@@ -133,10 +143,7 @@ internal fun CouiSheetSurface(
                         blur.draw(this, window)
                     }
                     onDrawBehind {
-                        withTransform({
-                            translate(top = -translationY())
-                            transform(windowToPanel)
-                        }) {
+                        withTransform({ sampleWindow() }) {
                             drawLayer(materialLayer)
                         }
                     }
@@ -148,13 +155,13 @@ internal fun CouiSheetSurface(
             }
         })
         Box(Modifier.drawWithCache {
-            val fullSize = size.copy(height = size.height + CouiSheetDefaults.bottomPadding.roundToPx())
-            val path = sheetPath(fullSize, CouiSheetDefaults.cornerRadius.toPx())
+            val fullSize = size.copy(height = size.height + bottomExtension.roundToPx())
+            val path = sheetPath(fullSize, CouiSheetDefaults.cornerRadius.toPx(), motion.centered)
             onDrawWithContent { clipPath(path) { this@onDrawWithContent.drawContent() } }
         }, content = content)
     }) { measurables, constraints ->
         val contentPlaceable = measurables[1].measure(constraints)
-        val fullHeight = contentPlaceable.height + CouiSheetDefaults.bottomPadding.roundToPx()
+        val fullHeight = contentPlaceable.height + bottomExtension.roundToPx()
         val backgroundPlaceable = measurables[0].measure(Constraints.fixed(contentPlaceable.width, fullHeight))
         // 对父级与运动只报告可见高度，不能把原厂的额外测量 padding 再计进入退场距离。
         layout(contentPlaceable.width, contentPlaceable.height) {
@@ -164,5 +171,9 @@ internal fun CouiSheetSurface(
     }
 }
 
-private fun Density.sheetPath(size: Size, radiusPx: Float): Path =
-    CouiShape(radiusPx.toDp(), CouiSheetDefaults.edgeWeight).createTopRoundedPath(size, this)
+private fun CacheDrawScope.sheetPath(size: Size, radiusPx: Float, centered: Boolean): Path {
+    val shape = CouiShape(radiusPx.toDp(), CouiSheetDefaults.edgeWeight)
+    if (!centered) return shape.createTopRoundedPath(size, this)
+    val outline = shape.createOutline(size, layoutDirection, this)
+    return Path().apply { addOutline(outline) }
+}

@@ -28,19 +28,26 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
     var visible by rememberSaveable { mutableStateOf(false) }
     var session by rememberSaveable { mutableStateOf(0) }
     var materialEnabled by rememberSaveable { mutableStateOf(true) }
+    var centered by rememberSaveable { mutableStateOf(false) }
     val initialDeviceName = stringResource(R.string.dialog_device_name_initial)
     var deviceName by rememberSaveable { mutableStateOf(initialDeviceName) }
     var usbMode by rememberSaveable { mutableIntStateOf(R.string.dialog_usb_charge) }
     val windowBackdrop = rememberCouiWindowBackdrop()
     val material = demoDialogMaterial(windowBackdrop)
-    val variants = listOf("primary" to R.string.dialog_primary, "bottom" to R.string.dialog_bottom, "center" to R.string.dialog_center,
+    val variants = listOf("primary" to R.string.dialog_primary, "confirmation" to R.string.dialog_confirmation,
         "long" to R.string.dialog_long, "three" to R.string.dialog_three, "actionRows" to R.string.dialog_action_rows,
         "disabled" to R.string.dialog_disabled,
         "input" to R.string.dialog_input, "singleChoice" to R.string.dialog_single_choice,
         "loading" to R.string.dialog_loading) +
         if (onToggleTheme != null) listOf("theme" to R.string.dialog_theme_live) else emptyList()
-    if (material != null) Group {
-        DemoSwitchPreference(title = stringResource(R.string.dialog_material), checked = materialEnabled, onCheckedChange = { materialEnabled = it })
+    Group {
+        if (material != null) {
+            DemoSwitchPreference(title = stringResource(R.string.dialog_material), checked = materialEnabled,
+                onCheckedChange = { materialEnabled = it })
+            Divider()
+        }
+        DemoSwitchPreference(title = stringResource(R.string.dialog_centered), checked = centered,
+            onCheckedChange = { centered = it })
     }
     Group {
         variants.forEachIndexed { index, (key, label) ->
@@ -58,6 +65,7 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
         val regularMessage = stringResource(R.string.dialog_sample_message)
         val title = stringResource(R.string.dialog_sample_title)
         val dialogMaterial = if (materialEnabled) material else null
+        val placement = if (centered) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom
         if (variant == "loading") {
             LaunchedEffect(visible, session) {
                 if (visible) {
@@ -74,12 +82,13 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
                 backdrop = windowBackdrop,
             )
         } else if (variant == "input") androidx.compose.runtime.key(session) {
-            RenameDeviceDialogSample(dark = dark, initialName = deviceName, visible = visible,
+            RenameDeviceDialogSample(dark = dark, initialName = deviceName, visible = visible, placement = placement,
                 material = dialogMaterial, backdrop = windowBackdrop, onDismissRequest = dismiss,
                 onSave = { deviceName = it; visible = false })
         } else if (variant == "singleChoice") {
             SingleChoiceDialog(
                 visible = visible,
+                placement = placement,
                 title = stringResource(R.string.dialog_usb_title),
                 items = listOf(
                     CouiSingleChoiceItem(R.string.dialog_usb_charge, stringResource(R.string.dialog_usb_charge),
@@ -107,6 +116,7 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
         } else if (variant == "actionRows") {
             Dialog(
                 onDismissRequest = dismiss,
+                placement = placement,
                 actionRows = listOf(
                     listOf(CouiDialogAction(
                         text = stringResource(R.string.dialog_confirm),
@@ -137,7 +147,7 @@ internal fun DialogSample(dark: Boolean, onToggleTheme: (() -> Unit)? = null) {
                 variant == "three" -> CouiDialogAction(stringResource(R.string.dialog_later), dismiss)
                 else -> null
             },
-            placement = if (variant == "center") CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
+            placement = placement,
             properties = DialogProperties(usePlatformDefaultWidth = false, windowTitle = title),
             material = dialogMaterial,
             backdrop = windowBackdrop)

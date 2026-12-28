@@ -91,7 +91,7 @@ Tag 格式为 `v主版本.次版本.补丁版本`，可带 `-alphaN` 后缀。�
 
 GitHub Packages 工作流使用自身的 `GITHUB_TOKEN`，仅上传与远端读取步骤接收凭据；job 授予 contents: read、packages: write。该渠道不使用 Central、Demo 签名或 GPG Secrets。Central 工作流仅需 contents: read，发布认证使用上文的 User Token。带凭据的 Gradle 任务关闭 configuration cache，发布工作流不缓存 Gradle 状态。
 
-获得当前任务的本地构建授权后，可在根目录仅生成文件仓库，不需要任何上传凭据：
+在仓库根目录生成本地 Maven 仓库并检查产物，无需上传凭据：
 
 ```sh
 ./gradlew :coui:publishAllPublicationsToLocalRepository :coui-material3:publishAllPublicationsToLocalRepository :coui-icons:publishAllPublicationsToLocalRepository --no-configuration-cache
@@ -100,7 +100,7 @@ node .github/scripts/verify-maven-artifacts.cjs
 
 本地 Maven 目标用于检查发行结构，不会切换 Demo 或外部宿主的依赖。PR Android 检查也会生成这个目标，验证库打包和文档生成；不执行远端上传或单测。
 
-三个模块分别提供 `publishAllPublicationsToGitHubPackagesRepository` 上传任务。Gradle 按仓库名读取 GitHubPackagesUsername 和 GitHubPackagesPassword；手动本地上传须另有当前任务授权。工作流通过同名 ORG_GRADLE_PROJECT 环境属性提供它们。
+三个模块分别提供 `publishAllPublicationsToGitHubPackagesRepository` 上传任务。Gradle 按仓库名读取 GitHubPackagesUsername 和 GitHubPackagesPassword；从本地手动上传须获维护者授权。工作流通过同名 ORG_GRADLE_PROJECT 环境属性提供它们。
 
 ## 失败处理
 

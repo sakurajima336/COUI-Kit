@@ -60,6 +60,24 @@ if (visible) {
 - **可选标题与正文**：`title` 和 `message` 可传 `null` 或空字符串，对应区域会自动隐藏。
 - **主题默认解析**：省略 `dark` 与 `colors` 时自动读取局部 `CouiTheme` 或全局初始化策略，详见[外观与预设](../guide/appearance.md)。
 
+## 显示位置
+
+`Dialog` 的两个重载（`confirmAction` 和 `actionRows`）、`SingleChoiceDialog` 和 `InputDialog` 都通过 `placement` 设置窗口位置。COUI-Kit 默认在底部显示弹窗，不会根据设备类型自动切换位置。
+
+**推荐由 App 自行判断是否为大屏设备。** 大屏设备应传入 `placement = CouiDialogPlacement.Center`，让弹窗居中显示。其他设备沿用默认的 `CouiDialogPlacement.Bottom`。示例中的 `isLargeScreen` 由 App 提供。
+
+~~~kotlin
+Dialog(
+    visible = visible,
+    onDismissRequest = onDismissRequest,
+    title = title,
+    placement = if (isLargeScreen) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
+    confirmAction = CouiDialogAction(confirmLabel, onConfirm),
+)
+~~~
+
+`LoadingDialog` 固定居中，不接收 `placement`。[Demo 弹窗页](../../demo/src/main/java/com/itos/coui/demo/DemoDialogSamples.kt) 提供“居中显示”开关，方便在同一设备上对比其他弹窗的两种位置。
+
 ## 多操作、主操作配色与自定义正文
 
 通过 `neutralAction` 可添加第三个操作，通过 `CouiDialogActionStyle.Primary` 可突出主操作按钮；需要在正文中放置列表或[选择器](pickers.md)时，可使用尾随 `content` 槽位：
@@ -158,7 +176,7 @@ SingleChoiceDialog(
 - 用 `CouiSingleChoiceItem(value, text)` 定义候选项。至少提供一项，选项值须唯一且稳定，文案须非空白。用 `icon` 添加行首图标，槽位内的 [COUI `Icon`](icons.md#基本显示)（以及启用 M3 适配时的 Material 3 `Icon`）省略 `tint` 自动继承选项行内容色与禁用态，显式传 `tint` 覆盖，传 `tint = Color.Unspecified` 保留原色。用 `enabled = false` 禁用该项；传 `selectedValue = null` 时初始无选中项。
 - `actionRows` 可声明 0 至 4 行操作，每行至少一个按钮。默认省略底部操作区。需要点选即保存时，可在 `onItemSelected` 中保存并关闭。
 - `onDismissRequest` 接收返回键和外点关闭请求。底部各按钮由自己的 `onClick` 决定行为，可复用同一个关闭回调。将组件留在组合中，用 `visible` 控制退场。
-- 默认在底部显示，宽屏宿主可传 `placement = CouiDialogPlacement.Center`。API 33+ 且有窗口背景源时默认启用模糊材质。传 `material = null` 可使用纯色表面。
+- API 33+ 且有窗口背景源时默认启用模糊材质。传 `material = null` 可使用纯色表面。
 
 ## 独立输入框与按钮
 
@@ -327,9 +345,8 @@ fun HostPageWithDialogExample(
 - **背景源节点边界**：`Dialog` 必须放在 `windowSource` 修饰的页面内容节点之外，不能让弹窗自身进入背景源，也不要只在弹窗内部新建背景源来代替宿主背景。
 - 启用材质时，`colors.dimAmount` 同时控制窗口遮罩与面板采样的压暗强度。面板先压暗采样，再做模糊。底图恢复到面板尺寸后，先按 `mix` 的 alpha 逐通道混合 RGB，再执行 `blendMode`；若 `themeTint` 非透明，则在最后按库内固定强度执行保亮度染色（`Color.Transparent` 关闭，仅 `material != null` 时生效，不透明表面、白光轮廓及文字按钮不参与染色）。模糊等级为 `0` 时直接混色。窗口外遮罩由系统独立淡入淡出。传入 `visible` 时，入场在窗口完成布局后开始，背景模糊采样与卡片当前帧位置、缩放实时同步。参见[外观与预设](../guide/appearance.md#背景材质染色)。
 
-## 位置、圆角与外观
+## 圆角与外观
 
-- **显示位置（`placement`）**：默认 `CouiDialogPlacement.Bottom`（底部显示）；需要居中显示时设为 `CouiDialogPlacement.Center`。
 - **配色（`colors`）**：默认使用 `CouiDialogDefaults.themeColors(dark)`，自定义时可基于 `themeColors(dark)` 或 `CouiDialogDefaults.colors(dark)` 复制调整；`dimAmount` 必须在 `0f..1f` 范围内。
 - **圆角与轮廓（`shape`、`cornerRadius`）**：默认 `shape = CouiDialogDefaults.shape`（`CouiShape(45.dp, 3f)`），`cornerRadius = Dp.Unspecified` 表示自动从 `CouiShape` 解析圆角半径与权重。更换为其他 `CouiShape` 时保持 `cornerRadius = Dp.Unspecified`（或传入一致的半径）；若改用非 `CouiShape` 的自定义 `Shape` 且开启材质轮廓，必须显式传入有限非负的 `cornerRadius`（轮廓权重使用 `Dialog` 预设），未开启材质时仅用于裁剪。
 
@@ -341,7 +358,7 @@ fun HostPageWithDialogExample(
 | `onDismissRequest` | 必填 | 系统返回键或点击弹窗外遮罩时触发；不会自动关闭弹窗，需由宿主更新状态。 |
 | `confirmAction` | 必填 | 确认按钮配置；`text` 不能为空白，使用 `Primary` 样式且省略 `colors` 时默认采用主题强调填色。 |
 | `dismissAction` / `neutralAction` | `null` | 可选取消与第三操作；`neutralAction` 默认使用破坏性文字色。 |
-| `placement` | `CouiDialogPlacement.Bottom` | 弹窗位置：底部（`Bottom`）或居中（`Center`）。 |
+| `placement` | `CouiDialogPlacement.Bottom` | 传 `CouiDialogPlacement.Center` 可[居中显示](#显示位置)。`LoadingDialog` 固定居中，无此参数。 |
 | `material` / `backdrop` | `null` | API 33+ 背景材质配置与窗口背景源；`material` 非空时必须同时具备 API 33+ 与有效背景源。 |
 | `themeTint` | `CouiTheme.materialTintFor(dark)` | 模糊材质染色基准色，采用库内固定染色强度；传 `Color.Transparent` 关闭染色。仅 `material != null` 时生效，`material == null` 忽略。 |
 | `properties` | `usePlatformDefaultWidth = false` | `DialogProperties` 配置；`InputDialog` 额外要求保留 `decorFitsSystemWindows = true`。 |

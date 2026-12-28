@@ -37,6 +37,7 @@ import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.backdrop.LocalCouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.icon.Icon
+import com.itos.coui.layout.CouiLayoutGrid
 import com.itos.coui.menu.CouiMenuAnchor
 import com.itos.coui.menu.CouiMenuDefaults
 import com.itos.coui.menu.CouiMenuItem
@@ -57,14 +58,6 @@ data class CouiFloatingToolbarItem<T : Any>(
 private object OverflowKey
 
 private class ToolbarAction(val item: State<CouiFloatingToolbarItem<*>>, val onClick: () -> Unit)
-
-/** COUIResponsiveUtils 的工具组外边距。宽屏横置手机和较窄的竖屏折叠设备仍走中屏分支。 */
-internal fun toolbarMarginDp(width: Float, height: Float): Int = when {
-    width < 600f -> 16
-    width < 840f || height < 480f -> 24
-    height >= 900f && height > width && width < 960f -> 24
-    else -> 40
-}
 
 internal fun toolbarDirectCount(count: Int, available: Int, itemWidth: Int, gap: Int): Int {
     var remaining = available
@@ -111,7 +104,7 @@ fun <T : Any> FloatingToolbar(
         contentAlignment = Alignment.Center,
     ) {
         val marginPx = with(density) {
-            toolbarMarginDp(window.width.value, window.height.value).dp.roundToPx()
+            CouiLayoutGrid.forWindow(window).margin.roundToPx()
         }
         val direct = with(density) {
             val inset = if (items.size > 1) CouiFloatingToolbarDefaults.edgeInset.roundToPx() else 0

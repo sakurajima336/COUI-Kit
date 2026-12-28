@@ -25,7 +25,7 @@ object CouiSegmentedControlDefaults {
     internal val labelPadding = 12.dp
     internal val switchDistance = 5.dp
 
-    /** 无背景采样时的普通填色；保留原厂颜色的 alpha。 */
+    /** 原厂黑白底轨预设。组件默认沿用其透明度，显式传入此色可固定原厂配色。 */
     fun containerColor(dark: Boolean): Color = Color(if (dark) 0x1FFFFFFF else 0x0F000000)
 
     /** 普通填色与透明材质使用相同的选中指示器颜色。 */

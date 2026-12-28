@@ -1,6 +1,6 @@
 # Sheet 面板
 
-`BottomSheet` 提供独立窗口的底部面板，处理正文滚动、越界回弹、入退场动画、下拉关闭与键盘避让，并在顶部提供两侧操作按钮与居中标题槽位。组件位于 `com.itos.coui.sheet`，显隐状态、面板内容、草稿与确认保存逻辑均由宿主持有。
+`BottomSheet` 在独立窗口中贴底或居中显示，处理正文滚动、越界回弹、入退场动画、下拉关闭与键盘避让，并在顶部提供两侧操作按钮与居中标题槽位。组件位于 `com.itos.coui.sheet`，显隐状态、面板内容、草稿与确认保存逻辑均由宿主持有。
 
 - **基础面板与顶部按钮**：支持库最低系统版本（**API 31+**）；顶部按钮在 **API 34+** 使用半透明浮动模糊材质，在 API 31–33 使用普通按钮外观。
 - **半透明模糊材质与轮廓光**：要求 Android 13（**API 33**）及以上，并需要宿主提供不包含本面板的窗口背景源（`backdrop`）。
@@ -51,7 +51,22 @@ fun BasicBottomSheetExample(
 
 - **常驻组合控制显隐**：`BottomSheet` 必须保留在组合中，通过修改 `visible.value` 切换展开与退场。**不要在外层再用 `if (visible.value)` 包裹**，否则关闭时会直接销毁窗口、跳过退场动画。
 - **默认关闭与拦截确认**：系统返回键、点击遮罩与下拉默认将 `visible.value` 设为 `false`。需要拦截关闭（如弹出“是否放弃草稿”二次确认）时，传入 `onDismissRequest`；此时组件不再自动修改 `visible.value`，需由宿主在确认后手动设为 `false`。
-- **尺寸与可用高度**：传给 `BottomSheet` 的 `modifier` 作用于贴底居中的面板（宽度受 `CouiSheetDefaults.maxWidth` 即 `540.dp` 约束）。`sheetHeight` 默认按内容测量高度；指定有限正数 `Dp` 时固定面板高度（包含顶部拖动条、标题栏、正文与底部安全区）。横屏及软键盘弹出时受窗口可用高度限制。
+- **尺寸与可用高度**。面板最大宽度为 `540.dp`。`sheetHeight` 默认按内容测量，也可指定有限正数作为目标高度。高度包含拖动条、标题栏和正文，贴底时还包含底部安全留白。横屏或键盘弹出时，面板高度受可用空间限制。
+
+## 显示位置
+
+面板与[弹窗](dialog.md#显示位置)共用 `com.itos.coui.dialog.CouiDialogPlacement`，默认贴底。建议由宿主在大屏窗口传入 `Center`。以下示例按当前窗口宽度判断，分屏后会随窗口调整。
+
+~~~kotlin
+val wide = LocalWindowInfo.current.containerDpSize.width >= 600.dp
+BottomSheet(
+    visible = visible,
+    placement = if (wide) CouiDialogPlacement.Center else CouiDialogPlacement.Bottom,
+    content = bodyContent,
+)
+~~~
+
+居中面板在宽窗口取网格中间六列，高度上限为 `800.dp`，四角均为圆角。打开和关闭时使用缩放与淡入淡出。下拉仍由 `draggable` 控制，拖动时面板跟随手指移动。[Demo 面板页](../../demo/src/main/java/com/itos/coui/demo/DemoSheetSamples.kt)的“居中显示”开关同时控制两个示例。
 
 ## 滚动、回弹与手势关闭
 
@@ -127,12 +142,13 @@ fun HostPageWithSheetExample(
 
 | 参数 | 默认值 | 行为说明 |
 | --- | --- | --- |
-| `modifier` | `Modifier` | 作用于贴底居中的面板外层（最大宽度 `CouiSheetDefaults.maxWidth`）。 |
+| `modifier` | `Modifier` | 作用于面板外层。 |
+| `placement` | `CouiDialogPlacement.Bottom` | 传 `CouiDialogPlacement.Center` 可[居中显示](#显示位置)。 |
 | `visible` | 必填 | 调用方持有的 `MutableState<Boolean>`。将 `value` 设为 `true` 展开，设为 `false` 退场。 |
 | `onDismissRequest` | `null` | 接管返回键、点击遮罩、下拉和无障碍关闭。省略时，这些操作默认将 `visible.value` 设为 `false`。 |
 | `dismissDescription` | `stringResource(R.string.coui_sheet_dismiss)` | 遮罩点击与无障碍关闭操作的默认描述文案，可按业务覆盖。 |
 | `dark` | `CouiTheme.isDark` | 控制面板深浅色，并通过 `LocalCouiDarkTheme` 向面板内容提供一致模式。 |
-| `sheetHeight` | `null` | `null` 时按内容测量；指定有限正数 `Dp` 时固定面板高度（含拖动条、内容与底部安全留白）。 |
+| `sheetHeight` | `null` | 默认按内容测量，也可传入有限正数 `Dp` 指定目标高度。 |
 | `showDragHandle` | `false` | 设为 `true` 时显示顶部拖动条；手势下拉开关由 `draggable` 控制。 |
 | `draggable` | `true` | 允许下拉关闭面板。 |
 | `nestedScrollEnabled` | `false` | 设为 `true` 后，正文滚动到顶后的继续向下拖动可关闭面板（仅在 `draggable = true` 且 `fullPageOverscroll = false` 时生效）。 |
@@ -150,7 +166,7 @@ fun HostPageWithSheetExample(
 
 - **请勿重复添加系统 Insets**：面板窗口内部已处理顶部边距、底部导航栏安全区与 `IME` 键盘避让。面板内容与内嵌的 `Scaffold` **不要**再次叠加 `navigationBarsPadding()` 或 `imePadding()`。若宿主页容器使用了 `imePadding()`，建议按[宿主页的键盘避让](dialog.md#宿主页的键盘避让)仅在宿主窗口获焦时启用。
 - **面板内菜单高度自适应**：在面板内容中弹出的 [Menu](menu.md) 与子菜单会自动将面板当前可见区域作为弹出边界，并在可用高度内滚动；从面板内另行打开的独立 `Dialog` 按自身窗口定位。
-- **手势与状态收尾**：开启下拉关闭时，向下快速甩动或拖过面板中线释放会请求关闭。未过关闭阈值、系统 `CANCEL` 或节点移除会取消拖动或回到展开位置。
+- **下拉关闭**。贴底和居中面板在松手时下移不足自身高度的 20% 都会回弹，快速甩动也一样。达到 20% 后，直接拖动还需向下快速甩动或拖过关闭行程的一半，正文到顶后的嵌套拖动则看面板最后一次移动是否向下。居中面板下方的留白只计入关闭行程。系统 `CANCEL` 或节点移除会取消拖动。
 - **窗口形态边界**：组件基于公开平台 `Dialog` 窗口实现，仅提供“展开”与“隐藏”两态，暂不支持半折叠停靠、OEM 小折叠屏多窗协议或锚点跟手弹出。
 - **兼容性对照**：完整平台门槛对照见[兼容要求](../guide/compatibility.md#效果门槛)。
 

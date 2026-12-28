@@ -35,7 +35,6 @@ import com.itos.coui.motion.couiRowZoomTitle
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.rememberCouiTextStyle
-import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.LargeTopAppBar
 import com.itos.coui.topappbar.TopAppBarButton
 import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
@@ -82,12 +81,12 @@ internal fun DemoSettingsPage(
         topBar = {
             val navigation: @Composable () -> Unit = {
                     if (Build.VERSION.SDK_INT >= 34) {
-                        TopAppBarButton(onClick = onBack, style = CouiTopAppBarButtonDefaults.style(dark).copy(
+                        // 返回按钮保留完整内光晕，投影仍使用圆形按钮的几何。
+                        TopAppBarButton(onClick = onBack, style = CouiTopAppBarButtonDefaults.style(dark, search = true).copy(
                             contentColor = colors.title,
                             textStyle = rememberCouiTextStyle(CouiTextKind.TopBar), cursorColor = colors.accent,
-                            material = { CouiTopAppBarButtonDefaults.systemMaterial(dark, it) },
                             shadow = { CouiTopAppBarButtonDefaults.shadow(dark, it, density, contour, alphaScale = 1f) },
-                        ), themeTint = CouiTheme.materialTintFor(dark)) {
+                        )) {
                             Icon(modifier = Modifier.size(24.dp), imageVector = CouiIcons.Filled.Back,
                                 contentDescription = backDescription)
                         }

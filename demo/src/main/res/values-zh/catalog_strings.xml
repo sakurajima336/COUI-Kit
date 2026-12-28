@@ -8,7 +8,7 @@
     <string name="intro_menu">通过列表项打开菜单，查看勾选、子菜单与滚动行为。</string>
     <string name="intro_appbar">体验图标、文字操作、禁用与显隐动画；首页还提供滚动折叠顶栏。</string>
     <string name="intro_search">分别体验常驻搜索和顶栏按钮展开式搜索。</string>
-    <string name="intro_navigation">切换选中项，控制左右附件的出现与退场。</string>
+    <string name="intro_navigation">左右滑动预览页，或拖动底栏后松手切页。</string>
     <string name="intro_fab">选择配色预设，观察浮动按钮的反馈。</string>
     <string name="intro_settings">组合分组标题、辅助文案、行内图标、尾部内容与点击状态。</string>
     <string name="intro_timepicker">将整数滚轮组合为 12/24 小时时间选择。</string>
@@ -19,6 +19,7 @@
     <string name="intro_effect_material">这是一个材质效果！移动背景，看看表面如何透出色彩。</string>
     <string name="intro_effect_shadow">这是一个阴影！调一调高度，看看表面怎样浮起来。</string>
     <string name="intro_effect_fusion">侧滑示例记录，连续点击两次删除按钮确认删除；继续拉长并松手也可删除。</string>
+    <string name="intro_effect_floating_panel">在图案上罩一层浮动面板，实时切换纯色、模糊与玻璃三种表面。</string>
     <string name="loading_switch">加载开关</string>
     <string name="loading_switch_description">加载中</string>
     <string name="loading_switch_summary">示例将在短暂等待后完成</string>
@@ -43,6 +44,12 @@
     <string name="stepper_increase">增加</string>
     <string name="progress_pause">暂停</string>
     <string name="progress_resume">继续</string>
+    <string name="chip_title">Chip</string>
+    <string name="intro_single_chip">点击搜索历史标签，查看按压反馈。</string>
+    <string name="chip_enabled">启用 Chip</string>
+    <string name="chip_rounded_rectangle">使用圆角矩形</string>
+    <string name="chip_history">搜索历史</string>
+    <string name="chip_long_label">息屏时允许在锁屏界面显示通知内容</string>
     <string name="intro_chip">滑动分类栏并选择分类，支持独立图标按钮。</string>
     <string name="menu_actions">菜单项</string>
     <string name="settings_title">设置二级页</string>
@@ -201,6 +208,9 @@
     <string name="search_toolbar">顶栏展开式搜索</string>
     <string name="nav_left_visible">显示左侧设置按钮</string>
     <string name="nav_right_visible">显示右侧新建按钮</string>
+    <string name="nav_drag_haptics">拖动切换标签时振动</string>
+    <string name="nav_selection_indicator">显示选中胶囊</string>
+    <string name="nav_show_labels">显示标题</string>
     <string name="nav_left_description">设置图标</string>
     <string name="nav_right_description">添加图标</string>
     <string name="checkbox_standalone">独立复选框</string>

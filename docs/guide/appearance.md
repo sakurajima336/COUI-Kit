@@ -22,7 +22,7 @@ fun NativeSwitchExample(
 ~~~
 
 - 原生主题采用中性表面、文字与 `Theme.COUI` 蓝色强调色，不读取壁纸动态色。
-- 底层 Effect（阴影、模糊、轮廓光等）不依赖主题作用域。
+- 底层 Effect（阴影、模糊、轮廓光等）不依赖主题作用域；便捷入口 `couiGlassPanel` 例外，默认读取当前 `CouiTheme` 与轮廓光开关。
 
 ## 接入 Material 3
 
@@ -71,6 +71,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
   | `surface` | 组件与弹窗表面色 | 必填 |
   | `container` | 通用容器底色 | 必填；菜单等顶层容器另使用 `menuSurface`（默认 `container`） |
   | `card` | 列表分组卡片底色 | 自定义色板省略时沿用 `container`；`CouiPresets.Dark` 使用半透明白色 `0x1AFFFFFF` 叠加页面背景 |
+  | `barMaterialBase` | 顶栏按钮、搜索框、底栏胶囊、透明附件与悬浮操作栏的混色基准，透明度由材质预设决定 | 默认沿用原厂材质。M3 深色模式在 `surfaceBright` 原色上叠加 4% 白色，保留动态配色的色相 |
 
 - **页面分组配色工厂**：
   - `CouiPageDefaults.themeColors(dark)`：分别读取当前主题的 `background` 与 `card` 等角色，适合随 `CouiTheme` 或 Material 3 主题联动；宿主应将页面底色传给自己的页面容器。
@@ -87,6 +88,8 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 | `Button` / 弹窗主操作、默认 `Fab` 与底栏有色附件、开关、滑条、单选与复选填色 | `primary` 经 HCT 增强并按浅/深模式固定色调（`controlAccent`，适配白色前景） |
 | 表面、文字、次要文字、分隔线 | `surface`、`onSurface`、`onSurfaceVariant`、`outlineVariant` |
 | 页面背景 / 分组卡片 | `background` / `surfaceBright` |
+| `Chip` 文字、图标与底色 | `onSurface`，底色按明暗模式和启用状态调整透明度 |
+| `SegmentedControl` 普通填色底轨 | `onSurface`，浅色模式约 6% 不透明度，深色模式约 12%。选中指示器沿用原厂配色 |
 | 菜单模糊补底 / 无 `Backdrop` 的容器 | `surface` / `surfaceBright` |
 | 普通内容 / 菜单项 / 菜单头部标签 | `bodyLarge` / `labelLarge` / `bodySmall` |
 
@@ -94,7 +97,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 字体与内容色解析补充规则：
 
-- **局部字体族定制**：`ChipTab` 取 `labelLarge` 的字体族；`Dialog` 与 `Button` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮，`CouiTextKind.Button` 同源）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。两者的字号、字重与排版仍由组件自身控制；未启用 M3 适配时使用系统字体策略。
+- **局部字体族定制**可通过 M3 适配生效。`Chip` 和 `ChipTab` 取 `labelLarge` 的字体族。`Dialog` 和 `Button` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮，`CouiTextKind.Button` 同源）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。各组件保留自身的字号、字重与排版。未启用 M3 适配时使用系统字体策略。
 - **COUI 文本组件（`com.itos.coui.text.Text`）**：提供固定 COUI 排版角色（`kind` 必填），文字颜色依次取「显式 `color` → 已提供的 `LocalCouiContentColor` → 当前 `CouiTheme.colorScheme.onSurface`」，在独立布局中省略颜色即可跟随主题（详见 [Item](../components/item.md#配色与文字)）。菜单项则读取 `CouiTheme.typography.menuItem` 的字号、字重与字体族。
 - **`LocalCouiContentColor` 与 `CouiTheme.contentColor`**：`LocalCouiContentColor` 缺省值为 `Color.Unspecified`（表示未提供内容色）；`Text` 和 [COUI `Icon`](../components/icons.md#基本显示) 均通过 `CouiTheme.contentColor` 解析默认内容色（读取 `LocalCouiContentColor.current`，未指定时回退 `CouiTheme.colorScheme.onSurface`）。宿主需要条件着色或在自定义插槽读取默认内容色时应使用 `CouiTheme.contentColor`，勿将可能为 `Color.Unspecified` 的 `LocalCouiContentColor.current` 直接传给 `Icon.tint`。显式颜色（包含 `Color.Transparent`）始终优先，图标可传 `tint = Color.Unspecified` 保留原色。
 
@@ -120,6 +123,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 | `Button`（API 34+ `backdrop != null` 自身模糊模式） | 透明（不染色） | `Secondary` / `Transparent` 使用宿主 `surface` 基准色染色，`Primary` 不染色 | 显式传入 `themeTint`；无 `backdrop` 填色模式与 `Primary` 强调色不受影响 |
 | `ChipTab` / `ChipTabButton` / `ChipTabRow`（API 34+） | 透明（不染色） | 使用宿主 `surface` 基准色染色 | 显式传入 `themeTint`；仅作用于中性玻璃底层，不干扰 `selectedColor` |
 | `Fab` | 取原生强调色，不叠加页面 `themeTint` | 取 `controlAccent`，不叠加页面 `themeTint` | 默认内容色为不透明白色；自装透明材质可通过 `CouiFloatingMaterial.themeTint` 传入染色基准色 |
+| `couiGlassPanel`（API 34+） | 透明（不染色） | 使用宿主 `surface` 基准色染色 | 通过 `CouiGlassPanelDefaults.material(themeTint = ...)` 覆盖基准色，或传 `Color.Transparent` 关闭；显式 `material` 保留自身 `themeTint` |
 
 - 局部 `CouiTheme(materialTint = ...)` 同样可提供整树自定义染色（`Color.Transparent` 表示关闭）；单组件显式传入的 `themeTint` 优先级更高。
 - 关闭染色后，背景采样仍会自然包含后方页面颜色；显式传入其他 `material` 参数（`mix`、`blend` 等）仍然优先，但其 `themeTint` 也使用同一基准色与固定强度规则。
@@ -127,7 +131,7 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 
 ## 内容插槽与最小交互尺寸
 
-- **内容插槽着色与 M3 Local 桥接**：`Button`、`TopAppBar`（`navigationIcon` / `actions`）、`TopAppBarButton`、搜索表面、`ChipTab`、`Fab`、`SingleChoiceDialog`（`icon`）与 `BottomSheet`（`CouiSheetButton.icon`）的内容插槽原生即提供 COUI 内容色，放置 [COUI `Icon`](../components/icons.md#基本显示) 省略 `tint` 可直接继承（含禁用态）；启用 `CouiMaterial3Style` 后，上述插槽还会同步提供 M3 内容 Local，直接放置 M3 `Text`、`Icon` 也可继承颜色与文字样式。
+- `Button`、`TopAppBar`（`navigationIcon` / `actions`）、`TopAppBarButton`、搜索表面、`Chip`、`ChipTab`、`Fab`、`SingleChoiceDialog`（`icon`）与 `BottomSheet`（`CouiSheetButton.icon`）的**内容插槽**原生提供 COUI 内容色。[COUI `Icon`](../components/icons.md#基本显示) 省略 `tint` 可直接继承该颜色（含禁用态）。启用 `CouiMaterial3Style` 后，M3 的 `Text` 和 `Icon` 也可继承插槽的颜色与文字样式。
   - 组件局部 `TextStyle` 按 M3 `ProvideTextStyle` 顺序与宿主 ambient 样式合并；`CouiTheme` 的完整基线则会替换外层样式。
   - 子 `Text` 的显式颜色/样式、子 `Icon` 的 `tint` 以及内层 Local 始终优先。
   - 未启用 `coui-material3` 却在纯原生插槽中使用 M3 `Text`/`Icon` 时，需由宿主自行桥接 M3 内容 Local。

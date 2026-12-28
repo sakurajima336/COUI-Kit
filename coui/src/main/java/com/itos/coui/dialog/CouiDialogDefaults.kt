@@ -13,7 +13,7 @@ import com.itos.coui.shape.CouiShape
 import com.itos.coui.effect.CouiMaterialBlendMode
 import com.itos.coui.theme.CouiTheme
 
-/** 普通警告窗口的位置；大屏策略由宿主决定，不探测厂商私有设备特征。 */
+/** 弹窗与面板的显示位置。大屏策略由宿主决定。 */
 enum class CouiDialogPlacement { Bottom, Center }
 
 @Immutable

@@ -46,6 +46,7 @@ internal val DemoComponentGroups = listOf(
     listOf(DemoCatalogEntry("appbar", R.string.catalog_appbar) { DemoIcons.Title },
         DemoCatalogEntry("search", R.string.catalog_search) { CouiIcons.Outlined.Search },
         DemoCatalogEntry("navigation", R.string.catalog_navigation) { CouiIcons.Filled.Lab },
+        DemoCatalogEntry("single_chip", R.string.chip_title) { CouiIcons.Filled.Grid },
         DemoCatalogEntry("chip", R.string.chip_tab_title) { CouiIcons.Filled.Grid },
         DemoCatalogEntry("fab", R.string.catalog_fab) { CouiIcons.Filled.Add },
         DemoCatalogEntry("floatingtoolbar", R.string.catalog_floating_toolbar) { CouiIcons.Filled.AI },
@@ -58,7 +59,8 @@ internal val DemoEffectGroups = listOf(
     listOf(DemoCatalogEntry("effect_shadow", R.string.shadow_title) { CouiIcons.Filled.Rings },
         DemoCatalogEntry("effect_fusion", R.string.fusion_title) { CouiIcons.Filled.Add },
         DemoCatalogEntry("effect_backdrop", R.string.backdrop_title) { CouiIcons.Filled.Radar },
-        DemoCatalogEntry("effect_material", R.string.material_title) { DemoIcons.Switch }),
+        DemoCatalogEntry("effect_material", R.string.material_title) { DemoIcons.Switch },
+        DemoCatalogEntry("effect_floating_panel", R.string.floating_panel_title) { CouiIcons.Filled.Radar }),
 )
 
 @Composable
@@ -107,6 +109,7 @@ private fun catalogSearchMatches(entry: DemoCatalogEntry, needle: String): Boole
 
 internal fun catalogDescription(page: String): Int = when (page) {
     "sheets" -> R.string.intro_sheets
+    "single_chip" -> R.string.intro_single_chip
     "chip" -> R.string.intro_chip
     "switch" -> R.string.intro_switch
     "sliders" -> R.string.intro_sliders
@@ -133,5 +136,6 @@ internal fun catalogDescription(page: String): Int = when (page) {
     "effect_material" -> R.string.intro_effect_material
     "effect_shadow" -> R.string.intro_effect_shadow
     "effect_fusion" -> R.string.intro_effect_fusion
+    "effect_floating_panel" -> R.string.intro_effect_floating_panel
     else -> R.string.intro_settings
 }

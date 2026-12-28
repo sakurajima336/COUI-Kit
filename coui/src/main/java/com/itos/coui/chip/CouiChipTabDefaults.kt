@@ -2,18 +2,12 @@ package com.itos.coui.chip
 
 import android.animation.ArgbEvaluator
 import android.graphics.BlendMode
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.text.PlatformTextStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
 import com.itos.coui.effect.CouiFloatingMaterial
 import com.itos.coui.effect.CouiFloatingShadow
+import com.itos.coui.text.ChipLabelTextStyle
 import com.itos.coui.topappbar.CouiTopAppBarButtonDefaults
-import com.itos.coui.theme.CouiTheme
 
 /** COUIChipTab 的 TYPE_DEFAULT 材质及库内按钮阴影；模糊半径使用像素，其余尺寸按 dp 换算。 */
 object CouiChipTabDefaults {
@@ -22,15 +16,7 @@ object CouiChipTabDefaults {
         Color(if (enabled) { if (dark) 0xE6FFFFFF else 0xE6000000 }
             else { if (dark) 0x4DFFFFFF else 0x42000000 })
 
-    val textStyle = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
-        platformStyle = PlatformTextStyle(includeFontPadding = false),
-    )
-
-    @Composable
-    internal fun themeTextStyle(): TextStyle = textStyle.copy(fontFamily = CouiTheme.typography.chipLabelFontFamily ?: textStyle.fontFamily)
+    val textStyle = ChipLabelTextStyle
 
     fun material(dark: Boolean, checkedFraction: Float): CouiFloatingMaterial {
         require(checkedFraction.isFinite()) { "选中进度必须为有限值" }

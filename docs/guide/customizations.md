@@ -40,7 +40,7 @@ Demo 二级页统一使用 `LargeTopAppBar`（参考的原厂设置二级页使�
 
 ### 轮廓光组合
 
-- 菜单采用通知风格的背景感知描边与菜单内光晕组合，并单独调校描边强度；浅色轮廓中过亮颜色按比例收回以保留色彩关系，避免直接截断为白色导致生硬边缘。
+- 菜单采用纯白高光描边与内光晕。描边从圆角向两侧渐隐，底边略加强，内光晕从面板边界向内衰减。
 - **作用范围**：菜单专用组合光效，不等同于原厂菜单单一预设。入口见 [CouiMenuEdge](../../coui/src/main/java/com/itos/coui/menu/CouiMenuEdge.kt) 与 [CouiEdge](../../coui/src/main/java/com/itos/coui/effect/CouiEdge.kt)。
 
 ### 文字排版
@@ -53,11 +53,14 @@ Demo 二级页统一使用 `LargeTopAppBar`（参考的原厂设置二级页使�
 | 组件 | 定制行为 | 作用范围与依据 |
 | --- | --- | --- |
 | [BottomSheet](../components/bottom-sheet.md) | 顶部两侧按钮对面板底图做局部模糊，并叠加半透明底色。 | Android 14（API 34）及以上生效。原厂 Panel 的窗口内 Drawable 分支关闭按钮自身的模糊。 |
+| [BottomSheet 下拉关闭](../components/bottom-sheet.md#装配注意事项) | 最小下拉距离为面板自身高度的 20%。松手时未达到该距离，即使快速下甩也会回弹。 | 贴底和居中面板均适用。原厂时钟的添加闹钟页在正文顶部的窗口坐标不超过 850px 时拦截关闭。短面板展开时可能已越过这条线，因此本库按面板实际下移的距离判断，兼顾半屏和分屏场景。 |
 | 模糊材质组件（`Dialog` 系列、`BottomSheet`、`Menu`、`NavigationBar`、`SearchBar`、`TopAppBar` 按钮与搜索、`MessageInputBar`、透明 `SegmentedControl`、`ChipTab` 系列） | 按库内统一固定强度与共享保亮度算法叠加染色基准色，保留材质明暗层次。 | 仅在启用模糊材质且 `themeTint` 非透明时生效（原生默认透明，M3 适配默认取宿主 `surface`）；不影响不透明表面与渐变遮罩。见[外观与预设](appearance.md#背景材质染色)。 |
+| [Chip](../components/chip.md) | 沿用设置搜索历史的按压蒙层，最小高度调整为 32 dp，文字采用 ChipTab 的中等字重，支持按钮式拖动和回弹。 | 单个标签达到拖动阈值后接管手势。`ChipTabRow` 仍由分类栏处理横向滚动。 |
 | `ChipTab` | 投影复用库内顶栏胶囊按钮预设并随选中进度变化，减轻浅色背景上的底部亮带。 | 仅代表投影预设选择，不表示分类间距、滚动或边缘渐隐属于主动视觉定制。见 [CouiChipTabDefaults](../../coui/src/main/java/com/itos/coui/chip/CouiChipTabDefaults.kt) 与[装配依据](../../.agents/notes/implemented/feature/2026-10-24-chip-tab.md)。 |
-| [分段选择器](../components/segmented-control.md) | 亮色透明模式下，胶囊外轮廓沿用本库菜单的颜色处理（过亮描边按比例压低，内晕按透明度与模糊底色混合，减轻边缘泛白）。 | 混色属于本库定制，轮廓形状沿用原厂分段选择器的胶囊预设。见[分段选择器依据](../../.agents/notes/implemented/feature/2026-11-07-coui-segmented-control.md)。 |
+| [分段选择器](../components/segmented-control.md) | 亮色透明模式下，胶囊外轮廓采用背景感知混色（过亮描边按比例压低，内晕按透明度与模糊底色混合，减轻边缘泛白）。 | 混色属于本库定制，轮廓形状沿用原厂分段选择器的胶囊预设。见[分段选择器依据](../../.agents/notes/implemented/feature/2026-11-07-coui-segmented-control.md)。 |
 | `Slider` | 默认轨道采用 G2 平滑胶囊轮廓，背景、进度与光效共用同一 `Shape`；拇指保持圆形。 | 宿主可覆盖 `Shape`；平滑轨道不称为原厂默认。见 [Slider](../../coui/src/main/java/com/itos/coui/slider/Slider.kt) 与[滑条依据](../../.agents/notes/implemented/feature/2026-10-21-coui-slider.md)。 |
 | `Switch` | 轨道和滑块采用平滑胶囊轮廓，滑块拉伸时保持平滑几何。 | 参考实现的滑块使用普通 `drawRoundRect`。见[开关依据](../../.agents/notes/implemented/feature/2026-10-27-coui-switch.md)。 |
 | `Switch` | 触摸取消（`CANCEL`）时不提交候选值，恢复宿主提供的 `checked`。 | 参考实现的 `CompoundButton` 在 `CANCEL` 后可能吸附并改变值；本库采用受控状态约定。见[开关依据](../../.agents/notes/implemented/feature/2026-10-27-coui-switch.md)。 |
 | `CalendarPicker` | 新选中日期的数字与选中圆同步放大，文字不额外淡入淡出。 | Calendar 17.3.70 的参考绘制仅改变圆半径和透明度，数字字号固定。见[月历依据](../../.agents/notes/implemented/feature/2026-11-01-coui-pickers.md)。 |
 | `NavigationBar` | 透明附件使用减弱后的投影强度。 | 仅针对底栏透明附件，不扩展到独立 `Fab`。见 [CouiNavigationBarDefaults](../../coui/src/main/java/com/itos/coui/navigation/CouiNavigationBarDefaults.kt) 与[投影依据](../../.agents/notes/implemented/bug-fix/2026-10-18-coui-native-shadow.md)。 |
+| [底栏](../components/navigation-bar.md#拖动触感与选中胶囊) | 可在选中项背后显示半透明胶囊，跟随正文翻页。 | 默认关闭。胶囊只表示位置，导航提交由宿主处理。 |
