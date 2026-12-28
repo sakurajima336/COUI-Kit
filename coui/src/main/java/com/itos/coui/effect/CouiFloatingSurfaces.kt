@@ -9,11 +9,13 @@ import android.graphics.Shader
 import android.util.DisplayMetrics
 import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
@@ -55,6 +57,9 @@ import com.itos.coui.shape.CouiShape
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.min
+
+// 将整页作为一个窗口变换时，材质仍在页内按原尺寸采样。弹窗等独立根节点沿用自己的视口。
+internal val LocalCouiMaterialViewport = staticCompositionLocalOf<State<LayoutCoordinates?>?> { null }
 
 data class CouiFloatingMaterial(
     val firstColor: Color,
@@ -247,9 +252,16 @@ private fun Modifier.floatingSurfaces(
     val recordingDensity = LocalDensity.current
     val density = recordingDensity.density
     val view = LocalView.current
+    val pageViewport = LocalCouiMaterialViewport.current
     val lightZCache = remember(configuration, density, view) { FloatArray(1) { Float.NaN } }
-    val shadowLayers = List(renderer.surfaceCount) { rememberGraphicsLayer() }
-    val causticLayers = List(renderer.surfaceCount) { rememberGraphicsLayer() }
+    // 与 CouiShadowRenderer.draw 的零高度分支一致；光晕和材质仍各自独立判断。
+    val shadowLayers = List(renderer.surfaceCount) { index ->
+        if (shadows[index].elevation > 0f) rememberGraphicsLayer() else null
+    }
+    val hasShadow = shadowLayers.any { it != null }
+    val causticLayers = if (contourGlowEnabled &&
+        (!foregroundComposition || shadows.any { it.causticColor.alpha > 0f })
+    ) List(renderer.surfaceCount) { rememberGraphicsLayer() } else emptyList()
     val materialLayers = List(renderer.surfaceCount) { rememberGraphicsLayer() }
     // 退出组合后父层仍可能引用最后一帧，内层节点随外层录制一起释放。
     val patchCache = remember(causticLayers, materialLayers) { FloatingPatchCache(causticLayers + materialLayers) }
@@ -271,15 +283,21 @@ private fun Modifier.floatingSurfaces(
             RenderEffect.createColorFilterEffect(BlendModeColorFilter(material.secondColor.toArgb(), material.secondBlendMode), color1)
         }
     }
+    // 整页平移或缩放时，采样与投影仍需刷新，但页内裁剪范围没变就不重建材质滤镜。
     var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null, neverEqualPolicy()) }
-    return onGloballyPositioned { coordinates = it }.drawWithCache {
-        val target = coordinates
+    var viewportBounds by remember { mutableStateOf<Rect?>(null) }
+    return onGloballyPositioned { target ->
+        val root = target.findRootCoordinates()
+        val viewportRoot = pageViewport?.value?.takeIf { it.isAttached && it.findRootCoordinates() === root }
+        viewportBounds = target.localBoundingBoxOf(viewportRoot ?: root, clipBounds = false)
+        coordinates = target
+    }.drawWithCache {
+        val viewport = viewportBounds
         val nodes = surfaces()
         require(nodes.size == renderer.surfaceCount)
-        if (target?.isAttached == true && size.width > 0f && size.height > 0f &&
+        if (viewport != null && size.width > 0f && size.height > 0f &&
             nodes.all { it.bounds.width > 0f && it.bounds.height > 0f }
         ) {
-            val viewport = target.localBoundingBoxOf(target.findRootCoordinates(), false)
             val commands = ArrayList<GraphicsLayer>(commandBounds.size)
             val patches = mutableListOf<FloatingPatch>()
             fun appendCommand(layer: GraphicsLayer, bounds: Rect? = null) {
@@ -331,7 +349,7 @@ private fun Modifier.floatingSurfaces(
             val beforeClips = if (beforeContent != null) outlines.map { outline ->
                 if (outline is Outline.Generic) outline.path else Path().apply { addOutline(outline) }
             } else emptyList()
-            val defaultLightZ = if (lightZCache[0].isNaN()) {
+            val defaultLightZ = if (!hasShadow) 0f else if (lightZCache[0].isNaN()) {
                 val metrics = DisplayMetrics()
                 @Suppress("DEPRECATION")
                 checkNotNull(view.display).getRealMetrics(metrics)
@@ -339,7 +357,6 @@ private fun Modifier.floatingSurfaces(
                 (500f * density * (2f + min(metrics.widthPixels, metrics.heightPixels) /
                     (450f * metrics.density)) / 3f).also { lightZCache[0] = it }
             } else lightZCache[0]
-            val windowOrigin = target.localToWindow(Offset.Zero)
             nodes.forEachIndexed { index, node ->
                 if (!node.visible) return@forEachIndexed
                 contentLayers[index].apply {
@@ -349,7 +366,7 @@ private fun Modifier.floatingSurfaces(
                     scaleY = node.scaleY
                     alpha = node.alpha
                 }
-                shadowLayers[index].apply {
+                shadowLayers[index]?.apply {
                     translationX = node.bounds.center.x - node.bounds.width * node.scaleX * 0.5f
                     translationY = node.bounds.center.y - node.bounds.height * node.scaleY * 0.5f
                     scaleX = 1f
@@ -366,10 +383,10 @@ private fun Modifier.floatingSurfaces(
                 val visible = indices.filter { nodes[it].visible }
                 val group = if (drawOrder == null) visible else visible.sortedBy { drawOrder.indexOf(it) }
                 group.forEach { index ->
-                    appendCommand(shadowLayers[index])
+                    shadowLayers[index]?.let { appendCommand(it) }
                     // 前景模式下, 原 Shader 在此阈值内严格输出透明, 无需录制背景或创建光晕图层。
                     // 完整 destination 模式仍需回填, 不能套用这一短路。
-                    if (contourGlowEnabled && (!foregroundComposition ||
+                    if (causticLayers.isNotEmpty() && (!foregroundComposition ||
                             shadows[index].causticColor.alpha * nodes[index].alpha > 0.001f)) {
                         val node = nodes[index]
                         val shadow = shadows[index]
@@ -456,8 +473,10 @@ private fun Modifier.floatingSurfaces(
             onDrawWithContent {
                 // 子项只录制透明前景; 真实输出遵守 shadow/caustic -> material/content 的 Z 分组顺序。
                 drawContent()
+                val target = coordinates?.takeIf { it.isAttached } ?: return@onDrawWithContent
+                val windowOrigin = if (hasShadow) target.localToWindow(Offset.Zero) else Offset.Zero
                 shadowLayers.forEachIndexed { index, layer ->
-                    if (!nodes[index].visible) return@forEachIndexed
+                    if (layer == null || !nodes[index].visible) return@forEachIndexed
                     val bounds = nodes[index].bounds
                     val node = nodes[index]
                     val recordSize = IntSize(ceil(bounds.width * node.scaleX).toInt().coerceAtLeast(1),

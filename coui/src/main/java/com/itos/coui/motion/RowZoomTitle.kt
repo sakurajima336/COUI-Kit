@@ -105,8 +105,12 @@ internal fun DrawScope.drawRowZoomTitles(page: RowZoomPage, window: Rect,
     row: LayoutCoordinates?, handoff: Float) {
     val start = page.rowTitle
     val end = page.pageTitle
-    val from = if (start.placed || page.replayTitle) start.bounds(row) else null
     val to = if (end.placed || page.replayTitle) end.bounds() else null
+    if (page.fullscreen) {
+        if (to != null) paintTitle(end, to.left, to.center.y, to.width, to.height, 1f)
+        return
+    }
+    val from = if (start.placed || page.replayTitle) start.bounds(row) else null
     val scale = if (size.width > 0f) window.width / size.width else 1f
     if (from == null || to == null) {
         // 只标一端或首帧尚未录完时，让这一端跟随原本所属的图层。

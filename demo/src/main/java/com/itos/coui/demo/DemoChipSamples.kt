@@ -33,6 +33,7 @@ import com.itos.coui.menu.Menu
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
+import com.itos.coui.motion.RowZoomDeferredContent
 
 @Composable
 internal fun ChipTabSample(dark: Boolean) {
@@ -57,9 +58,6 @@ private fun ChipTabMaterialSample(dark: Boolean) {
     ).map { stringResource(it) }
     val compactKeys = listOf(labels.lastIndex, 0, 1)
     val categoryKeys = if (compact) compactKeys else labels.indices.toList()
-    val buttonRendering = remember { runCatching { CouiFloatingRenderer.standalone() } }
-    val backdrop = rememberCouiBackdrop()
-    val anchor = rememberCouiMenuAnchor()
     val backgroundColor = if (solidBackground) {
         if (dark) Color.Black else Color.White
     } else if (dark) MaterialTheme.colorScheme.surfaceBright else MaterialTheme.colorScheme.background
@@ -75,35 +73,39 @@ private fun ChipTabMaterialSample(dark: Boolean) {
         Divider()
         DemoSwitchPreference(title = stringResource(R.string.chip_solid_background), checked = solidBackground, onCheckedChange = { solidBackground = it })
     }
-    val buttonRenderer = buttonRendering.getOrElse { failure ->
-        Text(stringResource(R.string.renderer_error, failure.message ?: failure.javaClass.simpleName),
-            color = MaterialTheme.colorScheme.error)
-        return
-    }
-    // 卡片只在完整示意区域裁剪；不能用 48dp 行高把分类项的投影上下截断。
-    Group { Box(Modifier.fillMaxWidth().height(120.dp)) {
-        Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(backgroundColor))
-        ChipTabRow(
-            modifier = Modifier.fillMaxWidth().align(Alignment.Center),
-            items = categoryKeys.map { key -> CouiChipTabItem(key, labels[key]) },
-            selectedKey = selected, onSelectedKeyChange = { selected = it as Int }, backdrop = backdrop, dark = dark,
-            enabled = enabled, itemSpacing = 8.dp,
-            leadingActionVisible = showIconButton,
-            leadingAction = {
-                Box {
-                    ChipTabButton(modifier = Modifier.couiMenuAnchor(anchor),
-                        onClick = { anchor.open { categoriesOpen = true } },
-                        contentDescription = stringResource(R.string.chip_categories), backdrop = backdrop,
-                        dark = dark, enabled = enabled && showIconButton, renderer = buttonRenderer) {
-                        Icon(imageVector = DemoIcons.Tune, contentDescription = null)
+    // 先录制设置项和预览底色，下一帧再组合整条分类栏，保留完整投影空间。
+    Group {
+        RowZoomDeferredContent(Modifier.fillMaxWidth().height(120.dp).background(backgroundColor)) {
+            val buttonRendering = remember { runCatching { CouiFloatingRenderer.standalone() } }
+            val backdrop = rememberCouiBackdrop()
+            val anchor = rememberCouiMenuAnchor()
+            val buttonRenderer = buttonRendering.getOrElse { failure ->
+                Text(stringResource(R.string.renderer_error, failure.message ?: failure.javaClass.simpleName),
+                    color = MaterialTheme.colorScheme.error)
+                return@RowZoomDeferredContent
+            }
+            Box(Modifier.matchParentSize().couiBackdrop(backdrop).background(backgroundColor))
+            ChipTabRow(
+                modifier = Modifier.fillMaxWidth().align(Alignment.Center),
+                items = categoryKeys.map { key -> CouiChipTabItem(key, labels[key]) },
+                selectedKey = selected, onSelectedKeyChange = { selected = it as Int }, backdrop = backdrop, dark = dark,
+                enabled = enabled, itemSpacing = 8.dp,
+                leadingActionVisible = showIconButton,
+                leadingAction = {
+                    Box {
+                        ChipTabButton(modifier = Modifier.couiMenuAnchor(anchor),
+                            onClick = { anchor.open { categoriesOpen = true } },
+                            contentDescription = stringResource(R.string.chip_categories), backdrop = backdrop,
+                            dark = dark, enabled = enabled && showIconButton, renderer = buttonRenderer) {
+                            Icon(imageVector = DemoIcons.Tune, contentDescription = null)
+                        }
+                        Menu(expanded = categoriesOpen, onDismissRequest = { categoriesOpen = false },
+                            anchor = anchor, style = demoMenuStyle(dark), headerText = stringResource(R.string.chip_categories),
+                            items = categoryKeys.map { key -> CouiMenuItem(key, labels[key], selected = selected == key) },
+                            onItemClick = { item -> selected = item.value; categoriesOpen = false })
                     }
-                    Menu(expanded = categoriesOpen, onDismissRequest = { categoriesOpen = false },
-                        anchor = anchor, style = demoMenuStyle(dark), headerText = stringResource(R.string.chip_categories),
-                        items = categoryKeys.map { key -> CouiMenuItem(key, labels[key], selected = selected == key) },
-                        onItemClick = { item -> selected = item.value; categoriesOpen = false })
-                }
-            },
-        )
+                },
+            )
+        }
     }
-}
 }

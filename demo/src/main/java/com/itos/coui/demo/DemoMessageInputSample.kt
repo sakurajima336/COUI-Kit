@@ -8,6 +8,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -46,7 +47,9 @@ import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
 import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.messageinput.CouiMessageInputAction
+import com.itos.coui.messageinput.CouiMessageInputBarDefaults
 import com.itos.coui.messageinput.MessageInputBar
+import com.itos.coui.motion.RowZoomDeferredContent
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 
@@ -124,28 +127,34 @@ internal fun MessageInputSample(dark: Boolean, preferences: DemoPreferences, bac
         backDescription = stringResource(R.string.settings_back), onBack = back,
         dark = dark, colors = colors, scrollState = scrollState, bottomBar = {
             if (Build.VERSION.SDK_INT >= 34 && renderer != null) {
-                val placeholderId = if (idle) {
-                    R.string.message_input_placeholder
-                } else {
-                    R.string.message_input_editing_placeholder
+                // 先装配顶栏和开关，再创建底栏输入节点与图标。导航栏占位仍由输入栏自己消费。
+                val padding = CouiMessageInputBarDefaults.surfacePadding
+                val barHeight = CouiMessageInputBarDefaults.minHeight +
+                    padding.calculateTopPadding() + padding.calculateBottomPadding()
+                RowZoomDeferredContent(Modifier.heightIn(min = barHeight)) {
+                    val placeholderId = if (idle) {
+                        R.string.message_input_placeholder
+                    } else {
+                        R.string.message_input_editing_placeholder
+                    }
+                    MessageInputBar(Modifier.onGloballyPositioned { inputBounds = it.boundsInRoot() },
+                        state = state, onSubmit = submit,
+                        interactionSource = inputInteractions,
+                        placeholder = stringResource(placeholderId),
+                        enabled = enabled, renderer = renderer,
+                        leadingAction = if (preferences.messageInputCamera && !hasText) CouiMessageInputAction(
+                            rememberVectorPainter(CouiIcons.Outlined.Camera),
+                            stringResource(R.string.message_input_camera_description),
+                            onClick = { event = R.string.message_input_camera_event }) else null,
+                        trailingAction = if (preferences.messageInputMore) CouiMessageInputAction(
+                            rememberVectorPainter(CouiIcons.Outlined.AddCircle),
+                            stringResource(R.string.message_input_more_description),
+                            onClick = { event = R.string.message_input_more_event }) else null,
+                        primaryAction = if (preferences.messageInputSend && hasText) CouiMessageInputAction(
+                            rememberVectorPainter(CouiIcons.Filled.Send),
+                            stringResource(R.string.message_input_send_description), onClick = submit,
+                            enabled = state.text.isNotBlank()) else null)
                 }
-                MessageInputBar(Modifier.onGloballyPositioned { inputBounds = it.boundsInRoot() },
-                    state = state, onSubmit = submit,
-                    interactionSource = inputInteractions,
-                    placeholder = stringResource(placeholderId),
-                    enabled = enabled, renderer = renderer,
-                    leadingAction = if (preferences.messageInputCamera && !hasText) CouiMessageInputAction(
-                        rememberVectorPainter(CouiIcons.Outlined.Camera),
-                        stringResource(R.string.message_input_camera_description),
-                        onClick = { event = R.string.message_input_camera_event }) else null,
-                    trailingAction = if (preferences.messageInputMore) CouiMessageInputAction(
-                        rememberVectorPainter(CouiIcons.Outlined.AddCircle),
-                        stringResource(R.string.message_input_more_description),
-                        onClick = { event = R.string.message_input_more_event }) else null,
-                    primaryAction = if (preferences.messageInputSend && hasText) CouiMessageInputAction(
-                        rememberVectorPainter(CouiIcons.Filled.Send),
-                        stringResource(R.string.message_input_send_description), onClick = submit,
-                        enabled = state.text.isNotBlank()) else null)
             }
         }) {
         Group {

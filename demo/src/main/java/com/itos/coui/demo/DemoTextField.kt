@@ -74,6 +74,7 @@ import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.rememberCouiMenuAnchor
 import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.motion.RowZoomDeferredContent
 import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.textfield.CouiTextFieldColors
 import com.itos.coui.textfield.CouiTextFieldDefaults
@@ -205,19 +206,33 @@ private fun TextFieldModeSegmentedBar(
 @Composable
 private fun FilledTextFieldTab(dark: Boolean) {
     val colors = CouiTextFieldDefaults.colors(dark)
-    val errorColor = if (dark) ErrorRedDark else ErrorRed
-    val focus = LocalFocusManager.current
-
-    var location by rememberSaveable { mutableStateOf("") }
-    var twoLineText by rememberSaveable { mutableStateOf("") }
-    var autoGrowText by rememberSaveable { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var passwordVisible by remember { mutableStateOf(false) }
-    val note = rememberTextFieldState()
-
+    val row = CouiTextFieldDefaults.minHeight
     Column(Modifier.fillMaxWidth()) {
         TitledFormCards(dark = dark, colors = colors)
-        ContactNameCard(dark = dark, colors = colors)
+        // 从上向下补齐卡片，后续批次只追加到已显示内容下方。按最少行数预留滚动范围，
+        // 不锁定卡片高度，姓名折叠、电话加行和大字号仍由输入框实际测量。
+        RowZoomDeferredContent(Modifier.heightIn(min = row), frameOffset = 2) {
+            ContactNameCard(dark = dark, colors = colors)
+        }
+        RowZoomDeferredContent(Modifier.heightIn(min = row * 3), frameOffset = 3) {
+            ContactDetailCards(dark = dark, colors = colors)
+        }
+        RowZoomDeferredContent(Modifier.heightIn(min = row * 3), frameOffset = 4) {
+            NoteAndPasswordCards(dark = dark, colors = colors)
+        }
+        RowZoomDeferredContent(Modifier.heightIn(min = row * 5), frameOffset = 5) {
+            KeyboardAndAccessCards(dark = dark, colors = colors)
+        }
+    }
+}
+
+@Composable
+private fun ContactDetailCards(dark: Boolean, colors: CouiTextFieldColors) {
+    val errorColor = if (dark) ErrorRedDark else ErrorRed
+    var location by rememberSaveable { mutableStateOf("") }
+    var twoLineText by rememberSaveable { mutableStateOf("") }
+
+    Column(Modifier.fillMaxWidth()) {
         ContactPhoneCard(dark = dark, colors = colors, deleteColor = errorColor)
 
         Group {
@@ -251,7 +266,18 @@ private fun FilledTextFieldTab(dark: Boolean) {
                 placeholder = stringResource(R.string.text_field_two_line_hint),
             )
         }
+    }
+}
 
+@Composable
+private fun NoteAndPasswordCards(dark: Boolean, colors: CouiTextFieldColors) {
+    val focus = LocalFocusManager.current
+    var autoGrowText by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var passwordVisible by remember { mutableStateOf(false) }
+    val note = rememberTextFieldState()
+
+    Column(Modifier.fillMaxWidth()) {
         Group(title = stringResource(R.string.text_field_auto_grow)) {
             TextField(
                 modifier = Modifier.padding(vertical = InputCardVerticalPadding),
@@ -309,7 +335,12 @@ private fun FilledTextFieldTab(dark: Boolean) {
                 },
             )
         }
+    }
+}
 
+@Composable
+private fun KeyboardAndAccessCards(dark: Boolean, colors: CouiTextFieldColors) {
+    Column(Modifier.fillMaxWidth()) {
         KeyboardOptionsCard(dark = dark, colors = colors)
 
         Group {
@@ -376,58 +407,64 @@ private fun TitledFormCards(dark: Boolean, colors: CouiTextFieldColors) {
                 title = stringResource(R.string.text_field_titled_template_id),
                 placeholder = dashPlaceholder,
             )
-            Divider()
-            TextField(
-                value = author,
-                onValueChange = { author = it },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-                dark = dark,
-                colors = colors,
-                title = stringResource(R.string.text_field_titled_author),
-                placeholder = dashPlaceholder,
-            )
-            Divider()
-            TextField(
-                value = description,
-                onValueChange = { description = it },
-                minLines = 1,
-                maxLines = 3,
-                dark = dark,
-                colors = colors,
-                title = stringResource(R.string.text_field_titled_description),
-                placeholder = dashPlaceholder,
-            )
+            RowZoomDeferredContent(Modifier.heightIn(min = CouiTextFieldDefaults.minHeight * 2)) {
+                Column {
+                    Divider()
+                    TextField(
+                        value = author,
+                        onValueChange = { author = it },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        dark = dark,
+                        colors = colors,
+                        title = stringResource(R.string.text_field_titled_author),
+                        placeholder = dashPlaceholder,
+                    )
+                    Divider()
+                    TextField(
+                        value = description,
+                        onValueChange = { description = it },
+                        minLines = 1,
+                        maxLines = 3,
+                        dark = dark,
+                        colors = colors,
+                        title = stringResource(R.string.text_field_titled_description),
+                        placeholder = dashPlaceholder,
+                    )
+                }
+            }
         }
     }
 
-    Group {
-        Column(Modifier.padding(vertical = InputCardVerticalPadding)) {
-            TextField(
-                value = uid,
-                onValueChange = { uid = it },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Next,
-                ),
-                dark = dark,
-                colors = colors,
-                title = stringResource(R.string.text_field_titled_uid),
-                placeholder = dashPlaceholder,
-            )
-            Divider()
-            TextField(
-                value = gid,
-                onValueChange = { gid = it },
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Number,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                dark = dark,
-                colors = colors,
-                title = stringResource(R.string.text_field_titled_gid),
-                placeholder = dashPlaceholder,
-            )
+    RowZoomDeferredContent(Modifier.heightIn(min = CouiTextFieldDefaults.minHeight * 2), frameOffset = 1) {
+        Group {
+            Column(Modifier.padding(vertical = InputCardVerticalPadding)) {
+                TextField(
+                    value = uid,
+                    onValueChange = { uid = it },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next,
+                    ),
+                    dark = dark,
+                    colors = colors,
+                    title = stringResource(R.string.text_field_titled_uid),
+                    placeholder = dashPlaceholder,
+                )
+                Divider()
+                TextField(
+                    value = gid,
+                    onValueChange = { gid = it },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Done,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
+                    dark = dark,
+                    colors = colors,
+                    title = stringResource(R.string.text_field_titled_gid),
+                    placeholder = dashPlaceholder,
+                )
+            }
         }
     }
 }
@@ -754,22 +791,22 @@ private fun KeyboardOptionsCard(dark: Boolean, colors: CouiTextFieldColors) {
     val capitalizationAnchor = rememberCouiMenuAnchor(CouiPageDefaults.horizontalMargin)
 
     // 切换 KeyboardOptions 后等待重组完成再重获焦点，确保系统输入法刷新 EditorInfo。
-    LaunchedEffect(keyboardTypeFocusTick) {
-        if (keyboardTypeFocusTick > 0) {
+    if (keyboardTypeFocusTick > 0) {
+        LaunchedEffect(keyboardTypeFocusTick) {
             focus.clearFocus()
             withFrameNanos { }
             keyboardTypeRequester.requestFocus()
         }
     }
-    LaunchedEffect(imeActionFocusTick) {
-        if (imeActionFocusTick > 0) {
+    if (imeActionFocusTick > 0) {
+        LaunchedEffect(imeActionFocusTick) {
             focus.clearFocus()
             withFrameNanos { }
             imeActionRequester.requestFocus()
         }
     }
-    LaunchedEffect(capitalizationFocusTick) {
-        if (capitalizationFocusTick > 0) {
+    if (capitalizationFocusTick > 0) {
+        LaunchedEffect(capitalizationFocusTick) {
             focus.clearFocus()
             withFrameNanos { }
             capitalizationRequester.requestFocus()

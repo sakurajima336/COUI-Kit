@@ -36,10 +36,10 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.LayoutDirection
@@ -141,9 +141,11 @@ fun Switch(
         }
     }
     val thumbOutline = remember { ThumbOutlineCache() }
-    val resources = LocalContext.current.resources
-    val configuration = LocalConfiguration.current
-    val loadingGlyph = remember(resources, configuration) { CouiSwitchLoadingGlyph(resources) }
+    val loadingGlyph = if (loading) {
+        val resources = LocalResources.current
+        val configuration = LocalConfiguration.current
+        remember(resources, configuration) { CouiSwitchLoadingGlyph(resources) }
+    } else null
     val dragInput = if (onDragCheckedChange != null) Modifier
         .pointerInput(interactive, state) {
             if (!interactive) return@pointerInput
@@ -245,7 +247,7 @@ fun Switch(
                 canvas.nativeCanvas.drawPath(path, thumbPaint)
                 canvas.nativeCanvas.restore()
             }
-            if (loading) drawIntoCanvas { canvas ->
+            if (loadingGlyph != null) drawIntoCanvas { canvas ->
                 loadingGlyph.draw(canvas.nativeCanvas, x, y, x + thumbPx * stretch, y + thumbPx,
                     loadingMotion.scale, loadingMotion.alpha, loadingMotion.rotation)
             }

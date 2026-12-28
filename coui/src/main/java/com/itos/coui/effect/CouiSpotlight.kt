@@ -23,9 +23,9 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntSize
 import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
@@ -138,9 +138,12 @@ private fun runtimeSpotlight(
     }
     val drawing = remember { SpotlightDrawing() }
     var inputCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    val touchModifier = Modifier
-        .onGloballyPositioned { inputCoordinates = it }
-        .onSizeChanged { if (inputTarget == null) light.setSize(it) }
+    val geometry = if (inputTarget == null) {
+        Modifier.onSizeChanged { light.setSize(it) }
+    } else {
+        Modifier.onGloballyPositioned { inputCoordinates = it }
+    }
+    val touchModifier = geometry
         .pointerInput(light, interactive, inputTarget == null, cancelOnConsumedMove) {
             if (!interactive) return@pointerInput
             try {
@@ -259,27 +262,32 @@ private class SpotlightState(
     private var disposed = false
     private var extinguishing = false
     private var bounds = IntSize.Zero
-    private val progressValue = FloatValueHolder()
-    private val positionXValue = FloatValueHolder()
-    private val positionYValue = FloatValueHolder()
+    // 未触摸的控件只保存静态状态；首次触摸后，所有手指和反向动作共用原来的三条通道。
+    private val channels = lazy(LazyThreadSafetyMode.NONE) { Channels() }
 
-    // COUI 的这条路径与 AndroidX 旧版弹簧一致: 持续重定向, 而不是每个 MOVE 重启动画。
-    private val positionXAnimation = SpringAnimation(positionXValue).apply {
-        spring = createSpring(0.35f, 0.15f)
-        setMinimumVisibleChange(0.0001f)
-        addUpdateListener { _, value, _ -> position = position.copy(x = value) }
-    }
-    private val positionYAnimation = SpringAnimation(positionYValue).apply {
-        spring = createSpring(0.35f, 0.15f)
-        setMinimumVisibleChange(0.0001f)
-        addUpdateListener { _, value, _ -> position = position.copy(y = value) }
-    }
-    private val progressSpring = createSpring(0.15f, 0f)
-    private val progressAnimation = SpringAnimation(progressValue).apply {
-        spring = progressSpring
-        // 保留厂商 0..10000 的原始进度及其终止阈值, 只在绘制时归一化。
-        setMinimumVisibleChange(1f)
-        addUpdateListener { _, value, _ -> updateProgress(value) }
+    private inner class Channels {
+        val progressValue = FloatValueHolder()
+        val positionXValue = FloatValueHolder()
+        val positionYValue = FloatValueHolder()
+
+        // COUI 的这条路径与 AndroidX 旧版弹簧一致: 持续重定向, 而不是每个 MOVE 重启动画。
+        val positionXAnimation = SpringAnimation(positionXValue).apply {
+            spring = createSpring(0.35f, 0.15f)
+            setMinimumVisibleChange(0.0001f)
+            addUpdateListener { _, value, _ -> position = position.copy(x = value) }
+        }
+        val positionYAnimation = SpringAnimation(positionYValue).apply {
+            spring = createSpring(0.35f, 0.15f)
+            setMinimumVisibleChange(0.0001f)
+            addUpdateListener { _, value, _ -> position = position.copy(y = value) }
+        }
+        val progressSpring = createSpring(0.15f, 0f)
+        val progressAnimation = SpringAnimation(progressValue).apply {
+            spring = progressSpring
+            // 保留厂商 0..10000 的原始进度及其终止阈值, 只在绘制时归一化。
+            setMinimumVisibleChange(1f)
+            addUpdateListener { _, value, _ -> updateProgress(value) }
+        }
     }
 
     var progress by mutableFloatStateOf(0f)
@@ -295,13 +303,14 @@ private class SpotlightState(
 
     fun move(target: Offset) {
         if (disposed) return
-        if (progressValue.value == 0f) {
-            positionXValue.value = target.x
-            positionYValue.value = target.y
+        val motion = channels.value
+        if (motion.progressValue.value == 0f) {
+            motion.positionXValue.value = target.x
+            motion.positionYValue.value = target.y
             position = target
         } else {
-            positionXAnimation.animateToFinalPosition(target.x)
-            positionYAnimation.animateToFinalPosition(target.y)
+            motion.positionXAnimation.animateToFinalPosition(target.x)
+            motion.positionYAnimation.animateToFinalPosition(target.y)
         }
     }
 
@@ -310,24 +319,28 @@ private class SpotlightState(
         extinguishing = false
         reportNextDraw = true
         onDiagnostic(SpotlightDiagnostic.Pressed)
-        progressSpring.stiffness = responseToStiffness(0.15f)
-        progressAnimation.animateToFinalPosition(10000f)
+        channels.value.progressSpring.stiffness = responseToStiffness(0.15f)
+        channels.value.progressAnimation.animateToFinalPosition(10000f)
     }
 
     fun release() {
         if (disposed || extinguishing) return
-        extinguishing = true
         onDiagnostic(SpotlightDiagnostic.Released(progress))
-        progressSpring.stiffness = responseToStiffness(0.4f)
-        progressAnimation.animateToFinalPosition(0f)
+        // 手势取消或未命中目标时也会收到释放，尚未点亮就无需创建回落动画。
+        if (!channels.isInitialized()) return
+        extinguishing = true
+        channels.value.progressSpring.stiffness = responseToStiffness(0.4f)
+        channels.value.progressAnimation.animateToFinalPosition(0f)
     }
 
     fun dispose() {
         // 防止 pointerInput 的 finally 在移除节点后重新启动 Choreographer 回调。
         disposed = true
-        progressAnimation.cancel()
-        positionXAnimation.cancel()
-        positionYAnimation.cancel()
+        if (channels.isInitialized()) with(channels.value) {
+            progressAnimation.cancel()
+            positionXAnimation.cancel()
+            positionYAnimation.cancel()
+        }
     }
 
     fun reportDraw(hardware: Boolean, size: IntSize, progress: Float) {
@@ -341,12 +354,12 @@ private class SpotlightState(
         if (value == 0f) {
             radius = 0f
             extinguishing = false
-            positionXAnimation.skipToEnd()
-            positionYAnimation.skipToEnd()
+            channels.value.positionXAnimation.skipToEnd()
+            channels.value.positionYAnimation.skipToEnd()
         } else {
             radius = startRadius + (endRadius - startRadius) * progress +
                 if (extinguishing && value > 0f) 2f * endRadius * (1f - progress) else 0f
-            if (spotLightOutOfBounds()) progressAnimation.skipToEnd()
+            if (spotLightOutOfBounds()) channels.value.progressAnimation.skipToEnd()
         }
     }
 

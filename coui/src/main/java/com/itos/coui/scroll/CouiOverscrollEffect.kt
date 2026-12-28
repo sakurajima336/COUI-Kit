@@ -356,7 +356,7 @@ fun Modifier.couiHorizontalScroll(
     interactionSource: MutableInteractionSource? = null,
 ): Modifier {
     val viewport = if (overscrollEffect != null) Modifier.overscroll(overscrollEffect) else Modifier
-    return viewport.couiHorizontalScrollInput(state, enabled, overscrollEffect, interactionSource)
+    return then(viewport).couiHorizontalScrollInput(state, enabled, overscrollEffect, interactionSource)
 }
 
 @Composable

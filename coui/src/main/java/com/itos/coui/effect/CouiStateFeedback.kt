@@ -275,9 +275,12 @@ fun Modifier.couiButtonFeedback(dark: Boolean = CouiTheme.isDark, interactionSou
         }
     } else Modifier
     return hoverable(interactionSource, enabled).then(observer).drawBehind {
-        drawRect(maskColor(hover.value, if (dark) 0x26FFFFFF else 0x14000000))
-        drawRect(maskColor(focus.value, if (dark) 0x331A8CFF else 0x1F0080FF))
-        drawRect(listPressColor?.value ?: maskColor(checkNotNull(press).value, pressTint))
+        val hoverColor = maskColor(hover.value, if (dark) 0x26FFFFFF else 0x14000000)
+        val focusColor = maskColor(focus.value, if (dark) 0x331A8CFF else 0x1F0080FF)
+        val pressColor = listPressColor?.value ?: maskColor(checkNotNull(press).value, pressTint)
+        if (hoverColor.alpha > 0f) drawRect(hoverColor)
+        if (focusColor.alpha > 0f) drawRect(focusColor)
+        if (pressColor.alpha > 0f) drawRect(pressColor)
     }
 }
 
@@ -316,7 +319,7 @@ internal fun Modifier.couiSwitchFocusOutline(
         // getDimensionPixelOffset(default_focus_stroke_radius) 先取整；外半笔宽为 3dp。
         val stroke = Stroke(3.dp.toPx().toInt() * 2f)
         onDrawBehind {
-            if (enabled) clipPath(path, ClipOp.Difference) {
+            if (enabled && focus.value > 0f) clipPath(path, ClipOp.Difference) {
                 drawPath(path, maskColor(focus.value, color.toArgb()), style = stroke)
             }
         }
@@ -359,4 +362,4 @@ private class CouiListPressMask {
 private val MaskEvaluator = ArgbEvaluator()
 
 private fun maskColor(progress: Float, target: Int): Color =
-    Color(MaskEvaluator.evaluate(progress.coerceIn(0f, 1f), 0, target) as Int)
+    if (progress <= 0f) Color.Transparent else Color(MaskEvaluator.evaluate(progress.coerceAtMost(1f), 0, target) as Int)

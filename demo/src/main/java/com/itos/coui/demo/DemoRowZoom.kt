@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.motion.LocalCouiRowZoomHostState
 import com.itos.coui.motion.LocalCouiRowZoomPageActive
 import com.itos.coui.motion.RowZoomHost
@@ -48,6 +49,9 @@ internal fun DemoRowZoomHost(dark: Boolean, preferences: DemoPreferences, home: 
         catalog()
         return
     }
+    // 整行展开共用 Activity，保持窗口的 IME 调整模式，避免详情进出都触发窗口重排。
+    // 每一页仍在自己的布局内消费键盘占位。
+    rememberCouiImeInsets()
     var active by rememberSaveable { mutableStateOf<String?>(null) }
     RowZoomHost(
         activeKey = active,

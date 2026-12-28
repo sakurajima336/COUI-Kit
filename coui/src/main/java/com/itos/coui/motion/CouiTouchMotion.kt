@@ -21,11 +21,17 @@ import kotlin.math.sign
  * 在主线程创建和调用；scope 使用主线程上下文，取消后停止弹簧且实例不再接收输入。
  * 位移和触点使用像素，缩放为只读倍率；Compose 中优先使用 rememberCouiTouchMotion。
  */
-class CouiTouchMotion(
-    scope: CoroutineScope,
+class CouiTouchMotion private constructor(
     private val density: Float,
-    private val deformationEnabled: Boolean = true,
+    private val deformationEnabled: Boolean,
+    owner: CoroutineScope?,
 ) {
+    constructor(scope: CoroutineScope, density: Float, deformationEnabled: Boolean = true) :
+        this(density, deformationEnabled, scope)
+
+    // 组合内由 DisposableEffect 负责释放，不再为每个控件额外挂起一个协程。
+    internal constructor(density: Float) : this(density, true, null)
+
     private var disposed = false
     private val scaleXSpring = CouiSpring(1f, 0.0005f)
     private val scaleYSpring = CouiSpring(1f, 0.0005f)
@@ -46,7 +52,7 @@ class CouiTouchMotion(
     val translationY: State<Float> = translationYSpring.state
     var coordinates: LayoutCoordinates? = null
 
-    private val lifetime = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+    private val lifetime = owner?.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
         } finally {
@@ -155,7 +161,7 @@ class CouiTouchMotion(
         disposed = true
         cancel()
         coordinates = null
-        lifetime.cancel()
+        lifetime?.cancel()
     }
 
     private fun releaseAxis(

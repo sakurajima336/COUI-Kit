@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -17,11 +16,10 @@ import com.itos.coui.input.isCouiTouchCancelled
 
 @Composable
 fun rememberCouiTouchMotion(expanded: Boolean): CouiTouchMotion {
-    val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
-    val motion = remember(scope, density) { CouiTouchMotion(scope, density) }
-    LaunchedEffect(expanded, motion) {
-        if (!expanded) motion.release(Offset.Zero)
+    val motion = remember(density) { CouiTouchMotion(density) }
+    if (!expanded) LaunchedEffect(motion) {
+        motion.release(Offset.Zero)
     }
     DisposableEffect(motion) {
         onDispose { motion.dispose() }
@@ -32,9 +30,8 @@ fun rememberCouiTouchMotion(expanded: Boolean): CouiTouchMotion {
 /** 普通按压随节点释放；保留构造函数供显式 CoroutineScope 生命周期使用。 */
 @Composable
 fun rememberCouiPressMotion(): CouiPressMotion {
-    val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
-    val press = remember(scope, density) { CouiPressMotion(scope, density) }
+    val press = remember(density) { CouiPressMotion(density) }
     DisposableEffect(press) { onDispose { press.dispose() } }
     return press
 }

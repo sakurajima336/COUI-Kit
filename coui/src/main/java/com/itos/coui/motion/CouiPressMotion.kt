@@ -15,12 +15,17 @@ import kotlin.math.min
  * 在主线程创建和调用；scope 使用主线程上下文，取消后停止弹簧且实例不再接收输入。
  * size 使用像素；Compose 中优先使用 rememberCouiPressMotion。
  */
-class CouiPressMotion(scope: CoroutineScope, private val density: Float) {
+class CouiPressMotion private constructor(private val density: Float, owner: CoroutineScope?) {
+    constructor(scope: CoroutineScope, density: Float) : this(density, scope)
+
+    // 组合内仅由 DisposableEffect 负责释放，显式传入 scope 的调用仍随其取消。
+    internal constructor(density: Float) : this(density, null)
+
     private val spring = CouiSpring(1f, 0.001f)
     private var disposed = false
     private var candy = false
     val scale: State<Float> = spring.state
-    private val lifetime = scope.launch(start = CoroutineStart.UNDISPATCHED) {
+    private val lifetime = owner?.launch(start = CoroutineStart.UNDISPATCHED) {
         try {
             awaitCancellation()
         } finally {
@@ -52,7 +57,7 @@ class CouiPressMotion(scope: CoroutineScope, private val density: Float) {
     internal fun dispose() {
         disposed = true
         spring.cancel()
-        lifetime.cancel()
+        lifetime?.cancel()
     }
 
     private companion object {

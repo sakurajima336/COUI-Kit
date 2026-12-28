@@ -14,18 +14,17 @@ internal class CouiSpring(
     private val minimumChange: Float = 1f,
     private val onUpdate: () -> Unit = {},
 ) {
-    private val holder = FloatValueHolder(initial)
     private val position = mutableFloatStateOf(initial)
     private var onFrame: ((Float) -> Unit)? = null
     private var onEnd: (() -> Unit)? = null
-    private var needsReset = false
     private var minValue = -Float.MAX_VALUE
     private var maxValue = Float.MAX_VALUE
-    private var animation = newAnimation()
+    // 只展示的按钮也会读取多条通道。首次真正运动时才分配积分器和监听器。
+    private var animation: SpringAnimation? = null
 
     val state: State<Float> get() = position
     val value: Float get() = position.floatValue
-    val isRunning: Boolean get() = animation.isRunning
+    val isRunning: Boolean get() = animation?.isRunning == true
     var velocity: Float = 0f
         private set
 
@@ -47,7 +46,7 @@ internal class CouiSpring(
     ) {
         this.onFrame = onFrame
         this.onEnd = onEnd
-        needsReset = true
+        val animation = this.animation ?: newAnimation(value).also { this.animation = it }
         animation.spring.dampingRatio = 1f - bounce
         animation.spring.stiffness = ((2.0 * PI / response) * (2.0 * PI / response)).toFloat()
         animation.setMinimumVisibleChange(minimumChange)
@@ -63,28 +62,24 @@ internal class CouiSpring(
 
     fun snapTo(next: Float) {
         cancelComplete()
-        holder.value = next
         position.floatValue = next
     }
 
     fun cancel() {
         onFrame = null
         onEnd = null
-        animation.cancel()
+        animation?.cancel()
     }
 
     fun cancelComplete() {
         cancel()
         // DynamicAnimation 1.1.0 的 cancel 会清除待定目标，完整重置仍需清除速度和结束请求。
-        if (needsReset) {
-            animation = newAnimation()
-            needsReset = false
-        }
+        animation = null
         velocity = 0f
     }
 
-    private fun newAnimation(): SpringAnimation = SpringAnimation(holder).apply {
-        spring = SpringForce(holder.value)
+    private fun newAnimation(initial: Float): SpringAnimation = SpringAnimation(FloatValueHolder(initial)).apply {
+        spring = SpringForce(initial)
         setMinimumVisibleChange(minimumChange)
         addUpdateListener { _, next, speed ->
             position.floatValue = next

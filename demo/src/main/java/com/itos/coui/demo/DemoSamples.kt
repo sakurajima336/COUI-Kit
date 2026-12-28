@@ -10,6 +10,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
@@ -29,8 +30,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Group
+import com.itos.coui.motion.RowZoomDeferredContent
 import kotlin.math.roundToInt
 
 @Composable
@@ -55,24 +58,28 @@ internal fun ComponentDetail(page: String, dark: Boolean, onToggleTheme: () -> U
             Divider()
             DemoSelectPreference(title = stringResource(R.string.checkbox_disabled_unchecked), selected = false, onSelect = {}, enabled = false)
         }
-        Group(title = stringResource(R.string.checkbox_standalone)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(stringResource(R.string.checkbox_standalone))
-                Box(Modifier.size(48.dp).toggleable(value = standalone,
-                    interactionSource = remember { MutableInteractionSource() }, indication = null,
-                    role = Role.Checkbox, onValueChange = { standalone = it }),
-                    contentAlignment = Alignment.Center) {
-                    Checkbox(modifier = Modifier.size(24.dp), checked = standalone)
+        RowZoomDeferredContent(Modifier.heightIn(min = CouiPageDefaults.rowMinHeight)) {
+            Group(title = stringResource(R.string.checkbox_standalone)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(R.string.checkbox_standalone))
+                    Box(Modifier.size(48.dp).toggleable(value = standalone,
+                        interactionSource = remember { MutableInteractionSource() }, indication = null,
+                        role = Role.Checkbox, onValueChange = { standalone = it }),
+                        contentAlignment = Alignment.Center) {
+                        Checkbox(modifier = Modifier.size(24.dp), checked = standalone)
+                    }
                 }
             }
         }
-        Group {
-            DemoCheckboxPreference(title = stringResource(R.string.checkbox_toggle), checked = checked, onCheckedChange = { checked = it })
-            Divider()
-            DemoCheckboxPreference(title = stringResource(R.string.checkbox_disabled), checked = true, onCheckedChange = {}, enabled = false)
-            Divider()
-            DemoCheckboxPreference(title = stringResource(R.string.checkbox_disabled_unchecked), checked = false, onCheckedChange = {}, enabled = false)
+        RowZoomDeferredContent(Modifier.heightIn(min = CouiPageDefaults.rowMinHeight * 3), frameOffset = 1) {
+            Group {
+                DemoCheckboxPreference(title = stringResource(R.string.checkbox_toggle), checked = checked, onCheckedChange = { checked = it })
+                Divider()
+                DemoCheckboxPreference(title = stringResource(R.string.checkbox_disabled), checked = true, onCheckedChange = {}, enabled = false)
+                Divider()
+                DemoCheckboxPreference(title = stringResource(R.string.checkbox_disabled_unchecked), checked = false, onCheckedChange = {}, enabled = false)
+            }
         }
     }
 }

@@ -122,13 +122,17 @@ class CouiBackdrop internal constructor(
         val source = coordinates ?: return
         if (!recorded || !source.isAttached || !target.isAttached) return
         // 同窗口沿用 RenderNode 依赖更新; 仅跨窗口订阅 PreDraw, 避免持续驱动页面重绘。
-        if (source.findRootCoordinates() !== target.findRootCoordinates()) redrawSignal.value
+        val sameRoot = source.findRootCoordinates() === target.findRootCoordinates()
+        if (!sameRoot) redrawSignal.value
         val width = source.size.width.toFloat()
         val height = source.size.height.toFloat()
         if (width <= 0f || height <= 0f) return
-        val origin = target.screenToLocal(source.localToScreen(Offset.Zero))
-        val right = target.screenToLocal(source.localToScreen(Offset(width, 0f)))
-        val bottom = target.screenToLocal(source.localToScreen(Offset(0f, height)))
+        // 同一布局树只需换算到公共祖先，避免为每个采样点重复穿越窗口的缩放、平移。
+        fun mapPoint(point: Offset) = if (sameRoot) target.localPositionOf(source, point)
+            else target.screenToLocal(source.localToScreen(point))
+        val origin = mapPoint(Offset.Zero)
+        val right = mapPoint(Offset(width, 0f))
+        val bottom = mapPoint(Offset(0f, height))
         if (!origin.isFinite || !right.isFinite || !bottom.isFinite) return
         val xAxis = (right - origin) / width
         val yAxis = (bottom - origin) / height

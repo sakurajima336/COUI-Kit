@@ -110,7 +110,8 @@ fun Scaffold(
             }
         }.map { it.measure(looseConstraints) }
         layout(constraints.maxWidth, constraints.maxHeight) {
-            bodyPlaceables.forEach { it.placeRelative(0, 0) }
+            // 栏位材质随窗口移动而重绘时，沿用正文的绘制指令。正文仍独立更新采样源。
+            bodyPlaceables.forEach { it.placeRelativeWithLayer(0, 0) }
             top.forEach { it.placeRelative(0, 0) }
             bottom.forEach { it.placeRelative(0, constraints.maxHeight - bottomHeight) }
             floating.forEach { it.placeRelative(0, 0) }

@@ -261,17 +261,21 @@ internal fun TextFieldFocusEffects(
     hasFocus: Boolean,
     focusRequester: FocusRequester,
 ) {
-    val focusManager = LocalFocusManager.current
-    val keyboard = LocalSoftwareKeyboardController.current
-    val windowInfo = LocalWindowInfo.current
-    LaunchedEffect(enabled) {
-        if (!enabled && hasFocus) {
+    if (!enabled) {
+        // 只在进入禁用状态时判断一次，避免后续槽位的焦点变化触发全局清焦。
+        val releaseFocus = remember { hasFocus }
+        if (!releaseFocus) return
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
+        LaunchedEffect(Unit) {
             keyboard?.hide()
             focusManager.clearFocus()
         }
-    }
-    LaunchedEffect(enabled, readOnly, autoFocus, windowInfo) {
-        if (enabled && !readOnly && autoFocus) {
+    } else if (!readOnly && autoFocus) {
+        val keyboard = LocalSoftwareKeyboardController.current
+        val windowInfo = LocalWindowInfo.current
+        // 手动失焦不重新发起请求。退出自动聚焦分支时，取消尚未等到窗口焦点的任务。
+        LaunchedEffect(windowInfo) {
             snapshotFlow { windowInfo.isWindowFocused }.first { it }
             if (focusRequester.requestFocus()) keyboard?.show()
         }

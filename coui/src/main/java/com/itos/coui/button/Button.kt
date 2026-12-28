@@ -1,6 +1,5 @@
 package com.itos.coui.button
 
-import android.graphics.Paint
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.clickable
@@ -20,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -35,8 +35,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.IntSize
 import com.itos.coui.backdrop.CouiBackdrop
-import com.itos.coui.effect.CouiContour
 import com.itos.coui.effect.CouiContourStyle
+import com.itos.coui.effect.CouiDrawableContour
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.CouiFloatingShadow
 import com.itos.coui.effect.CouiFloatingSurface
@@ -335,11 +335,9 @@ private fun Modifier.buttonSurface(
 ): Modifier {
     val glow = LocalCouiContourGlowEnabled.current
     val contour = remember(glow) {
-        if (glow && Build.VERSION.SDK_INT >= 33) CouiContour(style = CouiContourStyle.Button) else null
+        if (glow && Build.VERSION.SDK_INT >= 33) CouiDrawableContour(CouiContourStyle.Button) else null
     }
-    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
-    return drawWithContent {
-        drawRect(surfaceColor)
+    return drawWithCache {
         if (Build.VERSION.SDK_INT >= 33 && contour != null) {
             val alpha = when (style) {
                 CouiButtonStyle.Primary -> if (dark) (if (enabled) .25f else .05f) else .3f
@@ -352,19 +350,22 @@ private fun Modifier.buttonSurface(
                 CouiButtonStyle.Transparent -> .01f
             }
             val lineWidthDp = if (style == CouiButtonStyle.Primary) 2.5f else 3f
-            paint.shader = contour.shader(
+            contour.update(
                 size,
                 density,
                 size.minDimension / 2f,
                 if (size.width == size.height) 2f else 1f,
-                Color.Transparent,
                 inner,
                 alpha,
-                1f,
                 lineWidthDp * density,
             )
-            drawIntoCanvas { it.nativeCanvas.drawRect(0f, 0f, size.width, size.height, paint) }
         }
-        drawContent()
+        onDrawWithContent {
+            drawRect(surfaceColor)
+            if (Build.VERSION.SDK_INT >= 33 && contour != null) drawIntoCanvas {
+                it.nativeCanvas.drawRect(0f, 0f, size.width, size.height, contour.paint)
+            }
+            drawContent()
+        }
     }
 }
