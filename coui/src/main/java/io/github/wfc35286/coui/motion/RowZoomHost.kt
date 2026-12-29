@@ -237,8 +237,11 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
     // 内容在整段行程里保持清晰，只在贴近来源行的首尾极短一段淡入淡出。
     // 单调映射，反向不会跳变；中段不含透明度变化，打开和收回都能看清动画本身。
     fun contentAlpha(): Float {
-        val t = ((progress - CouiRowZoomDefaults.ContentFadeStart) /
-            (CouiRowZoomDefaults.ContentFadeEnd - CouiRowZoomDefaults.ContentFadeStart)).coerceIn(0f, 1f)
+        val start = if (closing) CouiRowZoomDefaults.BackContentFadeStart
+            else CouiRowZoomDefaults.ContentFadeStart
+        val end = if (closing) CouiRowZoomDefaults.BackContentFadeEnd
+            else CouiRowZoomDefaults.ContentFadeEnd
+        val t = ((progress - start) / (end - start)).coerceIn(0f, 1f)
         return t * t * (3f - 2f * t)
     }
 
@@ -277,7 +280,11 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
     }
 
     fun detailAlpha(): Float = if (hasTitles) {
-        rowZoomEase(titleProgress, CouiRowZoomDefaults.DetailFadeStart, CouiRowZoomDefaults.DetailFadeEnd)
+        val start = if (closing) CouiRowZoomDefaults.BackDetailFadeStart
+            else CouiRowZoomDefaults.DetailFadeStart
+        val end = if (closing) CouiRowZoomDefaults.BackDetailFadeEnd
+            else CouiRowZoomDefaults.DetailFadeEnd
+        rowZoomEase(titleProgress, start, end)
     } else contentAlpha()
 
     /** 打开时让底色随窗口出现，收回时保持实色直到来源行完成接管。 */
