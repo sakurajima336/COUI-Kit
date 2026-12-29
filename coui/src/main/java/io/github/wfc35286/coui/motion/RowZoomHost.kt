@@ -255,6 +255,9 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
      */
     fun rowHandoff(layer: GraphicsLayer?): Float {
         if (layer == null || layer.size.width <= 0f) return 0f
+        // 收回时让来源行与详情使用互补透明度，避免两层同时变淡而露出模糊的目录底色。
+        // 打开时保留原有来源行先接管的首帧节奏。
+        if (closing) return (1f - detailAlpha()).coerceIn(0f, 1f)
         if (!hasTitles) {
             return if (opening) (1f - progress / .245f).coerceIn(0f, 1f) else (1f - progress / .16f).coerceIn(0f, 1f)
         }
@@ -277,8 +280,10 @@ internal class RowZoomPage(val key: Any, var sourceKey: Any, source: Rect?, rest
         rowZoomEase(titleProgress, CouiRowZoomDefaults.DetailFadeStart, CouiRowZoomDefaults.DetailFadeEnd)
     } else contentAlpha()
 
-    /** 底色尽早接管来源行，保持标题轨迹下方干净。 */
-    fun bodyAlpha(): Float = if (hasTitles) {
+    /** 打开时让底色随窗口出现，收回时保持实色直到来源行完成接管。 */
+    fun bodyAlpha(): Float = if (closing) {
+        1f
+    } else if (hasTitles) {
         rowZoomEase(titleProgress, 0f, CouiRowZoomDefaults.ContentFadeEnd)
     } else contentAlpha()
 }

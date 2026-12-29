@@ -31,15 +31,16 @@ object CouiRowZoomDefaults {
     internal const val StyleChangeStart = .08f
     internal const val StyleChangeEnd = .32f
     internal const val RowFadeEnd = .23f
-    internal const val DetailFadeStart = .08f
-    internal const val DetailFadeEnd = .23f
+    // 返回时将详情淡出限制在接近来源行的末段，避免窗口仍有多行高度时画面发虚。
+    internal const val DetailFadeStart = .03f
+    internal const val DetailFadeEnd = .12f
     internal const val MaxOpeningFrameNanos = 24_000_000L
     internal const val TitleChangeStart = .36f
     internal const val TitleChangeEnd = .64f
 
     internal const val BackdropBlurRadiusPx = 24f
     internal const val BackdropBlurSettle = .55f
-    internal const val ContentFadeStart = .04f
-    internal const val ContentFadeEnd = .13f
+    internal const val ContentFadeStart = .02f
+    internal const val ContentFadeEnd = .08f
     internal const val ZoomCommitThreshold = .42f
 }
