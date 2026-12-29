@@ -37,7 +37,7 @@ fun CategoryChipTabExample(
 
 ## 添加前置独立动作（`leadingAction`）
 
-通过 `leadingAction` 配合 `ChipTabButton` 可在分类列表前放置独立图标按钮，例如打开分类管理菜单。示例使用核心的 `com.itos.coui.icon.Icon`，菜单矢量 `Icons.Default.Menu` 来自 `androidx.compose.material:material-icons-core`：
+通过 `leadingAction` 配合 `ChipTabButton` 可在分类列表前放置独立图标按钮，例如打开分类管理菜单。示例使用核心的 `io.github.wfc35286.coui.icon.Icon`，菜单矢量 `Icons.Default.Menu` 来自 `androidx.compose.material:material-icons-core`：
 
 ~~~kotlin
 @RequiresApi(34)
@@ -110,5 +110,5 @@ fun CategoryChipTabWithActionExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[ChipTabRow.kt](../../coui/src/main/java/com/itos/coui/chip/ChipTabRow.kt)、[ChipTab.kt](../../coui/src/main/java/com/itos/coui/chip/ChipTab.kt)、[CouiChipTabDefaults.kt](../../coui/src/main/java/com/itos/coui/chip/CouiChipTabDefaults.kt)
-- **Demo 完整示例（含分类菜单与错误兜底）**：[DemoChipSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoChipSamples.kt)
+- **公开入口与预设**：[ChipTabRow.kt](../../coui/src/main/java/io/github/wfc35286/coui/chip/ChipTabRow.kt)、[ChipTab.kt](../../coui/src/main/java/io/github/wfc35286/coui/chip/ChipTab.kt)、[CouiChipTabDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/chip/CouiChipTabDefaults.kt)
+- **Demo 完整示例（含分类菜单与错误兜底）**：[DemoChipSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoChipSamples.kt)

@@ -1,6 +1,6 @@
 # Slider 滑动选择条
 
-`Slider` 用于调节音量、亮度等连续数值，也支持固定档位的分段选择。组件位于 `com.itos.coui.slider`，逻辑值与保存时机由宿主持有。
+`Slider` 用于调节音量、亮度等连续数值，也支持固定档位的分段选择。组件位于 `io.github.wfc35286.coui.slider`，逻辑值与保存时机由宿主持有。
 
 - **系统版本要求**：支持库最低系统版本（API 31+）。
 - **核心特性**：支持连续调节与分段吸附（`steps` / `showTickMarks`）、区分实时回调（`onValueChange`）与结束提交回调（`onValueChangeFinished`）、支持横向惯性与键盘方向键；不依赖背景采样源。
@@ -133,5 +133,5 @@ fun ScrollableSliderPageExample(
 
 ## 源码与完整示例
 
-- **公开入口与运动实现**：[Slider.kt](../../coui/src/main/java/com/itos/coui/slider/Slider.kt)、[CouiSliderDefaults.kt](../../coui/src/main/java/com/itos/coui/slider/CouiSliderDefaults.kt)
-- **Demo 完整示例**：[DemoSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSamples.kt)
+- **公开入口与运动实现**：[Slider.kt](../../coui/src/main/java/io/github/wfc35286/coui/slider/Slider.kt)、[CouiSliderDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/slider/CouiSliderDefaults.kt)
+- **Demo 完整示例**：[DemoSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSamples.kt)

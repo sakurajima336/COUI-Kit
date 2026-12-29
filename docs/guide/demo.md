@@ -10,4 +10,4 @@
 
 ## 查找接入示例
 
-从[组件文档](../components/README.md)或[效果文档](../effects/README.md)查看公开 API 的用法。完整调用可在 [Demo 源码](../../demo/src/main/java/com/itos/coui/demo/)中查阅。
+从[组件文档](../components/README.md)或[效果文档](../effects/README.md)查看公开 API 的用法。完整调用可在 [Demo 源码](../../demo/src/main/java/io/github/wfc35286/coui/demo/)中查阅。

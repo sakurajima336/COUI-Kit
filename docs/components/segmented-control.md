@@ -137,5 +137,5 @@ fun ScheduleRangeExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[SegmentedControl.kt](../../coui/src/main/java/com/itos/coui/segmentbutton/SegmentedControl.kt)、[CouiSegmentedControlDefaults.kt](../../coui/src/main/java/com/itos/coui/segmentbutton/CouiSegmentedControlDefaults.kt)
-- **Demo 完整示例**：[DemoSegmentedControl.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSegmentedControl.kt)
+- **公开入口与预设**：[SegmentedControl.kt](../../coui/src/main/java/io/github/wfc35286/coui/segmentbutton/SegmentedControl.kt)、[CouiSegmentedControlDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/segmentbutton/CouiSegmentedControlDefaults.kt)
+- **Demo 完整示例**：[DemoSegmentedControl.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSegmentedControl.kt)

@@ -54,7 +54,7 @@ fun ShadowSample(
 
 - **`CouiShadowOutline` 分支**：
   - `Oval`：椭圆或正圆胶囊轮廓，支持 `clipping = true`（inverse clip）。
-  - `SmoothCapsule`：平滑胶囊轮廓，支持 `clipping = true`；使用 `SmoothCapsule` 时，内容形状与投影几何须按同一主体装配，参见 [DemoShadowSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoShadowSamples.kt)。
+  - `SmoothCapsule`：平滑胶囊轮廓，支持 `clipping = true`；使用 `SmoothCapsule` 时，内容形状与投影几何须按同一主体装配，参见 [DemoShadowSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoShadowSamples.kt)。
   - `RoundRect`：普通圆角矩形轮廓；**不支持 inverse clip**，`clipping` 必须为 `false`（`couiShadow` 默认在 `outline == RoundRect` 时将 `clipping` 设为 `false`，显式传 `true` 会抛异常）。
 - **`CouiShadowStyle` 合法范围**：`elevation >= 0.dp`、`lightRadius >= 0.dp`、`lightY` 为有限值，且 `lightZ` 必须为有限值并严格大于 `elevation`；`radius` 为 `null` 或有限非负 `Dp`。
 
@@ -66,7 +66,7 @@ fun ShadowSample(
 
 ## 公开入口
 
-- **便捷入口与预设**：[CouiShadow.kt](../../coui/src/main/java/com/itos/coui/effect/CouiShadow.kt)
-- **底层渲染器与轮廓定义**：[CouiShadowRenderer.kt](../../coui/src/main/java/com/itos/coui/effect/CouiShadowRenderer.kt)
-- **完整示例与运行分支**：[DemoShadowSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoShadowSamples.kt)、[兼容要求](../guide/compatibility.md)
+- **便捷入口与预设**：[CouiShadow.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiShadow.kt)
+- **底层渲染器与轮廓定义**：[CouiShadowRenderer.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiShadowRenderer.kt)
+- **完整示例与运行分支**：[DemoShadowSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoShadowSamples.kt)、[兼容要求](../guide/compatibility.md)
 - **原厂网格与移植方法**：[复刻指南](../development/replication-guide.md#32-底栏与-fab先分主体再分效果)

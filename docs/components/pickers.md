@@ -191,5 +191,5 @@ CalendarPicker(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[WheelPicker.kt](../../coui/src/main/java/com/itos/coui/picker/WheelPicker.kt)、[CalendarPicker.kt](../../coui/src/main/java/com/itos/coui/picker/CalendarPicker.kt)、[CouiCalendarDefaults.kt](../../coui/src/main/java/com/itos/coui/picker/CouiCalendarDefaults.kt)、[CouiPickerSelectionLines.kt](../../coui/src/main/java/com/itos/coui/picker/CouiPickerSelectionLines.kt)
-- **Demo 完整示例**：[DemoWheelPresets.kt](../../demo/src/main/java/com/itos/coui/demo/DemoWheelPresets.kt)、[DemoPickerDialog.kt](../../demo/src/main/java/com/itos/coui/demo/DemoPickerDialog.kt)、[DemoPickerSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoPickerSamples.kt)
+- **公开入口与预设**：[WheelPicker.kt](../../coui/src/main/java/io/github/wfc35286/coui/picker/WheelPicker.kt)、[CalendarPicker.kt](../../coui/src/main/java/io/github/wfc35286/coui/picker/CalendarPicker.kt)、[CouiCalendarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/picker/CouiCalendarDefaults.kt)、[CouiPickerSelectionLines.kt](../../coui/src/main/java/io/github/wfc35286/coui/picker/CouiPickerSelectionLines.kt)
+- **Demo 完整示例**：[DemoWheelPresets.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoWheelPresets.kt)、[DemoPickerDialog.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoPickerDialog.kt)、[DemoPickerSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoPickerSamples.kt)

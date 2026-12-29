@@ -1,6 +1,6 @@
 # 页面容器
 
-`Scaffold` 负责测量顶栏、底栏与悬浮按钮占位并向正文回传 `PaddingValues`，同时自动录制正文视口作为浮动栏位的默认背景源。组件位于 `com.itos.coui.layout`，页面业务状态、导航与滚动均由宿主持有。
+`Scaffold` 负责测量顶栏、底栏与悬浮按钮占位并向正文回传 `PaddingValues`，同时自动录制正文视口作为浮动栏位的默认背景源。组件位于 `io.github.wfc35286.coui.layout`，页面业务状态、导航与滚动均由宿主持有。
 
 - **最低系统版本**：支持库最低版本（**API 31+**）；内部各槽位控件按各自组件要求运行（例如 `Fab`、`NavigationBar` 需 API 34+）。
 - **前置依赖**：仅使用 Compose UI / Foundation，纯 COUI 页面只需依赖核心 `coui`，无需 Material 3；使用自带默认背景源时无需手动创建 `CouiBackdrop`。
@@ -180,6 +180,6 @@ fun ScaffoldMultiFabExample(
 
 ## 源码与完整示例
 
-- **公开实现**：[Scaffold.kt](../../coui/src/main/java/com/itos/coui/layout/Scaffold.kt)
-- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)
-- **二级页完整示例**：[DemoSettingsPage.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSettingsPage.kt)
+- **公开实现**：[Scaffold.kt](../../coui/src/main/java/io/github/wfc35286/coui/layout/Scaffold.kt)
+- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)
+- **二级页完整示例**：[DemoSettingsPage.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSettingsPage.kt)

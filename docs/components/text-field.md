@@ -1,6 +1,6 @@
 # 输入框
 
-`com.itos.coui.textfield` 提供两种页面输入原语：无边框输入行 `TextField`（可搭配前置下拉触发器 `TextFieldSelector`）以及带焦点下划线、可选前置图标、清除按钮、输入计数与尾部槽位的输入框 `UnderlinedTextField`。组件本身不绘制卡片外壳，值、校验、展开与业务提交均由宿主持有。
+`io.github.wfc35286.coui.textfield` 提供两种页面输入原语：无边框输入行 `TextField`（可搭配前置下拉触发器 `TextFieldSelector`）以及带焦点下划线、可选前置图标、清除按钮、输入计数与尾部槽位的输入框 `UnderlinedTextField`。组件本身不绘制卡片外壳，值、校验、展开与业务提交均由宿主持有。
 
 - **系统版本要求**：支持库最低系统版本（API 31+），无需背景采样源与 Material 3。
 - **选型建议**：常规分组表单、带前置选择器或无底线多行输入用 `TextField`；需要底部焦点展开线、清除按钮、字符计数或密码/尾部操作图标时用 `UnderlinedTextField`；需要完整输入弹窗请用 [InputDialog](dialog.md)，底部聊天输入请用 [消息输入栏](message-input-bar.md)。
@@ -28,7 +28,7 @@ Group {
 
 ### 同卡可展开多行输入
 
-需要把多个关联字段放进同一张卡片（例如联系人姓名由单行展开为多行）时，在同一 [Group](group.md) 中组合多个 `TextField` 与 [Divider](divider.md)。带 `24.dp` 前导图标时，后续行传入等宽 `Spacer` 占位，分隔线使用 `CouiTextFieldDefaults.iconDividerIndent`（`52.dp`）与首行文字起边对齐。前导图标示例使用核心的 `com.itos.coui.icon.Icon` 和可选的 [`CouiIcons`](icons.md)：
+需要把多个关联字段放进同一张卡片（例如联系人姓名由单行展开为多行）时，在同一 [Group](group.md) 中组合多个 `TextField` 与 [Divider](divider.md)。带 `24.dp` 前导图标时，后续行传入等宽 `Spacer` 占位，分隔线使用 `CouiTextFieldDefaults.iconDividerIndent`（`52.dp`）与首行文字起边对齐。前导图标示例使用核心的 `io.github.wfc35286.coui.icon.Icon` 和可选的 [`CouiIcons`](icons.md)：
 
 ~~~kotlin
 Group {
@@ -201,5 +201,5 @@ Group {
 
 ## 源码与完整示例
 
-- **组件实现**：[TextField.kt](../../coui/src/main/java/com/itos/coui/textfield/TextField.kt)、[UnderlinedTextField.kt](../../coui/src/main/java/com/itos/coui/textfield/UnderlinedTextField.kt)、[TextFieldSelector.kt](../../coui/src/main/java/com/itos/coui/textfield/TextFieldSelector.kt)、[CouiTextFieldDefaults.kt](../../coui/src/main/java/com/itos/coui/textfield/CouiTextFieldDefaults.kt)
-- **Demo 完整示例**：[DemoTextField.kt](../../demo/src/main/java/com/itos/coui/demo/DemoTextField.kt)
+- **组件实现**：[TextField.kt](../../coui/src/main/java/io/github/wfc35286/coui/textfield/TextField.kt)、[UnderlinedTextField.kt](../../coui/src/main/java/io/github/wfc35286/coui/textfield/UnderlinedTextField.kt)、[TextFieldSelector.kt](../../coui/src/main/java/io/github/wfc35286/coui/textfield/TextFieldSelector.kt)、[CouiTextFieldDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/textfield/CouiTextFieldDefaults.kt)
+- **Demo 完整示例**：[DemoTextField.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoTextField.kt)

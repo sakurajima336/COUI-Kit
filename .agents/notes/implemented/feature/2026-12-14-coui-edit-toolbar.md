@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # Agent Note: Gallery 图片编辑工具栏的单选语义与几何
 
 Status: implemented

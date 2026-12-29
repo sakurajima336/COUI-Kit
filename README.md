@@ -4,7 +4,7 @@
 
 面向 Android Jetpack Compose 的 COUI 组件与视觉效果库
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.itoseo/coui?label=Maven%20Central&color=blue)](https://central.sonatype.com/artifact/io.github.itoseo/coui)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.wfc35286/coui?label=Maven%20Central&color=blue)](https://central.sonatype.com/artifact/io.github.wfc35286/coui)
 [![JitPack](https://img.shields.io/jitpack/version/com.github.itoseo/coui-kit?label=JitPack)](https://jitpack.io/#itoseo/coui-kit)
 [![Android API 31+](https://img.shields.io/badge/minSdk-31-3DDC84?logo=android)](docs/guide/compatibility.md)
 [![MPL 2.0](https://img.shields.io/badge/License-MPL--2.0-blue)](LICENSE)
@@ -34,7 +34,7 @@ COUI-Kit 参考 ColorOS 17 的「凝光视效」，提供背景模糊、材质�
 
 ~~~kotlin
 dependencies {
-    implementation("io.github.itoseo:coui:<version>")
+    implementation("io.github.wfc35286:coui:<version>")
 }
 ~~~
 
@@ -54,7 +54,7 @@ dependencies {
    val couiVersion = "<version>"
 
    dependencies {
-       implementation("io.github.itoseo:coui-material3:$couiVersion")
+       implementation("io.github.wfc35286:coui-material3:$couiVersion")
    }
    ~~~
 

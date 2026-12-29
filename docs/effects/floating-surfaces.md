@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 浮动表面
 
 浮动表面接口用于在单一渲染链中组合**背景采样材质、普通 Mesh 投影、caustic 外光晕、轮廓内晕与前景内容**，并支持多主体按 Z 分组与互相融合。需要现成控件时，优先使用[顶栏按钮](../components/top-app-bar.md)、[底栏](../components/navigation-bar.md)、[悬浮操作栏](../components/floating-toolbar.md)、[FAB](../components/fab.md)与[搜索栏](../components/search-bar.md)。
@@ -110,7 +112,7 @@ fun GlassPanelSample(backdrop: CouiBackdrop) {
 - **材质**默认随主题染色，关闭染色可传 `CouiGlassPanelDefaults.material(themeTint = Color.Transparent)`。微调参数应从 `CouiGlassPanelDefaults.material(...)` 出发（例如 `.copy(blurRadius = 25f)` 只改高斯半径，单位 px），以保留染色、采样范围与玻璃面板专属描边。玻璃面板和 BottomSheet 共用两组色值，模糊与混色各有独立预设。
 - **合成**默认开启 `foregroundComposition`。两种模式都需要覆盖采样区域的不透明 SDR 背景，且源不能包含面板。关闭后会用采样结果回填整个矩形，可能覆盖未录入背景的相邻内容。背景覆盖不足时应补全采样源。
 - **透明度** `alpha` 同时影响材质、投影、光效和前景内容，必须为 `0f..1f` 内的有限值（非法值抛出 `IllegalArgumentException`）。只需背景模糊时可直接用 [drawCouiBackdrop](backdrop.md#一个源与一个面板)。
-- **资源**由每次调用独立持有，勿将返回的 Modifier 复用到多个节点。默认渲染器构造失败时异常直接传给宿主；需要替代 UI 时可按上面的单主体示例预先构造单主体 `CouiFloatingRenderer.standalone()` 并传入 `renderer`（传入双/三主体渲染器会抛出 `IllegalArgumentException`），参见 [Demo](../../demo/src/main/java/com/itos/coui/demo/DemoFloatingPanel.kt)。
+- **资源**由每次调用独立持有，勿将返回的 Modifier 复用到多个节点。默认渲染器构造失败时异常直接传给宿主；需要替代 UI 时可按上面的单主体示例预先构造单主体 `CouiFloatingRenderer.standalone()` 并传入 `renderer`（传入双/三主体渲染器会抛出 `IllegalArgumentException`），参见 [Demo](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoFloatingPanel.kt)。
 
 ## 几何与绘制
 
@@ -130,7 +132,7 @@ fun GlassPanelSample(backdrop: CouiBackdrop) {
 
 - **`foregroundComposition` 模式**：单主体 `couiFloatingSurface` 与双主体 `couiFloatingPair` 支持 `foregroundComposition = true`。启用后，材质与光晕仅输出透明前景并以 `SrcOver` 叠到已绘制页面，避免矩形背景回填覆盖相邻兄弟节点；前提是 `backdrop` 必须覆盖**不透明 SDR 页面**（且不含当前所有浮动主体）。三主体 `couiFloatingSurfaces` 保留完整 `destination` 合成。
 - **双主体采样**：后绘制的材质可以采样同一节点中之前画出的图层。启用 `foregroundComposition` 时，仍通过 SrcOver 绘制各主体的材质与光晕。
-- **`beforeContent` 回调**：在对应主体的材质之后、前景内容之前直接混合到目标（双主体回调另接收列表下标 `Int`）。回调处于当前绘制节点本地坐标系，传入的缓存 `Path` 描述未缩放主体的局部轮廓；调用方负责位移、缩放和裁剪，**不得修改该 `Path`**。完整双主体装配见 [SearchBar.kt](../../coui/src/main/java/com/itos/coui/search/SearchBar.kt)，完整单主体装配见 [Fab.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/Fab.kt)。
+- **`beforeContent` 回调**：在对应主体的材质之后、前景内容之前直接混合到目标（双主体回调另接收列表下标 `Int`）。回调处于当前绘制节点本地坐标系，传入的缓存 `Path` 描述未缩放主体的局部轮廓；调用方负责位移、缩放和裁剪，**不得修改该 `Path`**。完整双主体装配见 [SearchBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/search/SearchBar.kt)，完整单主体装配见 [Fab.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingactionbutton/Fab.kt)。
 
 ## 资源与错误
 
@@ -139,7 +141,7 @@ fun GlassPanelSample(backdrop: CouiBackdrop) {
 
 ## 公开入口
 
-- **渲染器、配置与 Modifier**：[CouiFloatingSurfaces.kt](../../coui/src/main/java/com/itos/coui/effect/CouiFloatingSurfaces.kt)、[CouiGlassPanel.kt](../../coui/src/main/java/com/itos/coui/effect/CouiGlassPanel.kt)
-- **几何与分组计算**：[CouiFloatingGeometry.kt](../../coui/src/main/java/com/itos/coui/effect/CouiFloatingGeometry.kt)
-- **组件完整装配参考**：[Fab.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/Fab.kt)、[SearchBar.kt](../../coui/src/main/java/com/itos/coui/search/SearchBar.kt)
+- **渲染器、配置与 Modifier**：[CouiFloatingSurfaces.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiFloatingSurfaces.kt)、[CouiGlassPanel.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiGlassPanel.kt)
+- **几何与分组计算**：[CouiFloatingGeometry.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiFloatingGeometry.kt)
+- **组件完整装配参考**：[Fab.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingactionbutton/Fab.kt)、[SearchBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/search/SearchBar.kt)
 - **无背景采样的横向融合**：[横向双主体融合](metaball.md)

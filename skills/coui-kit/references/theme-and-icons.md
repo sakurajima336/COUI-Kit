@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 主题、文本、取色与图标
 
 ## Material 3 适配
@@ -31,7 +33,7 @@ MaterialTheme(colorScheme = colors, typography = typography) {
 
 ## 文本、HCT 取色与图标
 
-- **文本**：独立布局用 `com.itos.coui.text.Text(text = ..., kind = CouiTextKind.xxx)`，省略 `color` 即可跟随主题。
+- **文本**：独立布局用 `io.github.wfc35286.coui.text.Text(text = ..., kind = CouiTextKind.xxx)`，省略 `color` 即可跟随主题。
 - **HCT**：显式增强单色（如自定义有色 `Fab`）调 `enhanceHctColor(seed, tone)`（要求 `seed.isSpecified`、`tone in 0.0..100.0`）；固定预设 `CouiFabColor` 直接使用，勿再经 HCT 处理。
-- **图标（核心 `coui`）**：用 `com.itos.coui.icon.Icon(imageVector = icon, contentDescription = label)`，也可传 `painter` 或 `bitmap`（`ImageBitmap`）；`modifier` 为首位参数（与 M3 `Icon` 顺序不同），建议具名传参。省略 `tint` 自动取 `CouiTheme.contentColor`（优先继承插槽 `LocalCouiContentColor`，外层未提供时回退 `onSurface`）；条件着色或自定义插槽读取默认内容色时直接用 `CouiTheme.contentColor`，勿将可能为 `Color.Unspecified` 的 `LocalCouiContentColor.current` 直接传给 `Icon.tint`；传 `Color.Unspecified` 保留原色。按固有尺寸测量（`ImageBitmap` 按原始像素尺寸测量、不回退 `24.dp`，须配 `Modifier.size(...)`），仅固有尺寸缺失或宽高同时无限时后备用 `24.dp`，父约束和 `Modifier` 优先，图形居中等比缩放。装饰图标传 `contentDescription = null`；与 M3 同文件混用可用 `import com.itos.coui.icon.Icon as CouiIcon`。
-- **预置图形（可选 `coui-icons`）**：通过 `com.itos.coui.icons.CouiIcons` 提供（独立于核心 `com.itos.coui.icon`）。省略 `tint` 按当前内容色单色着色；保留内置日夜配色（含功能色矢量、半透明中性图标、多色矢量、`AppUpdate(color)` 与 `CouiIcons.Bitmap.*`）须传 `tint = Color.Unspecified`，其中 `CouiIcons.Bitmap.*` 返回 `Painter` 且按原图尺寸测量，须配 `Modifier.size(...)`。底栏配对同名 `Outlined` 和 `Filled`（透明度由底栏处理）；设置行菜单提示用 `CouiIcons.Outlined.Popup`（由外层行处理点击、保持原方向，可按页面主题指定次要色 `tint`）；搜索栏已内置放大镜。
+- **图标（核心 `coui`）**：用 `io.github.wfc35286.coui.icon.Icon(imageVector = icon, contentDescription = label)`，也可传 `painter` 或 `bitmap`（`ImageBitmap`）；`modifier` 为首位参数（与 M3 `Icon` 顺序不同），建议具名传参。省略 `tint` 自动取 `CouiTheme.contentColor`（优先继承插槽 `LocalCouiContentColor`，外层未提供时回退 `onSurface`）；条件着色或自定义插槽读取默认内容色时直接用 `CouiTheme.contentColor`，勿将可能为 `Color.Unspecified` 的 `LocalCouiContentColor.current` 直接传给 `Icon.tint`；传 `Color.Unspecified` 保留原色。按固有尺寸测量（`ImageBitmap` 按原始像素尺寸测量、不回退 `24.dp`，须配 `Modifier.size(...)`），仅固有尺寸缺失或宽高同时无限时后备用 `24.dp`，父约束和 `Modifier` 优先，图形居中等比缩放。装饰图标传 `contentDescription = null`；与 M3 同文件混用可用 `import io.github.wfc35286.coui.icon.Icon as CouiIcon`。
+- **预置图形（可选 `coui-icons`）**：通过 `io.github.wfc35286.coui.icons.CouiIcons` 提供（独立于核心 `io.github.wfc35286.coui.icon`）。省略 `tint` 按当前内容色单色着色；保留内置日夜配色（含功能色矢量、半透明中性图标、多色矢量、`AppUpdate(color)` 与 `CouiIcons.Bitmap.*`）须传 `tint = Color.Unspecified`，其中 `CouiIcons.Bitmap.*` 返回 `Painter` 且按原图尺寸测量，须配 `Modifier.size(...)`。底栏配对同名 `Outlined` 和 `Filled`（透明度由底栏处理）；设置行菜单提示用 `CouiIcons.Outlined.Popup`（由外层行处理点击、保持原方向，可按页面主题指定次要色 `tint`）；搜索栏已内置放大镜。

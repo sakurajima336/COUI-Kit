@@ -148,5 +148,5 @@ fun RoundedSquareFabExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[Fab.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/Fab.kt)、[CouiFabColor.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/CouiFabColor.kt)、[CouiFabDefaults.kt](../../coui/src/main/java/com/itos/coui/floatingactionbutton/CouiFabDefaults.kt)
-- **Demo 固定位置装配**：[DemoSettingsPage.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSettingsPage.kt)、[DemoSecondaryPage.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSecondaryPage.kt)
+- **公开入口与预设**：[Fab.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingactionbutton/Fab.kt)、[CouiFabColor.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingactionbutton/CouiFabColor.kt)、[CouiFabDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingactionbutton/CouiFabDefaults.kt)
+- **Demo 固定位置装配**：[DemoSettingsPage.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSettingsPage.kt)、[DemoSecondaryPage.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSecondaryPage.kt)

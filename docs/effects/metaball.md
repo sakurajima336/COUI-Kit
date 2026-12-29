@@ -53,16 +53,16 @@ fun MetaballPair(
 
 1. **背景与遮罩各自持有 `renderer`**：背景绘制节点与内容遮罩节点使用相同的几何与融合参数，但**必须各自创建并持有独立的 `CouiMetaballRenderer`**，禁止跨节点共用。
 2. **离屏隔离 + `DstIn` 裁剪**：内容层先通过 `Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }` 启用离屏合成，先执行 `drawContent()` 绘制前景内容，再传入 `color = Color.White` 与 `blendMode = BlendMode.DstIn` 调用同一 `renderer.draw(...)`。
-3. **坐标系映射与 RTL 对齐**：宿主负责把背景坐标系转换到内容层本地坐标系；当内容容器发生宽度收缩、RTL 镜像或右侧对齐时，不能直接沿用未转换的节点坐标，需先平移绘制原点后再调用 `draw(...)`。完整实现见 [DemoRecordMetaball.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRecordMetaball.kt)。
+3. **坐标系映射与 RTL 对齐**：宿主负责把背景坐标系转换到内容层本地坐标系；当内容容器发生宽度收缩、RTL 镜像或右侧对齐时，不能直接沿用未转换的节点坐标，需先平移绘制原点后再调用 `draw(...)`。完整实现见 [DemoRecordMetaball.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoRecordMetaball.kt)。
 
 ## 跟随与交互
 
 - **职责分离**：[运动与跟随回弹](motion.md)中的 `rememberCouiMetaballFollowingTranslation` 提供随位移跟随并在越界后释放回弹的位移值；滑动距离、布局、RTL、裁剪与手势均由宿主自行装配，库不提供侧滑容器、删除确认或业务提交。
 - **固定预设**：融合半径、跟随距离与回弹弹簧规格直接读取 `CouiSwipeRevealDefaults`。
-- 在 Demo 的融合页侧滑记录行可查看效果。宿主接入见 [DemoRecordSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRecordSamples.kt) 与 [DemoRecordSwipeRow.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRecordSwipeRow.kt)。
+- 在 Demo 的融合页侧滑记录行可查看效果。宿主接入见 [DemoRecordSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoRecordSamples.kt) 与 [DemoRecordSwipeRow.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoRecordSwipeRow.kt)。
 
 ## 公开入口
 
-- **渲染器与主体描述**：[CouiMetaballRenderer.kt](../../coui/src/main/java/com/itos/coui/effect/CouiMetaballRenderer.kt)
-- **预设参数**：[CouiSwipeRevealDefaults.kt](../../coui/src/main/java/com/itos/coui/swipereveal/CouiSwipeRevealDefaults.kt)
+- **渲染器与主体描述**：[CouiMetaballRenderer.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiMetaballRenderer.kt)
+- **预设参数**：[CouiSwipeRevealDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/swipereveal/CouiSwipeRevealDefaults.kt)
 - **平台检查与异常捕获**：构造前检查 **API 33+**，失败处理见[资源与失败处理](backdrop.md#资源与失败处理)。

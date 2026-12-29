@@ -63,4 +63,4 @@ fun IconAlignedDivider(
 
 ## 源码与完整示例
 
-- **公开布局与预设**：[CouiPageComponents.kt](../../coui/src/main/java/com/itos/coui/layout/CouiPageComponents.kt)
+- **公开布局与预设**：[CouiPageComponents.kt](../../coui/src/main/java/io/github/wfc35286/coui/layout/CouiPageComponents.kt)

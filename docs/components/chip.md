@@ -8,9 +8,9 @@
 
 ~~~kotlin
 import androidx.compose.runtime.Composable
-import com.itos.coui.chip.Chip
-import com.itos.coui.text.CouiTextKind
-import com.itos.coui.text.Text
+import io.github.wfc35286.coui.chip.Chip
+import io.github.wfc35286.coui.text.CouiTextKind
+import io.github.wfc35286.coui.text.Text
 
 @Composable
 fun SearchHistoryItem(query: String, onSearch: (String) -> Unit) {
@@ -50,5 +50,5 @@ Chip(
 
 ## 源码与示例
 
-- [Chip 与 CouiChipDefaults](../../coui/src/main/java/com/itos/coui/chip/Chip.kt)
-- [Demo 的 ChipSample](../../demo/src/main/java/com/itos/coui/demo/DemoChipSamples.kt)
+- [Chip 与 CouiChipDefaults](../../coui/src/main/java/io/github/wfc35286/coui/chip/Chip.kt)
+- [Demo 的 ChipSample](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoChipSamples.kt)

@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 浮层：Menu、Dialog 与 BottomSheet
 
 三类浮层均依赖根部[窗口背景源](backdrop-and-effects.md#窗口源)（`ProvideCouiMenuBackdrop`）且**保持调用常驻**。
@@ -13,7 +15,7 @@
 
 ### 设置行菜单
 
-要使用行宽并按触点弹出，共享 `anchor`，行加 `.couiMenuAnchor(anchor)` 并在 `onClick` 调 `anchor.open`（示例图标使用核心 `com.itos.coui.icon.Icon` 与可选 `CouiIcons`）：
+要使用行宽并按触点弹出，共享 `anchor`，行加 `.couiMenuAnchor(anchor)` 并在 `onClick` 调 `anchor.open`（示例图标使用核心 `io.github.wfc35286.coui.icon.Icon` 与可选 `CouiIcons`）：
 
 ```kotlin
 val anchor = rememberCouiMenuAnchor(); var expanded by remember { mutableStateOf(false) }
@@ -80,7 +82,7 @@ InputDialog(state = draft, visible = editing, title = title, clearContentDescrip
 ```
 
 - **`LoadingDialog`**：`LoadingDialog(visible = loading, message = loadingText, material = material, backdrop = backdrop)`。默认拦返回键；支持取消传 `onDismissRequest`（允许点外取消加 `dismissOnClickOutside = true`）。
-- 独立的下划线输入框与胶囊操作按钮分别位于 `com.itos.coui.textfield.UnderlinedTextField` 和 `com.itos.coui.button.Button`，用法与避坑见 [UnderlinedTextField](list-and-controls.md#textfield-与-underlinedtextfield) 与 [Button](list-and-controls.md#button)。在 `Dialog` 的 `content` 中自由放置 `UnderlinedTextField` 时，外层按 `CouiDialogDefaults.contentPadding`（`24.dp`）对齐且 `contentPadding` 水平传 `0.dp`（无标题 `PaddingValues(vertical = 15.dp)`、带 `title` `PaddingValues(top = 10.dp, bottom = 11.dp)`）；若该输入框为弹窗正文最底部元素紧邻操作按钮，外层底部建议保留 `18.dp` 间距（同 `InputDialog`），避免底线紧贴按钮。
+- 独立的下划线输入框与胶囊操作按钮分别位于 `io.github.wfc35286.coui.textfield.UnderlinedTextField` 和 `io.github.wfc35286.coui.button.Button`，用法与避坑见 [UnderlinedTextField](list-and-controls.md#textfield-与-underlinedtextfield) 与 [Button](list-and-controls.md#button)。在 `Dialog` 的 `content` 中自由放置 `UnderlinedTextField` 时，外层按 `CouiDialogDefaults.contentPadding`（`24.dp`）对齐且 `contentPadding` 水平传 `0.dp`（无标题 `PaddingValues(vertical = 15.dp)`、带 `title` `PaddingValues(top = 10.dp, bottom = 11.dp)`）；若该输入框为弹窗正文最底部元素紧邻操作按钮，外层底部建议保留 `18.dp` 间距（同 `InputDialog`），避免底线紧贴按钮。
 
 ### 避坑
 

@@ -1,6 +1,6 @@
 # Switch 开关
 
-`Switch` 用于二值开关切换，支持点击、横向拖动吸附、键盘激活、`loading` 加载状态与触觉反馈。组件位于 `com.itos.coui.switch`，开关状态与业务请求由宿主持有。
+`Switch` 用于二值开关切换，支持点击、横向拖动吸附、键盘激活、`loading` 加载状态与触觉反馈。组件位于 `io.github.wfc35286.coui.switch`，开关状态与业务请求由宿主持有。
 
 - **系统版本要求**：支持库最低系统版本（API 31+）。
 - **核心特性**：受控二值状态、平滑胶囊几何、拖动与点击同一归属提交、支持 `loading` 等待态；不依赖背景采样源。
@@ -75,7 +75,7 @@ fun SwitchRowExample(
 
 - **共用交互源**：将同一个 `MutableInteractionSource` 传给整行 `toggleable` 与 `Switch`，可同步按压与焦点反馈。
 - **保留或关闭滑块拖动**：示例将 `onCheckedChange` 传给 `onDragCheckedChange`，整行点击与滑块区域拖动共享同一业务提交归属；若希望仅保留整行点击，可将 `onDragCheckedChange` 设为 `null`。
-- **示例依赖说明**：示例中的 `Text` 来自 Material 3，接入 COUI 行布局时也可搭配 [Item](item.md) 与 `com.itos.coui.text.Text`。
+- **示例依赖说明**：示例中的 `Text` 来自 Material 3，接入 COUI 行布局时也可搭配 [Item](item.md) 与 `io.github.wfc35286.coui.text.Text`。
 
 ## 加载状态（`loading`）
 
@@ -135,5 +135,5 @@ fun AsyncSwitchExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[Switch.kt](../../coui/src/main/java/com/itos/coui/switch/Switch.kt)
-- **Demo 完整示例**：[DemoSettingsSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSettingsSamples.kt)
+- **公开入口与预设**：[Switch.kt](../../coui/src/main/java/io/github/wfc35286/coui/switch/Switch.kt)
+- **Demo 完整示例**：[DemoSettingsSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSettingsSamples.kt)

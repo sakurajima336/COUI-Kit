@@ -3,8 +3,8 @@
 在 `ComponentActivity` 中，用主模块的 `PredictiveBackNavDisplay` 显示已有的 Nav3 条目，选择页面前进、返回与手势预览动画。自定义 Compose 宿主需提供 `LocalNavigationEventDispatcherOwner`。
 
 ```kotlin
-import com.itos.coui.navigation3.CouiBackPreset
-import com.itos.coui.navigation3.PredictiveBackNavDisplay
+import io.github.wfc35286.coui.navigation3.CouiBackPreset
+import io.github.wfc35286.coui.navigation3.PredictiveBackNavDisplay
 
 PredictiveBackNavDisplay(
     entries = entries,
@@ -39,4 +39,4 @@ PredictiveBackNavDisplay(
 
 `backgroundColor` 设置容器背景，并与 `contentColor` 的亮度一起决定 AOSP 遮罩深浅。系统提供屏幕圆角半径时，`deviceCornerShape` 将该半径（Dp）转换为卡片形状，默认使用 `CouiShape`；缺少半径时使用 `fallbackShape`。与外部栏位同步动画时，可读取 `preset.backReleaseDurationMillis`，按毫秒估计提交等待窗口。
 
-见[组件源码](../../coui/src/main/java/com/itos/coui/navigation3/PredictiveBackNavDisplay.kt)与[预设定义](../../coui/src/main/java/com/itos/coui/navigation3/CouiBackPreset.kt)。
+见[组件源码](../../coui/src/main/java/io/github/wfc35286/coui/navigation3/PredictiveBackNavDisplay.kt)与[预设定义](../../coui/src/main/java/io/github/wfc35286/coui/navigation3/CouiBackPreset.kt)。

@@ -1,6 +1,6 @@
 # Sheet 面板
 
-`BottomSheet` 在独立窗口中贴底或居中显示，处理正文滚动、越界回弹、入退场动画、下拉关闭与键盘避让，并在顶部提供两侧操作按钮与居中标题槽位。组件位于 `com.itos.coui.sheet`，显隐状态、面板内容、草稿与确认保存逻辑均由宿主持有。
+`BottomSheet` 在独立窗口中贴底或居中显示，处理正文滚动、越界回弹、入退场动画、下拉关闭与键盘避让，并在顶部提供两侧操作按钮与居中标题槽位。组件位于 `io.github.wfc35286.coui.sheet`，显隐状态、面板内容、草稿与确认保存逻辑均由宿主持有。
 
 - **基础面板与顶部按钮**：支持库最低系统版本（**API 31+**）；顶部按钮在 **API 34+** 使用半透明浮动模糊材质，在 API 31–33 使用普通按钮外观。
 - **半透明模糊材质与轮廓光**：要求 Android 13（**API 33**）及以上，并需要宿主提供不包含本面板的窗口背景源（`backdrop`）。
@@ -55,7 +55,7 @@ fun BasicBottomSheetExample(
 
 ## 显示位置
 
-面板与[弹窗](dialog.md#显示位置)共用 `com.itos.coui.dialog.CouiDialogPlacement`，默认贴底。建议由宿主在大屏窗口传入 `Center`。以下示例按当前窗口宽度判断，分屏后会随窗口调整。
+面板与[弹窗](dialog.md#显示位置)共用 `io.github.wfc35286.coui.dialog.CouiDialogPlacement`，默认贴底。建议由宿主在大屏窗口传入 `Center`。以下示例按当前窗口宽度判断，分屏后会随窗口调整。
 
 ~~~kotlin
 val wide = LocalWindowInfo.current.containerDpSize.width >= 600.dp
@@ -66,7 +66,7 @@ BottomSheet(
 )
 ~~~
 
-居中面板在宽窗口取网格中间六列，高度上限为 `800.dp`，四角均为圆角。打开和关闭时使用缩放与淡入淡出。下拉仍由 `draggable` 控制，拖动时面板跟随手指移动。[Demo 面板页](../../demo/src/main/java/com/itos/coui/demo/DemoSheetSamples.kt)的“居中显示”开关同时控制两个示例。
+居中面板在宽窗口取网格中间六列，高度上限为 `800.dp`，四角均为圆角。打开和关闭时使用缩放与淡入淡出。下拉仍由 `draggable` 控制，拖动时面板跟随手指移动。[Demo 面板页](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSheetSamples.kt)的“居中显示”开关同时控制两个示例。
 
 ## 滚动、回弹与手势关闭
 
@@ -172,6 +172,6 @@ fun HostPageWithSheetExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[BottomSheet.kt](../../coui/src/main/java/com/itos/coui/sheet/BottomSheet.kt)、[SheetToolbar.kt](../../coui/src/main/java/com/itos/coui/sheet/SheetToolbar.kt)
-- **运动与材质实现**：[CouiSheetMotion.kt](../../coui/src/main/java/com/itos/coui/sheet/CouiSheetMotion.kt)、[CouiSheetSurface.kt](../../coui/src/main/java/com/itos/coui/sheet/CouiSheetSurface.kt)
-- **Demo 完整示例（添加闹钟与半屏面板）**：[DemoSheetSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSheetSamples.kt)、[DemoClockAlarmContent.kt](../../demo/src/main/java/com/itos/coui/demo/DemoClockAlarmContent.kt)
+- **公开入口与预设**：[BottomSheet.kt](../../coui/src/main/java/io/github/wfc35286/coui/sheet/BottomSheet.kt)、[SheetToolbar.kt](../../coui/src/main/java/io/github/wfc35286/coui/sheet/SheetToolbar.kt)
+- **运动与材质实现**：[CouiSheetMotion.kt](../../coui/src/main/java/io/github/wfc35286/coui/sheet/CouiSheetMotion.kt)、[CouiSheetSurface.kt](../../coui/src/main/java/io/github/wfc35286/coui/sheet/CouiSheetSurface.kt)
+- **Demo 完整示例（添加闹钟与半屏面板）**：[DemoSheetSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSheetSamples.kt)、[DemoClockAlarmContent.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoClockAlarmContent.kt)

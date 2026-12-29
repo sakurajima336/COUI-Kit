@@ -30,12 +30,12 @@ val signingValues = if (hasSigningEnvironment || signingPropertiesFile.exists())
 }
 
 android {
-    namespace = "com.itos.coui.demo"
+    namespace = "io.github.wfc35286.coui.demo"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }
     defaultConfig {
-        applicationId = "com.itos.coui.demo"
+        applicationId = "io.github.wfc35286.coui.demo"
         minSdk = 31
         targetSdk = 37
         versionCode = gitCommitCount.get()

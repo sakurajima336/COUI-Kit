@@ -150,9 +150,9 @@ Scaffold(
 
 ## 源码与完整示例
 
-- **组件实现**：[MessageInputBar.kt](../../coui/src/main/java/com/itos/coui/messageinput/MessageInputBar.kt)
-- **操作与外观预设**：[CouiMessageInputAction.kt](../../coui/src/main/java/com/itos/coui/messageinput/CouiMessageInputAction.kt)、[CouiMessageInputBarDefaults.kt](../../coui/src/main/java/com/itos/coui/messageinput/CouiMessageInputBarDefaults.kt)
-- **IME 占位**：[CouiImeInsets.kt](../../coui/src/main/java/com/itos/coui/layout/CouiImeInsets.kt)
-- **完整 Demo**：[DemoMessageInputSample.kt](../../demo/src/main/java/com/itos/coui/demo/DemoMessageInputSample.kt)
+- **组件实现**：[MessageInputBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/messageinput/MessageInputBar.kt)
+- **操作与外观预设**：[CouiMessageInputAction.kt](../../coui/src/main/java/io/github/wfc35286/coui/messageinput/CouiMessageInputAction.kt)、[CouiMessageInputBarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/messageinput/CouiMessageInputBarDefaults.kt)
+- **IME 占位**：[CouiImeInsets.kt](../../coui/src/main/java/io/github/wfc35286/coui/layout/CouiImeInsets.kt)
+- **完整 Demo**：[DemoMessageInputSample.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoMessageInputSample.kt)
 
 文本编辑采用 Foundation 的状态式输入接口。参数与编辑事务说明见 [Android 官方文档](https://developer.android.com/reference/kotlin/androidx/compose/foundation/text/BasicTextField.composable)。

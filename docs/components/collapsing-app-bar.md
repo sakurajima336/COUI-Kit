@@ -227,6 +227,6 @@ fun CollapsingTitleOnlyExample(
 
 ## 源码与完整示例
 
-- **大标题与滚动行为**：[TopAppBar.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBar.kt)、[CouiTopAppBarDefaults.kt](../../coui/src/main/java/com/itos/coui/topappbar/CouiTopAppBarDefaults.kt)
-- **折叠搜索顶栏与状态**：[CollapsingTopAppBar.kt](../../coui/src/main/java/com/itos/coui/topappbar/CollapsingTopAppBar.kt)、[CouiCollapsingAppBarState.kt](../../coui/src/main/java/com/itos/coui/topappbar/CouiCollapsingAppBarState.kt)
-- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)
+- **大标题与滚动行为**：[TopAppBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBar.kt)、[CouiTopAppBarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/CouiTopAppBarDefaults.kt)
+- **折叠搜索顶栏与状态**：[CollapsingTopAppBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/CollapsingTopAppBar.kt)、[CouiCollapsingAppBarState.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/CouiCollapsingAppBarState.kt)
+- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)

@@ -2,6 +2,7 @@
 name: coui-kit
 description: 在 Android Jetpack Compose 应用接入或使用 COUI-Kit（组件、背景模糊材质、浮层、主题适配）时使用，防止 API 门槛崩溃、采样失效和样式偏差。
 ---
+<!-- Copyright © 2026 wfc35286-coui -->
 
 # COUI-Kit 接入指南
 

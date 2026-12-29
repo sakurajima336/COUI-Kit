@@ -1,6 +1,6 @@
 # 单/复选框
 
-`RadioButton` 用于互斥单选，`Checkbox` 用于独立复选勾选。两者均为纯绘制组件，点击热区、交互反馈与无障碍语义由外层容器提供；组件分别位于 `com.itos.coui.radiobutton` 和 `com.itos.coui.checkbox`。
+`RadioButton` 用于互斥单选，`Checkbox` 用于独立复选勾选。两者均为纯绘制组件，点击热区、交互反馈与无障碍语义由外层容器提供；组件分别位于 `io.github.wfc35286.coui.radiobutton` 和 `io.github.wfc35286.coui.checkbox`。
 
 - **系统版本要求**：支持库最低系统版本（API 31+）。
 - **核心特性**：24dp 基准矢量几何与双向切换动画、禁用态静态展示；不依赖背景采样源。
@@ -158,7 +158,7 @@ fun StandaloneCheckboxExample(
 - **示例依赖说明**：上述行示例中的 `Text(label, Modifier.weight(1f))` 属于 Material 3。若只使用 COUI 与 Foundation，不能仅替换 `Text` 的 import：COUI `Text` 必须提供 `kind`，且参数顺序不同。可将行内文字改为：
 
 ~~~kotlin
-com.itos.coui.text.Text(
+io.github.wfc35286.coui.text.Text(
     modifier = Modifier.weight(1f),
     text = label,
     kind = CouiTextKind.ItemTitle,
@@ -169,6 +169,6 @@ com.itos.coui.text.Text(
 
 ## 源码与完整示例
 
-- **单选框源码与预设**：[RadioButton.kt](../../coui/src/main/java/com/itos/coui/radiobutton/RadioButton.kt)、[CouiRadioButtonDefaults.kt](../../coui/src/main/java/com/itos/coui/radiobutton/CouiRadioButtonDefaults.kt)
-- **复选框源码与预设**：[Checkbox.kt](../../coui/src/main/java/com/itos/coui/checkbox/Checkbox.kt)、[CouiCheckboxDefaults.kt](../../coui/src/main/java/com/itos/coui/checkbox/CouiCheckboxDefaults.kt)
-- **Demo 完整示例**：[DemoSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoSamples.kt)
+- **单选框源码与预设**：[RadioButton.kt](../../coui/src/main/java/io/github/wfc35286/coui/radiobutton/RadioButton.kt)、[CouiRadioButtonDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/radiobutton/CouiRadioButtonDefaults.kt)
+- **复选框源码与预设**：[Checkbox.kt](../../coui/src/main/java/io/github/wfc35286/coui/checkbox/Checkbox.kt)、[CouiCheckboxDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/checkbox/CouiCheckboxDefaults.kt)
+- **Demo 完整示例**：[DemoSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSamples.kt)

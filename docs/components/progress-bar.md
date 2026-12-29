@@ -1,6 +1,6 @@
 # ProgressBar 进度条
 
-播放器可用 `com.itos.coui.progressbar.ProgressBar` 显示已播和缓冲位置。宿主持有播放位置、缓冲位置与播放状态，传入 `onSeek` 即可让用户点击或拖动跳转。
+播放器可用 `io.github.wfc35286.coui.progressbar.ProgressBar` 显示已播和缓冲位置。宿主持有播放位置、缓冲位置与播放状态，传入 `onSeek` 即可让用户点击或拖动跳转。
 
 - **系统版本要求**：要求 Android 13（**API 33+**），组件与绘制器均标注 `@RequiresApi(Build.VERSION_CODES.TIRAMISU)`。
 - 默认显示跟随主题的 4 dp 细轨，按压时背景尺寸保持不变。背景展开和播放锥光均可单独开启，无需 `CouiBackdrop` 背景采样源。
@@ -147,6 +147,6 @@ ProgressBar(
 
 ## 源码与完整示例
 
-- [ProgressBar.kt](../../coui/src/main/java/com/itos/coui/progressbar/ProgressBar.kt)、[CouiProgressBarDefaults.kt](../../coui/src/main/java/com/itos/coui/progressbar/CouiProgressBarDefaults.kt)、[CouiConicProgressRenderer.kt](../../coui/src/main/java/com/itos/coui/progressbar/CouiConicProgressRenderer.kt)
-- 兼容入口 [ConicGlowProgressBar.kt](../../coui/src/main/java/com/itos/coui/progressbar/ConicGlowProgressBar.kt) 保留 4 dp 到 6 dp 的整条增高和原有的拖动锥光。
-- **Demo 完整示例**：[DemoProgressBar.kt](../../demo/src/main/java/com/itos/coui/demo/DemoProgressBar.kt)
+- [ProgressBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/progressbar/ProgressBar.kt)、[CouiProgressBarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/progressbar/CouiProgressBarDefaults.kt)、[CouiConicProgressRenderer.kt](../../coui/src/main/java/io/github/wfc35286/coui/progressbar/CouiConicProgressRenderer.kt)
+- 兼容入口 [ConicGlowProgressBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/progressbar/ConicGlowProgressBar.kt) 保留 4 dp 到 6 dp 的整条增高和原有的拖动锥光。
+- **Demo 完整示例**：[DemoProgressBar.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoProgressBar.kt)

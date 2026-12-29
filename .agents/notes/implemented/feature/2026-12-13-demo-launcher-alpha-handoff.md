@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # Agent Note: Demo 行缩放的启动器式内容交接
 
 Status: implemented

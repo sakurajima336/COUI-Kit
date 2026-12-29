@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # Scaffold、顶栏、底栏、FAB 与输入栏
 
 ## Scaffold
@@ -109,7 +111,7 @@ NavigationBar(
 
 ## Fab
 
-**API 34+**。放 `Scaffold.floatingActionButton`，默认强调色省略 `material` 和 `shadow`；指定颜色时用同一 `color` 配对传入（示例图标使用核心 `com.itos.coui.icon.Icon` 与可选 `CouiIcons`）：
+**API 34+**。放 `Scaffold.floatingActionButton`，默认强调色省略 `material` 和 `shadow`；指定颜色时用同一 `color` 配对传入（示例图标使用核心 `io.github.wfc35286.coui.icon.Icon` 与可选 `CouiIcons`）：
 
 ```kotlin
 val dark = CouiTheme.isDark; val c = CouiFabDefaults.containerColor(CouiFabColor.Notes, dark)

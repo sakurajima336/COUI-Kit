@@ -29,7 +29,7 @@
 
 `coui`、`coui-material3` 与 `coui-icons` 同版本、同步发布，正式版、预览版和开发快照均遵守此规则。即使某个模块没有代码变化，也随其他模块发布对应版本。适配模块和图标模块依赖同版本核心；只有三个坐标均可下载，才视为该版本发布完成。
 
-库 group、核心 artifactId 和开发基础版本由根目录 [gradle.properties](../../gradle.properties) 持有。可选模块分别在[适配模块](../../coui-material3/build.gradle.kts)和[图标模块](../../coui-icons/build.gradle.kts)显式指定 artifactId。JitPack 和 Central 共用去掉首字母 `v` 的发行版本。JitPack 从 `0.0.1-alpha18` 起使用 `com.github.itoseo.coui-kit`，Central 使用 `io.github.itoseo`。GitHub Packages 在开发版本中加入提交短 SHA。库版本独立于 Demo versionCode 和显示版本名。
+库 group、核心 artifactId 和开发基础版本由根目录 [gradle.properties](../../gradle.properties) 持有。可选模块分别在[适配模块](../../coui-material3/build.gradle.kts)和[图标模块](../../coui-icons/build.gradle.kts)显式指定 artifactId。JitPack 和 Central 共用去掉首字母 `v` 的发行版本。JitPack 从 `0.0.1-alpha18` 起使用 `com.github.itoseo.coui-kit`，Central 使用 `io.github.wfc35286`。GitHub Packages 在开发版本中加入提交短 SHA。库版本独立于 Demo versionCode 和显示版本名。
 
 [核心配置](../../coui/build.gradle.kts)与两个可选模块配置均只发布 release 变体，包含 AAR、源码包、Dokka HTML 文档包、POM 和 Gradle Module Metadata。源码与文档归档附带根许可、来源与名称声明；核心与图标模块归档包含 ICON_SOURCES.md，核心还包含既有 Skia/AndroidX 声明。不发布 Demo、不提前混淆库，也不上传 Demo 密钥。
 

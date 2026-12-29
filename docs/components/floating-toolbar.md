@@ -1,6 +1,6 @@
 # FloatingToolbar 悬浮操作栏
 
-编辑页面可以把常用操作放在底部胶囊里。调用方提供动作列表与点击回调，工具栏负责增删时的回弹，并在宽度不足时把剩余动作收进“更多”。组件位于 `com.itos.coui.floatingtoolbar`，需要 Android 14（API 34）及以上，且依赖不包含操作栏自身的 `CouiBackdrop` 背景源。
+编辑页面可以把常用操作放在底部胶囊里。调用方提供动作列表与点击回调，工具栏负责增删时的回弹，并在宽度不足时把剩余动作收进“更多”。组件位于 `io.github.wfc35286.coui.floatingtoolbar`，需要 Android 14（API 34）及以上，且依赖不包含操作栏自身的 `CouiBackdrop` 背景源。
 
 ## 最小可用用法
 
@@ -50,5 +50,5 @@ fun EditorActions(
 
 ## 源码与完整示例
 
-- **公开实现**：[FloatingToolbarActions.kt](../../coui/src/main/java/com/itos/coui/floatingtoolbar/FloatingToolbarActions.kt)、[FloatingToolbar.kt](../../coui/src/main/java/com/itos/coui/floatingtoolbar/FloatingToolbar.kt)、[CouiFloatingToolbarDefaults.kt](../../coui/src/main/java/com/itos/coui/floatingtoolbar/CouiFloatingToolbarDefaults.kt)
-- **完整示例**：[DemoFloatingToolbar.kt](../../demo/src/main/java/com/itos/coui/demo/DemoFloatingToolbar.kt)
+- **公开实现**：[FloatingToolbarActions.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingtoolbar/FloatingToolbarActions.kt)、[FloatingToolbar.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingtoolbar/FloatingToolbar.kt)、[CouiFloatingToolbarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/floatingtoolbar/CouiFloatingToolbarDefaults.kt)
+- **完整示例**：[DemoFloatingToolbar.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoFloatingToolbar.kt)

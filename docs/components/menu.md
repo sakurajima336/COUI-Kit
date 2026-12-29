@@ -1,6 +1,8 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 菜单
 
-`Menu` 提供悬浮弹出的选择菜单，支持普通菜单项、独立勾选状态、分组分隔线、顶部提示文本和一级子菜单。组件位于 `com.itos.coui.menu`，菜单的展开状态、选中结果与勾选数据均由宿主持有。
+`Menu` 提供悬浮弹出的选择菜单，支持普通菜单项、独立勾选状态、分组分隔线、顶部提示文本和一级子菜单。组件位于 `io.github.wfc35286.coui.menu`，菜单的展开状态、选中结果与勾选数据均由宿主持有。
 
 - **基础菜单与兼容模糊**：支持库的最低系统版本（API 31+）；在 API 33 以下提供背景源时使用普通 Gaussian 模糊分支（与 Fast Kawase 效果不等价）。
 - **Fast Kawase 模糊材质、轮廓光与跟手光**：要求 Android 13（API 33）及以上，并需要外层通过 `ProvideCouiMenuBackdrop` 提供宿主窗口背景源。
@@ -266,5 +268,5 @@ fun rememberMenuStyle(
 
 ## 源码与完整示例
 
-- **公开入口与预设**：[Menu.kt](../../coui/src/main/java/com/itos/coui/menu/Menu.kt)、[CouiMenuStyle.kt](../../coui/src/main/java/com/itos/coui/menu/CouiMenuStyle.kt)、[CouiMenuAnchor.kt](../../coui/src/main/java/com/itos/coui/menu/CouiMenuAnchor.kt)、[CouiMenuBackdrop.kt](../../coui/src/main/java/com/itos/coui/menu/CouiMenuBackdrop.kt)
-- **Demo 完整示例**：[DemoPopupSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoPopupSamples.kt)
+- **公开入口与预设**：[Menu.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/Menu.kt)、[CouiMenuStyle.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/CouiMenuStyle.kt)、[CouiMenuAnchor.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/CouiMenuAnchor.kt)、[CouiMenuBackdrop.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/CouiMenuBackdrop.kt)
+- **Demo 完整示例**：[DemoPopupSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoPopupSamples.kt)

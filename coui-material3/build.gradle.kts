@@ -1,3 +1,5 @@
+// Copyright © 2026 wfc35286-coui
+
 import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.SourcesJar
@@ -12,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.itos.coui.material3"
+    namespace = "io.github.wfc35286.coui.material3"
     compileSdk {
         version = release(37) { minorApiLevel = 2 }
     }

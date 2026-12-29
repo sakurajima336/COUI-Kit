@@ -1,6 +1,8 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 图片编辑工具栏 EditToolbar
 
-`EditToolbar` 用于图片编辑页底部的互斥工具选择，宿主持有当前选中工具。组件位于 `com.itos.coui.edittoolbar`，需要 Android 14（API 34+）和排除工具栏自身的不透明 SDR `CouiBackdrop` 正文背景源；不依赖 Material 3 或图标模块。
+`EditToolbar` 用于图片编辑页底部的互斥工具选择，宿主持有当前选中工具。组件位于 `io.github.wfc35286.coui.edittoolbar`，需要 Android 14（API 34+）和排除工具栏自身的不透明 SDR `CouiBackdrop` 正文背景源；不依赖 Material 3 或图标模块。
 
 ## 最小用法
 
@@ -42,5 +44,5 @@ fun PhotoEditorActions(
 
 ## 源码与 Demo
 
-- **公开 API 与预设**：[EditToolbar.kt](../../coui/src/main/java/com/itos/coui/edittoolbar/EditToolbar.kt)、[CouiEditToolbarDefaults.kt](../../coui/src/main/java/com/itos/coui/edittoolbar/CouiEditToolbarDefaults.kt)
-- **完整示例**：[DemoEditToolbar.kt](../../demo/src/main/java/com/itos/coui/demo/DemoEditToolbar.kt)
+- **公开 API 与预设**：[EditToolbar.kt](../../coui/src/main/java/io/github/wfc35286/coui/edittoolbar/EditToolbar.kt)、[CouiEditToolbarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/edittoolbar/CouiEditToolbarDefaults.kt)
+- **完整示例**：[DemoEditToolbar.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoEditToolbar.kt)

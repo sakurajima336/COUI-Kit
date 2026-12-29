@@ -1,6 +1,6 @@
 # 底栏
 
-`NavigationBar`（包名 `com.itos.coui.navigation`）在页面底部渲染胶囊导航栏，并支持在左右两侧以融合动画展开或收起独立圆形操作按钮。选中索引与页面路由由宿主持有。
+`NavigationBar`（包名 `io.github.wfc35286.coui.navigation`）在页面底部渲染胶囊导航栏，并支持在左右两侧以融合动画展开或收起独立圆形操作按钮。选中索引与页面路由由宿主持有。
 
 - **最低版本**：**API 34+**（标记 `@RequiresApi(34)`）；低于 API 34 时由宿主提供普通底部导航替代。
 - **前置依赖**：需要不包含底栏自身的正文 `backdrop`（放入 COUI `Scaffold.bottomBar` 时自动获取）；默认各自创建三主体 `CouiFloatingRenderer()`，如需在外部捕获 Shader 初始化失败，可在 `remember` 中预创建后显式传入（**不能**使用 `standalone()`）。
@@ -119,5 +119,5 @@ NavigationBar(
 
 ## 源码与完整示例
 
-- **公开实现**：[NavigationBar.kt](../../coui/src/main/java/com/itos/coui/navigation/NavigationBar.kt)、[CouiNavigationBarAction.kt](../../coui/src/main/java/com/itos/coui/navigation/CouiNavigationBarAction.kt)、[CouiNavigationBarDefaults.kt](../../coui/src/main/java/com/itos/coui/navigation/CouiNavigationBarDefaults.kt)
-- **首页与控件示例**：[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)、[DemoChromeDetail.kt](../../demo/src/main/java/com/itos/coui/demo/DemoChromeDetail.kt)
+- **公开实现**：[NavigationBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/navigation/NavigationBar.kt)、[CouiNavigationBarAction.kt](../../coui/src/main/java/io/github/wfc35286/coui/navigation/CouiNavigationBarAction.kt)、[CouiNavigationBarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/navigation/CouiNavigationBarDefaults.kt)
+- **首页与控件示例**：[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)、[DemoChromeDetail.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoChromeDetail.kt)

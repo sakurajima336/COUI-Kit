@@ -11,7 +11,7 @@
 
 - 点击只由一处提交。整行交互时子控件不再绑定点击，保留禁用、键盘、焦点、TalkBack 与语义。观察输入不抢占点击或滚动，`CANCEL` 不提交
 - 绘制裁剪或渐隐不改变命中范围。动画停止、父容器接管和节点移除时，分别结束受影响的手势、按压与光效
-- 放在可滚动页面中的独立可拖拽按钮和浮动控件，由组件内部的 [couiTouchMotion](../../coui/src/main/java/com/itos/coui/motion/CouiTouchInput.kt) 在越过触摸阈值后于 `Initial` 阶段接管移动，设置 `consumeDrag = true`，触摸、按压及跟手光使用 `cancelOnConsumedMove = false`
+- 放在可滚动页面中的独立可拖拽按钮和浮动控件，由组件内部的 [couiTouchMotion](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiTouchInput.kt) 在越过触摸阈值后于 `Initial` 阶段接管移动，设置 `consumeDrag = true`，触摸、按压及跟手光使用 `cancelOnConsumedMove = false`
 - 可滚动弹窗按钮栏等需要自身滚动的密集操作区例外，向父级让出拖动并使用 `cancelOnConsumedMove = true`。不要在宿主禁用整页滚动或拦截空白区域
 
 ## 绘制与诊断

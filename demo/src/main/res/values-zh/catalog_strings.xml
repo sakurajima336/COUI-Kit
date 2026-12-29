@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 <resources>
     <string name="sample_press_count">已点击示例 %1$d 次</string>
     <string name="sample_click">点击示例</string>

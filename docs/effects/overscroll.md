@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 边界回弹
 
 `Modifier.couiVerticalScroll` 提供 COUI 纵向惯性滚动、到达边界后的阻尼拉动与松手回弹，`Modifier.couiHorizontalScroll` 为横向滚动容器提供相同边界机制。两者都不绘制平台 glow 或 Compose stretch；即使在短内容或空内容的留白区域，也能接收拖动并回弹。
@@ -91,5 +93,5 @@ val scrolling = Modifier.couiHorizontalScroll(scroll, overscrollEffect = edge)
 
 ## 公开入口
 
-- **边界效果与滚动入口**：[CouiOverscrollEffect.kt](../../coui/src/main/java/com/itos/coui/scroll/CouiOverscrollEffect.kt)
-- **两轴惯性与回弹实现**：[CouiScrollPhysics.kt](../../coui/src/main/java/com/itos/coui/scroll/CouiScrollPhysics.kt)、[CouiScrollFlingBehavior.kt](../../coui/src/main/java/com/itos/coui/scroll/CouiScrollFlingBehavior.kt)
+- **边界效果与滚动入口**：[CouiOverscrollEffect.kt](../../coui/src/main/java/io/github/wfc35286/coui/scroll/CouiOverscrollEffect.kt)
+- **两轴惯性与回弹实现**：[CouiScrollPhysics.kt](../../coui/src/main/java/io/github/wfc35286/coui/scroll/CouiScrollPhysics.kt)、[CouiScrollFlingBehavior.kt](../../coui/src/main/java/io/github/wfc35286/coui/scroll/CouiScrollFlingBehavior.kt)

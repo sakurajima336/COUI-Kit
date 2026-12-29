@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 更新记录（CHANGELOG）
 
 本文记录公开 API、行为、接入和兼容要求的变化。日期以提交合并时间为准；版本归档以真实 Git Tag 和发行产物为准。
@@ -5,6 +7,10 @@
 - **版本规则**：从 `17.0.0` 起，前两位跟随参考的 ColorOS 系统基线（如 `17.0`、`17.1`），第三位为该基线下的库正式版序号（同步发布至 Maven Central 与 JitPack）；正式版之间的高频预览使用下一正式版的 `-alphaN` 后缀（仅发布至 JitPack）。`coui`、`coui-material3` 与 `coui-icons` 始终同版本同步发布。
 
 ## [未发布]
+
+### 兼容性变更
+
+- Kotlin 包名与 Android namespace 从 `com.itos.coui` 迁移到 `io.github.wfc35286.coui`。Maven group 从 `io.github.itoseo` 改为 `io.github.wfc35286`，artifact 名称保持不变。升级时请更新 Kotlin/Java imports 和 Gradle 依赖坐标。
 
 ### 新增与改进
 

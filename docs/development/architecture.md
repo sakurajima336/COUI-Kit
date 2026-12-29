@@ -1,10 +1,12 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 架构与职责
 
 ## 模块边界
 
 | 模块 | 负责 | 边界 |
 | --- | --- | --- |
-| [coui](../../coui/src/main/java/com/itos/coui/) | 通用组件、原生主题、基础效果、采样、几何、输入和动效 | 仅依赖 Android、Compose 和 AndroidX，不读取 MaterialTheme 或宿主偏好，不持有业务状态 |
+| [coui](../../coui/src/main/java/io/github/wfc35286/coui/) | 通用组件、原生主题、基础效果、采样、几何、输入和动效 | 仅依赖 Android、Compose 和 AndroidX，不读取 MaterialTheme 或宿主偏好，不持有业务状态 |
 | [coui-material3](../../coui-material3/) | 可选的 Material 3 适配、HCT 颜色计算、内容样式与最小交互尺寸 | 在消费处读取 MaterialTheme，不把 M3 类型或 HCT 依赖带入核心 |
 | [coui-icons](../../coui-icons/) | 可选图标集，使用核心的主题和色板 | `Icon` 绘制与核心组件必需的图形归核心，核心不反向依赖图标集 |
 | [demo](../../demo/) | 页面、主题、示例交互和错误提示 | 只消费公开 API，不为演示暴露内部状态 |

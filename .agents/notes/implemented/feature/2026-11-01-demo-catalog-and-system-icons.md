@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # Agent Note: 目录式 Demo 与系统图标子集
 
 Status: implemented

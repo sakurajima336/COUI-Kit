@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 在宿主页面中组合 COUI
 
 COUI 组件可以直接放入现有的 Material 3、Miuix 或自有页面布局；纯 COUI 应用也可选择 [Scaffold](../components/scaffold.md) 统一处理栏位测量与安全区。
@@ -121,4 +123,4 @@ ProvideCouiMenuBackdrop { windowSource ->
 - **页面导航**：单 Activity 应用可沿用 Compose Navigation；多 Activity 应用使用标准 `Intent` 与 `finish()`。普通不透明 Activity 在未指定自定义转场时使用 ROM 默认动画，不保证系统设置的特权动画或双栏协议。
 - **局部返回与节点稳定性**：搜索展开或存在未保存编辑草稿时，由宿主安装局部返回拦截器并在关闭后释放；切页时将持久存在的底栏、`renderer` 与反馈节点留在稳定的组合位置，仅替换页面内容区域。
 
-Demo 完整导航与页面装配可参考 [MainActivity](../../demo/src/main/java/com/itos/coui/demo/MainActivity.kt)、[DemoSecondaryActivity](../../demo/src/main/java/com/itos/coui/demo/DemoSecondaryActivity.kt) 与 [DemoSettingsPage](../../demo/src/main/java/com/itos/coui/demo/DemoSettingsPage.kt)（其中的路由和行包装属于 Demo，应用直接消费公开组件即可）。
+Demo 完整导航与页面装配可参考 [MainActivity](../../demo/src/main/java/io/github/wfc35286/coui/demo/MainActivity.kt)、[DemoSecondaryActivity](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSecondaryActivity.kt) 与 [DemoSettingsPage](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoSettingsPage.kt)（其中的路由和行包装属于 Demo，应用直接消费公开组件即可）。

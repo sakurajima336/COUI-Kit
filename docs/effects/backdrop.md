@@ -141,7 +141,7 @@ fun MaterialScaffoldWithCouiTopBar(
 
 ## 公开入口
 
-- **背景录制与提供**：[CouiBackdrop.kt](../../coui/src/main/java/com/itos/coui/backdrop/CouiBackdrop.kt)、[ProvideCouiBackdrop.kt](../../coui/src/main/java/com/itos/coui/backdrop/ProvideCouiBackdrop.kt)
-- **便捷采样绘制**：[DrawCouiBackdrop.kt](../../coui/src/main/java/com/itos/coui/backdrop/DrawCouiBackdrop.kt)
-- **窗口级菜单背景源**：[CouiMenuBackdrop.kt](../../coui/src/main/java/com/itos/coui/menu/CouiMenuBackdrop.kt)
-- **完整采样舞台示例**：[DemoVisualEffects.kt](../../demo/src/main/java/com/itos/coui/demo/DemoVisualEffects.kt)
+- **背景录制与提供**：[CouiBackdrop.kt](../../coui/src/main/java/io/github/wfc35286/coui/backdrop/CouiBackdrop.kt)、[ProvideCouiBackdrop.kt](../../coui/src/main/java/io/github/wfc35286/coui/backdrop/ProvideCouiBackdrop.kt)
+- **便捷采样绘制**：[DrawCouiBackdrop.kt](../../coui/src/main/java/io/github/wfc35286/coui/backdrop/DrawCouiBackdrop.kt)
+- **窗口级菜单背景源**：[CouiMenuBackdrop.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/CouiMenuBackdrop.kt)
+- **完整采样舞台示例**：[DemoVisualEffects.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoVisualEffects.kt)

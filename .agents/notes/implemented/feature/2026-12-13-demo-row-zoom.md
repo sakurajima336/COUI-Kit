@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # Agent Note: Demo 目录整行展开与返回落点
 
 Status: implemented

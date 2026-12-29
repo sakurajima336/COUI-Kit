@@ -23,7 +23,7 @@
    }
    ~~~
 
-2. 在使用组件的模块 `build.gradle.kts` 中启用 Compose 并添加依赖（将 `<version>` 替换为 [Maven Central](https://central.sonatype.com/artifact/io.github.itoseo/coui) 上可下载的版本）：
+2. 在使用组件的模块 `build.gradle.kts` 中启用 Compose 并添加依赖（将 `<version>` 替换为 [Maven Central](https://central.sonatype.com/artifact/io.github.wfc35286/coui) 上可下载的版本）：
 
    ~~~kotlin
    android {
@@ -31,11 +31,11 @@
    }
 
    dependencies {
-       implementation("io.github.itoseo:coui:<version>")
+       implementation("io.github.wfc35286:coui:<version>")
    }
    ~~~
 
-   需要自动跟随宿主 `MaterialTheme` 时，可改为引入同版本的 `io.github.itoseo:coui-material3:<version>`，详见[接入 Material 3](../../README.md#接入-material-3)。`Icon` 由核心模块提供，需要 `CouiIcons` 预置图形时额外添加同版本的 `io.github.itoseo:coui-icons:<version>`。用法见[图标](../components/icons.md)。
+   需要自动跟随宿主 `MaterialTheme` 时，可改为引入同版本的 `io.github.wfc35286:coui-material3:<version>`，详见[接入 Material 3](../../README.md#接入-material-3)。`Icon` 由核心模块提供，需要 `CouiIcons` 预置图形时额外添加同版本的 `io.github.wfc35286:coui-icons:<version>`。用法见[图标](../components/icons.md)。
 
 ### JitPack
 

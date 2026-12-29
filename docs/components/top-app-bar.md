@@ -139,7 +139,7 @@ fun rememberToolbarStyle(
 
 ## 添加操作与显隐动画
 
-将操作放进 `TopAppBarButtonGroup`。需要切换操作按钮的显隐并保留外围投影时，用 `TopAppBarActionVisibility` 包裹按钮（按钮要求 **API 34+**）。示例使用核心的 `com.itos.coui.icon.Icon`，设置矢量 `Icons.Default.Settings` 来自 `androidx.compose.material:material-icons-core`：
+将操作放进 `TopAppBarButtonGroup`。需要切换操作按钮的显隐并保留外围投影时，用 `TopAppBarActionVisibility` 包裹按钮（按钮要求 **API 34+**）。示例使用核心的 `io.github.wfc35286.coui.icon.Icon`，设置矢量 `Icons.Default.Settings` 来自 `androidx.compose.material:material-icons-core`：
 
 ~~~kotlin
 @RequiresApi(34)
@@ -212,6 +212,6 @@ fun ToolbarActionsGroupExample(
 
 ## 源码与完整示例
 
-- **公开组件入口**：[TopAppBar.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBar.kt)、[TopAppBarSurface.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarSurface.kt)
-- **按钮、分组与预设**：[TopAppBarButton.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarButton.kt)、[TopAppBarButtonGroup.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarButtonGroup.kt)、[CouiTopAppBarButtonDefaults.kt](../../coui/src/main/java/com/itos/coui/topappbar/CouiTopAppBarButtonDefaults.kt)
-- **Demo 完整页面**：[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)
+- **公开组件入口**：[TopAppBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBar.kt)、[TopAppBarSurface.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarSurface.kt)
+- **按钮、分组与预设**：[TopAppBarButton.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarButton.kt)、[TopAppBarButtonGroup.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarButtonGroup.kt)、[CouiTopAppBarButtonDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/CouiTopAppBarButtonDefaults.kt)
+- **Demo 完整页面**：[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)

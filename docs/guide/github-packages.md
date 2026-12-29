@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 接入 GitHub Packages 预览版
 
 需要在自己的 App 中验证 COUI 开发快照时，可从 GitHub Actions“发布库预览版”的成功运行摘要复制依赖坐标。接入前请先确认[兼容要求](compatibility.md)；正式发行版请从 Maven Central 引入，见[快速开始](getting-started.md)。
@@ -24,7 +26,7 @@ GitHub 的 Maven / Gradle 仓库即使公开也需要认证，须使用具有 `r
            password = providers.gradleProperty("GitHubPackagesPassword").orNull
        }
        content {
-           includeGroup("io.github.itoseo")
+           includeGroup("io.github.wfc35286")
        }
    }
    ~~~
@@ -36,7 +38,7 @@ GitHub 的 Maven / Gradle 仓库即使公开也需要认证，须使用具有 `r
 
    ~~~kotlin
    dependencies {
-       implementation("io.github.itoseo:coui:<从发布摘要复制的版本>")
+       implementation("io.github.wfc35286:coui:<从发布摘要复制的版本>")
    }
    ~~~
 

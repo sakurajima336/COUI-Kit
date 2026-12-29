@@ -38,7 +38,7 @@ fun MaterialPanelExample(
 ~~~
 
 - 仅需均匀模糊时，直接在 `effects` 中调用 `blur(radiusPx)`（示例见[背景采样](backdrop.md#一个源与一个面板)）。
-- 需要**同时模糊和材质混色**时，须**先模糊背景、再叠加材质**（`RenderEffect.createChainEffect(material, blurEffect)`），并按模糊半径设置 `padding = ceil(blurPx)` 以保留模糊采样外沿；完整 `RenderEffect` 链见 [DemoVisualEffects.kt](../../demo/src/main/java/com/itos/coui/demo/DemoVisualEffects.kt)。
+- 需要**同时模糊和材质混色**时，须**先模糊背景、再叠加材质**（`RenderEffect.createChainEffect(material, blurEffect)`），并按模糊半径设置 `padding = ceil(blurPx)` 以保留模糊采样外沿；完整 `RenderEffect` 链见 [DemoVisualEffects.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoVisualEffects.kt)。
 
 ## 选择正确入口
 
@@ -66,5 +66,5 @@ fun MaterialPanelExample(
 
 ## 公开入口
 
-- **效果实现**：[CouiMaterial.kt](../../coui/src/main/java/com/itos/coui/effect/CouiMaterial.kt)、[CouiGradientBlur.kt](../../coui/src/main/java/com/itos/coui/effect/CouiGradientBlur.kt)、[CouiCoverageBlurEffect.kt](../../coui/src/main/java/com/itos/coui/effect/CouiCoverageBlurEffect.kt)、[CouiMenuBlur.kt](../../coui/src/main/java/com/itos/coui/menu/CouiMenuBlur.kt)
+- **效果实现**：[CouiMaterial.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiMaterial.kt)、[CouiGradientBlur.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiGradientBlur.kt)、[CouiCoverageBlurEffect.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiCoverageBlurEffect.kt)、[CouiMenuBlur.kt](../../coui/src/main/java/io/github/wfc35286/coui/menu/CouiMenuBlur.kt)
 - **完整控件接入**：[顶栏](../components/top-app-bar.md)、[菜单](../components/menu.md)

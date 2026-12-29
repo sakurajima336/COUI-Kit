@@ -4,7 +4,7 @@
 
 ## 从哪里开始
 
-- 组件与效果从 [coui](coui/src/main/java/com/itos/coui/) 的同类实现和 [Demo](demo/src/main/java/com/itos/coui/demo/) 的实际调用查起。新增能力先核对[基础效果复用](docs/development/workflow.md#基础效果复用)
+- 组件与效果从 [coui](coui/src/main/java/io/github/wfc35286/coui/) 的同类实现和 [Demo](demo/src/main/java/io/github/wfc35286/coui/demo/) 的实际调用查起。新增能力先核对[基础效果复用](docs/development/workflow.md#基础效果复用)
 - 改视觉、动画或输入时，按[复刻指南](docs/development/replication-guide.md)追到实际消费者，查相关 Note。主实现者亲自复核原厂关键入口和当前实现，按[开发流程](docs/development/workflow.md)做双向对照
 - 改模块或公开接口时核对[架构](docs/development/architecture.md)、[API 设计](docs/development/api-design.md)和受影响的调用方。实现习惯看[代码规范](docs/development/coding-style.md)，改 Demo 时看 [Demo 契约](docs/development/architecture.md#demo-契约)
 - 改打包、签名或检查时，对照实际工作流和构建脚本，按需查 [CI](docs/development/ci.md) 与[发布指南](docs/development/publishing.md)

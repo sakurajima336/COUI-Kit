@@ -3,7 +3,7 @@
 `TopAppBarSearch` 用于在顶栏内部将搜索按钮以融合动画展开为胶囊输入框。查询内容、展开目标与返回拦截均由宿主持有。
 
 - **最低系统版本**：要求 **API 34+**。
-- **前置依赖**：必须放置在 `TopAppBarSurface`、`TopAppBar` 或 `LargeTopAppBar` 内部（读取顶栏效果与共享转场作用域），并需要 `backdrop`（在 COUI `Scaffold` 的 `topBar` 中可省略）。首个示例中的 `BackHandler` 来自 `androidx.activity:activity-compose`，`IconButton` 来自 Material 3，`Icon` 来自 `com.itos.coui.icon`。各示例的 `Icons.Default` 矢量来自 `androidx.compose.material:material-icons-core`。
+- **前置依赖**：必须放置在 `TopAppBarSurface`、`TopAppBar` 或 `LargeTopAppBar` 内部（读取顶栏效果与共享转场作用域），并需要 `backdrop`（在 COUI `Scaffold` 的 `topBar` 中可省略）。首个示例中的 `BackHandler` 来自 `androidx.activity:activity-compose`，`IconButton` 来自 Material 3，`Icon` 来自 `io.github.wfc35286.coui.icon`。各示例的 `Icons.Default` 矢量来自 `androidx.compose.material:material-icons-core`。
 
 ## 基本用法
 
@@ -230,6 +230,6 @@ fun rememberSearchToolbarStyle(
 
 ## 源码与完整示例
 
-- **组件与动作**：[TopAppBarSearch.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarSearch.kt)、[TopAppBarSearchPair.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarSearchPair.kt)
-- **搜索状态**：[CouiTopAppBarSearchState.kt](../../coui/src/main/java/com/itos/coui/topappbar/CouiTopAppBarSearchState.kt)
-- **完整页面与顶栏示例**：[DemoToolbarSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoToolbarSamples.kt)、[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)
+- **组件与动作**：[TopAppBarSearch.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarSearch.kt)、[TopAppBarSearchPair.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarSearchPair.kt)
+- **搜索状态**：[CouiTopAppBarSearchState.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/CouiTopAppBarSearchState.kt)
+- **完整页面与顶栏示例**：[DemoToolbarSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoToolbarSamples.kt)、[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)

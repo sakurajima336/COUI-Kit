@@ -14,8 +14,8 @@ file, You can obtain one at https://mozilla.org/MPL/2.0/.
 -----------------
 
 以下文件保留 Google 版权与 Skia BSD 许可声明：
-  coui/src/main/java/com/itos/coui/effect/CouiShadowFastGeometry.kt
-  coui/src/main/java/com/itos/coui/effect/CouiShadowTessellator.kt
+  coui/src/main/java/io/github/wfc35286/coui/effect/CouiShadowFastGeometry.kt
+  coui/src/main/java/io/github/wfc35286/coui/effect/CouiShadowTessellator.kt
 
 对应许可原文位于：
   coui/src/main/resources/META-INF/coui-skia-LICENSE

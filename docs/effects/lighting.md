@@ -88,7 +88,7 @@ fun LitSurface(
 
 ## 公开入口
 
-- **轮廓与描边**：[CouiContour.kt](../../coui/src/main/java/com/itos/coui/effect/CouiContour.kt)、[CouiEdge.kt](../../coui/src/main/java/com/itos/coui/effect/CouiEdge.kt)、[CouiEffectLocals.kt](../../coui/src/main/java/com/itos/coui/effect/CouiEffectLocals.kt)
-- **跟手光与状态反馈**：[CouiSpotlight.kt](../../coui/src/main/java/com/itos/coui/effect/CouiSpotlight.kt)、[CouiStateFeedback.kt](../../coui/src/main/java/com/itos/coui/effect/CouiStateFeedback.kt)
-- **组合绘制实例**：[TopAppBarButton.kt](../../coui/src/main/java/com/itos/coui/topappbar/TopAppBarButton.kt)
+- **轮廓与描边**：[CouiContour.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiContour.kt)、[CouiEdge.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiEdge.kt)、[CouiEffectLocals.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiEffectLocals.kt)
+- **跟手光与状态反馈**：[CouiSpotlight.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiSpotlight.kt)、[CouiStateFeedback.kt](../../coui/src/main/java/io/github/wfc35286/coui/effect/CouiStateFeedback.kt)
+- **组合绘制实例**：[TopAppBarButton.kt](../../coui/src/main/java/io/github/wfc35286/coui/topappbar/TopAppBarButton.kt)
 - **平台边界**：[兼容要求](../guide/compatibility.md)

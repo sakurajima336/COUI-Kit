@@ -74,7 +74,7 @@ fun PersistentSearchBarExample(
 | `resultsAlpha` | `0f..1f` | 驱动独立结果层的透明度 |
 
 - **独立结果层模式**：保留底层正文以维持原有滚动位置，在 `search.active` 期间同步禁用底层滚动、点击与焦点，并附加 `Modifier.clearAndSetSemantics {}`；上层结果层以 `search.active` 保留退场绘制、以 `search.expanded` 控制可交互性（含结果列表自身滚动），完整代码见[折叠顶栏](collapsing-app-bar.md)。
-- **直接筛选原列表**：若直接过滤原列表而无需独立结果遮罩，原列表可保持可见与可交互，无需绑定 `contentAlpha` 与 `resultsAlpha`；搭配 [CollapsingTopAppBar](collapsing-app-bar.md) 时，需将底层正文 `ScrollableState` 传入 `rememberCouiCollapsingAppBarState(scroll)` 或 `CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scroll)`，确保搜索期间滚离顶部后取消搜索时顶栏保持折叠态与渐进模糊，参见[首页 Demo](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)。
+- **直接筛选原列表**：若直接过滤原列表而无需独立结果遮罩，原列表可保持可见与可交互，无需绑定 `contentAlpha` 与 `resultsAlpha`；搭配 [CollapsingTopAppBar](collapsing-app-bar.md) 时，需将底层正文 `ScrollableState` 传入 `rememberCouiCollapsingAppBarState(scroll)` 或 `CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior(scroll)`，确保搜索期间滚离顶部后取消搜索时顶栏保持折叠态与渐进模糊，参见[首页 Demo](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)。
 - **动画生命周期**：动画通道随创建 `state` 的组合释放；若需要临时移除 `SearchBar` 本身，只要将 `state` 保留在外层组合，顶栏与结果层仍可继续读取动画进度。
 
 ## 参数与平台分层
@@ -104,6 +104,6 @@ fun PersistentSearchBarExample(
 
 ## 源码与完整示例
 
-- **组件实现**：[SearchBar.kt](../../coui/src/main/java/com/itos/coui/search/SearchBar.kt)
-- **状态与预设**：[CouiSearchBarState.kt](../../coui/src/main/java/com/itos/coui/search/CouiSearchBarState.kt)、[CouiSearchBarDefaults.kt](../../coui/src/main/java/com/itos/coui/search/CouiSearchBarDefaults.kt)
-- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/com/itos/coui/demo/DemoApp.kt)
+- **组件实现**：[SearchBar.kt](../../coui/src/main/java/io/github/wfc35286/coui/search/SearchBar.kt)
+- **状态与预设**：[CouiSearchBarState.kt](../../coui/src/main/java/io/github/wfc35286/coui/search/CouiSearchBarState.kt)、[CouiSearchBarDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/search/CouiSearchBarDefaults.kt)
+- **首页完整示例**：[DemoApp.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoApp.kt)

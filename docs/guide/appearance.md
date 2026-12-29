@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 外观与预设
 
 COUI 组件可省略有默认值的外观参数，也可显式传入颜色、`Style`、`Shape`、`material` 和 `shadow`。未初始化时使用原生 COUI 预设。**仅添加 `coui-material3` 依赖不会启用适配**；还须在 `Application.onCreate()` 调用一次 `Coui.initialize(defaultStyle = CouiMaterial3Style())`，此后组件才会在 Compose 作用域中读取当前 `MaterialTheme` 的默认配色与字体。
@@ -98,12 +100,12 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
 字体与内容色解析补充规则：
 
 - **局部字体族定制**可通过 M3 适配生效。`Chip` 和 `ChipTab` 取 `labelLarge` 的字体族。`Dialog` 和 `Button` 分别取 `titleLarge`（标题）、`bodyMedium`（正文）、`labelLarge`（按钮，`CouiTextKind.Button` 同源）、`bodyLarge`（输入）与 `labelSmall`（计数）的字体族。各组件保留自身的字号、字重与排版。未启用 M3 适配时使用系统字体策略。
-- **COUI 文本组件（`com.itos.coui.text.Text`）**：提供固定 COUI 排版角色（`kind` 必填），文字颜色依次取「显式 `color` → 已提供的 `LocalCouiContentColor` → 当前 `CouiTheme.colorScheme.onSurface`」，在独立布局中省略颜色即可跟随主题（详见 [Item](../components/item.md#配色与文字)）。菜单项则读取 `CouiTheme.typography.menuItem` 的字号、字重与字体族。
+- **COUI 文本组件（`io.github.wfc35286.coui.text.Text`）**：提供固定 COUI 排版角色（`kind` 必填），文字颜色依次取「显式 `color` → 已提供的 `LocalCouiContentColor` → 当前 `CouiTheme.colorScheme.onSurface`」，在独立布局中省略颜色即可跟随主题（详见 [Item](../components/item.md#配色与文字)）。菜单项则读取 `CouiTheme.typography.menuItem` 的字号、字重与字体族。
 - **`LocalCouiContentColor` 与 `CouiTheme.contentColor`**：`LocalCouiContentColor` 缺省值为 `Color.Unspecified`（表示未提供内容色）；`Text` 和 [COUI `Icon`](../components/icons.md#基本显示) 均通过 `CouiTheme.contentColor` 解析默认内容色（读取 `LocalCouiContentColor.current`，未指定时回退 `CouiTheme.colorScheme.onSurface`）。宿主需要条件着色或在自定义插槽读取默认内容色时应使用 `CouiTheme.contentColor`，勿将可能为 `Color.Unspecified` 的 `LocalCouiContentColor.current` 直接传给 `Icon.tint`。显式颜色（包含 `Color.Transparent`）始终优先，图标可传 `tint = Color.Unspecified` 保留原色。
 
 ## 增强单个颜色
 
-使用 `coui-material3` 中的 `enhanceHctColor(seed, tone)` 生成控件专用颜色。例如，`enhanceHctColor(themeColor, tone = 55.0)` 可用于有色 FAB。宿主选择种子色和结果用途，函数返回不透明 sRGB 颜色。参数与色域说明见 [KDoc](../../coui-material3/src/main/java/com/itos/coui/material3/HctColor.kt)。
+使用 `coui-material3` 中的 `enhanceHctColor(seed, tone)` 生成控件专用颜色。例如，`enhanceHctColor(themeColor, tone = 55.0)` 可用于有色 FAB。宿主选择种子色和结果用途，函数返回不透明 sRGB 颜色。参数与色域说明见 [KDoc](../../coui-material3/src/main/java/io/github/wfc35286/coui/material3/HctColor.kt)。
 
 ## 背景材质染色
 
@@ -136,13 +138,13 @@ CouiTheme(darkTheme = dark, colorScheme = colors) {
   - 子 `Text` 的显式颜色/样式、子 `Icon` 的 `tint` 以及内层 Local 始终优先。
   - 未启用 `coui-material3` 却在纯原生插槽中使用 M3 `Text`/`Icon` 时，需由宿主自行桥接 M3 内容 Local。
 - **仅转发样式的槽位**：顶栏 `title`、`TopAppBarButtonGroup`、`ChipTab` 的 `leadingAction` 与 `Dialog` 自定义正文不会强设新样式。`NavigationBar` 自有文字继承宿主 ambient 字体属性，同时保留自身的字号、行高与字重。
-- **公开入口**：普通文字使用 `com.itos.coui.text.Text`，图标使用 `com.itos.coui.icon.Icon`（见 [COUI `Icon`](../components/icons.md#基本显示)）。
+- **公开入口**：普通文字使用 `io.github.wfc35286.coui.text.Text`，图标使用 `io.github.wfc35286.coui.icon.Icon`（见 [COUI `Icon`](../components/icons.md#基本显示)）。
 - **最小交互尺寸**：M3 策略下 `TopAppBarButton` 使用 `Modifier.minimumInteractiveComponentSize()`，遵守宿主尺寸 Local 与 alignment lines；原生策略使用组件自身最小布局尺寸（`48.dp`）。`TopAppBarSearchButton` 使用固定容器，不受该 Local 控制。
 - **独立复选框容器**：在行外独立使用 `Checkbox` 时，外层点击容器应隐藏涟漪并保留点击与无障碍语义，见[只放一个复选框](../components/checkbox.md#只放一个复选框)。
 
 ## Shape 与效果开关
 
-- **自定义 Shape**：[CouiShape](../../coui/src/main/java/com/itos/coui/shape/CouiShape.kt) 与 [CouiCapsuleShape](../../coui/src/main/java/com/itos/coui/shape/CouiCapsuleShape.kt) 可被宿主 `Shape` 替换；但材质距离场、内容 Path 与投影 Outline 有各自的几何要求，切勿仅因圆角名称相同就随意互换。
+- **自定义 Shape**：[CouiShape](../../coui/src/main/java/io/github/wfc35286/coui/shape/CouiShape.kt) 与 [CouiCapsuleShape](../../coui/src/main/java/io/github/wfc35286/coui/shape/CouiCapsuleShape.kt) 可被宿主 `Shape` 替换；但材质距离场、内容 Path 与投影 Outline 有各自的几何要求，切勿仅因圆角名称相同就随意互换。
 - **Style 构造与深浅模式**：顶栏使用 `CouiToolbarStyle`，菜单使用 `CouiMenuStyle`。`CouiMenuDefaults.style()` 会自动携带当前主题的 `dark`；手动构造自定义 `CouiMenuStyle` 时建议显式传入 `dark`，省略时将按 `colors.surface` 亮度自动判断。
 - **轮廓与内晕总开关**：通过 `LocalCouiContourGlowEnabled`（默认 `true`）控制。显式构造 `Style` 时，必须与对应阴影工厂传入同一值：
 

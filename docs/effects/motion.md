@@ -1,3 +1,5 @@
+<!-- Copyright © 2026 wfc35286-coui -->
+
 # 运动与跟随回弹
 
 使用运动状态工厂及输入 Modifier，可以在自定义绘制中复用 COUI 动效。宿主负责显示目标、业务点击、滚动和提交。
@@ -109,7 +111,7 @@ fun TouchAndPressSurface(
 
 ## 整行展开
 
-`RowZoomHost` 在同一窗口内把来源行展开为详情页，支持系统预测返回、开合中途反向和来源行跟手落点。核心位于 `com.itos.coui.motion`，使用 AndroidX 返回事件，不接管宿主的返回栈、主题、保存策略或业务状态。适合目录、设置等单层或嵌套列表；最低 API 31。
+`RowZoomHost` 在同一窗口内把来源行展开为详情页，支持系统预测返回、开合中途反向和来源行跟手落点。核心位于 `io.github.wfc35286.coui.motion`，使用 AndroidX 返回事件，不接管宿主的返回栈、主题、保存策略或业务状态。适合目录、设置等单层或嵌套列表；最低 API 31。
 
 ```kotlin
 var selected by rememberSaveable { mutableStateOf<String?>(null) }
@@ -146,7 +148,7 @@ Host 在窗口内录制标题，按行内和页内的实际位置衔接。同名
 
 详情页首组控件下面有独立的预览区或长表单时，可用 `RowZoomDeferredContent` 把次要内容的首次组合移到详情首帧录制之后。多个并列内容块可分别指定非负的 `frameOffset`，从 0 开始，数值为额外等待的帧数。只在详情首帧前已经声明的内容块需要等待。全屏恢复、没有来源、退场中重开已录制的同一窗口或未使用整行展开时，直接组合内容。
 
-用固定高度或宽高比为预览留出空间。高度随输入变化的表单可按最小行高占位，从上到下分批装配，参考 [输入框示例](../../demo/src/main/java/com/itos/coui/demo/DemoTextField.kt)。共享标题、返回按钮、首组控件和需要立即获取焦点的输入框应始终放在延后加载区域之外。
+用固定高度或宽高比为预览留出空间。高度随输入变化的表单可按最小行高占位，从上到下分批装配，参考 [输入框示例](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoTextField.kt)。共享标题、返回按钮、首组控件和需要立即获取焦点的输入框应始终放在延后加载区域之外。
 
 ```kotlin
 RowZoomDeferredContent(Modifier.fillMaxWidth().height(360.dp)) {
@@ -162,11 +164,11 @@ RowZoomDeferredContent(Modifier.fillMaxWidth().height(360.dp)) {
 - **页面与返回**：详情内容应把自身返回按钮接到同一个受控值；后台页面用 `LocalCouiRowZoomPageActive` 禁用自身系统返回处理。宿主 Tab 切换使退场落点失效时调用 `LocalCouiRowZoomDiscardExitedPages`。多级导航可在详情的 `RowZoomHost` 中嵌套下一层，每层持有自己的来源页；不共享全局返回栈。首次组合或无有效来源布局时直接全屏。
 - **配置与性能**：`backdropBlurEnabled`、`thresholdHapticEnabled` 和 `CouiRowZoomTuning` 控制模糊、触觉与双轴弹簧；配置在开始打开时读取，退场保留原值，全部数值须为有限正数。来源 `GraphicsLayer` 只在对应页面活动中创建；退场页复用 Demo 的录制层重放。动画与视觉验收须在真实设备检查，纯几何/状态测试不能替代 GPU 绘制。
 
-此动效由 Kit Demo 的整行展开模式提取，窗口轨迹并非 COUI/Oplus 原厂默认行为。Demo 装配见 [DemoRowZoom.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRowZoom.kt)，公开实现见 [RowZoomHost.kt](../../coui/src/main/java/com/itos/coui/motion/RowZoomHost.kt)。
+此动效由 Kit Demo 的整行展开模式提取，窗口轨迹并非 COUI/Oplus 原厂默认行为。Demo 装配见 [DemoRowZoom.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoRowZoom.kt)，公开实现见 [RowZoomHost.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/RowZoomHost.kt)。
 
 ## 公开入口
 
-- **缩放显隐**：[CouiScaleVisibility.kt](../../coui/src/main/java/com/itos/coui/motion/CouiScaleVisibility.kt)及[底栏缩放示例](../../demo/src/main/java/com/itos/coui/demo/DemoChromeDetail.kt)
-- **双主体跟随**：[CouiMetaballFollowing.kt](../../coui/src/main/java/com/itos/coui/motion/CouiMetaballFollowing.kt)、[CouiSwipeRevealDefaults.kt](../../coui/src/main/java/com/itos/coui/swipereveal/CouiSwipeRevealDefaults.kt)
-- **触摸与按压输入**：[CouiTouchInput.kt](../../coui/src/main/java/com/itos/coui/motion/CouiTouchInput.kt)、[CouiTouchMotion.kt](../../coui/src/main/java/com/itos/coui/motion/CouiTouchMotion.kt)、[CouiPressMotion.kt](../../coui/src/main/java/com/itos/coui/motion/CouiPressMotion.kt)
-- **侧滑跟随装配示例**：[DemoRecordSwipeRow.kt](../../demo/src/main/java/com/itos/coui/demo/DemoRecordSwipeRow.kt)
+- **缩放显隐**：[CouiScaleVisibility.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiScaleVisibility.kt)及[底栏缩放示例](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoChromeDetail.kt)
+- **双主体跟随**：[CouiMetaballFollowing.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiMetaballFollowing.kt)、[CouiSwipeRevealDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/swipereveal/CouiSwipeRevealDefaults.kt)
+- **触摸与按压输入**：[CouiTouchInput.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiTouchInput.kt)、[CouiTouchMotion.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiTouchMotion.kt)、[CouiPressMotion.kt](../../coui/src/main/java/io/github/wfc35286/coui/motion/CouiPressMotion.kt)
+- **侧滑跟随装配示例**：[DemoRecordSwipeRow.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoRecordSwipeRow.kt)

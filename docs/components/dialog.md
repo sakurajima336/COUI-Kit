@@ -1,6 +1,6 @@
 # 弹窗
 
-`Dialog` 用于确认与警告，`SingleChoiceDialog` 用于从列表选择一项，`InputDialog` 用于单行输入，`LoadingDialog` 在任务执行时显示加载提示。这些组件位于 `com.itos.coui.dialog`，显隐状态、文案、输入校验与业务提交均由宿主持有。
+`Dialog` 用于确认与警告，`SingleChoiceDialog` 用于从列表选择一项，`InputDialog` 用于单行输入，`LoadingDialog` 在任务执行时显示加载提示。这些组件位于 `io.github.wfc35286.coui.dialog`，显隐状态、文案、输入校验与业务提交均由宿主持有。
 
 - **基础不透明弹窗**支持库的最低系统版本（API 31+）。
 - **半透明模糊材质与轮廓光**：要求 Android 13（API 33）及以上，并需要宿主提供不包含本弹窗的窗口背景源（`backdrop`）。
@@ -76,7 +76,7 @@ Dialog(
 )
 ~~~
 
-`LoadingDialog` 固定居中，不接收 `placement`。[Demo 弹窗页](../../demo/src/main/java/com/itos/coui/demo/DemoDialogSamples.kt) 提供“居中显示”开关，方便在同一设备上对比其他弹窗的两种位置。
+`LoadingDialog` 固定居中，不接收 `placement`。[Demo 弹窗页](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoDialogSamples.kt) 提供“居中显示”开关，方便在同一设备上对比其他弹窗的两种位置。
 
 ## 多操作、主操作配色与自定义正文
 
@@ -180,7 +180,7 @@ SingleChoiceDialog(
 
 ## 独立输入框与按钮
 
-`InputDialog` 内部的下划线输入框与 `Dialog` 操作栏按钮已拆为独立组件，分别位于 `com.itos.coui.textfield` 与 `com.itos.coui.button`，可在普通页面或自定义弹层中直接组合使用。详见 [下划线输入框](text-field.md#下划线输入框) 与 [按钮](button.md)。
+`InputDialog` 内部的下划线输入框与 `Dialog` 操作栏按钮已拆为独立组件，分别位于 `io.github.wfc35286.coui.textfield` 与 `io.github.wfc35286.coui.button`，可在普通页面或自定义弹层中直接组合使用。详见 [下划线输入框](text-field.md#下划线输入框) 与 [按钮](button.md)。
 
 在 `Dialog` 的 `content` 槽位中自由组合 `UnderlinedTextField` 时，外层按 `CouiDialogDefaults.contentPadding`（`24.dp`）对齐水平边距，并给输入框传入水平 `0.dp` 的 `contentPadding`（无标题用 `PaddingValues(vertical = 15.dp)`，带 `title` 用 `PaddingValues(top = 10.dp, bottom = 11.dp)`）。**若输入框位于弹窗正文最底部、紧邻底部操作按钮，建议外层底部保留 `18.dp` 间距**（同 `InputDialog`），避免底线紧贴按钮：
 
@@ -373,5 +373,5 @@ fun HostPageWithDialogExample(
 
 ## 源码与完整示例
 
-- **公开入口与预设** [Dialog.kt](../../coui/src/main/java/com/itos/coui/dialog/Dialog.kt)、[SingleChoiceDialog.kt](../../coui/src/main/java/com/itos/coui/dialog/SingleChoiceDialog.kt)、[InputDialog.kt](../../coui/src/main/java/com/itos/coui/dialog/InputDialog.kt)、[LoadingDialog.kt](../../coui/src/main/java/com/itos/coui/dialog/LoadingDialog.kt)、[CouiDialogDefaults.kt](../../coui/src/main/java/com/itos/coui/dialog/CouiDialogDefaults.kt)（独立组件见 [Button.kt](../../coui/src/main/java/com/itos/coui/button/Button.kt)、[UnderlinedTextField.kt](../../coui/src/main/java/com/itos/coui/textfield/UnderlinedTextField.kt)）
-- **Demo 完整示例**：[DemoDialogSamples.kt](../../demo/src/main/java/com/itos/coui/demo/DemoDialogSamples.kt)、[DemoDialogInputSample.kt](../../demo/src/main/java/com/itos/coui/demo/DemoDialogInputSample.kt)
+- **公开入口与预设** [Dialog.kt](../../coui/src/main/java/io/github/wfc35286/coui/dialog/Dialog.kt)、[SingleChoiceDialog.kt](../../coui/src/main/java/io/github/wfc35286/coui/dialog/SingleChoiceDialog.kt)、[InputDialog.kt](../../coui/src/main/java/io/github/wfc35286/coui/dialog/InputDialog.kt)、[LoadingDialog.kt](../../coui/src/main/java/io/github/wfc35286/coui/dialog/LoadingDialog.kt)、[CouiDialogDefaults.kt](../../coui/src/main/java/io/github/wfc35286/coui/dialog/CouiDialogDefaults.kt)（独立组件见 [Button.kt](../../coui/src/main/java/io/github/wfc35286/coui/button/Button.kt)、[UnderlinedTextField.kt](../../coui/src/main/java/io/github/wfc35286/coui/textfield/UnderlinedTextField.kt)）
+- **Demo 完整示例**：[DemoDialogSamples.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoDialogSamples.kt)、[DemoDialogInputSample.kt](../../demo/src/main/java/io/github/wfc35286/coui/demo/DemoDialogInputSample.kt)

@@ -1,3 +1,5 @@
+// Copyright © 2026 wfc35286-coui
+
 pluginManagement {
     repositories {
         google {
